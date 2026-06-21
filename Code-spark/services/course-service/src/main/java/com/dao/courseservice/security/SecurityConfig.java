@@ -60,6 +60,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/quizzes/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/progress/**").permitAll()
 
+                        // Student actions - authenticated users (no COURSE_CREATE required)
+                        .requestMatchers(HttpMethod.POST, "/api/progress/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/progress/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/quizzes/*/submit").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/quizzes/*/submit").authenticated()
+
                         // POST/PUT/DELETE - Cần quyền
                         .requestMatchers(HttpMethod.POST, "/api/**").hasAuthority("COURSE_CREATE")
                         .requestMatchers(HttpMethod.PUT, "/api/**").hasAuthority("COURSE_WRITE")

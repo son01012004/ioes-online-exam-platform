@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react'
 import { type CourseFilters, type CourseForm, type CourseDashboard } from '@/foundation/types'
 import courseApi, { type Course as ApiCourse, type CourseVisibility, type PageResponse } from '@/features/courses/api'
 import { getAllUsers } from '@/features/users/api/userApi'
+import { fileApi } from '@/foundation/api/fileApi'
 
 const initialDashboard: CourseDashboard = {
 	stats: {
@@ -224,11 +225,10 @@ export default function useCourses() {
 			const payload = buildCreatePayload(courseForm)
 			const created = await courseApi.createCourse(payload)
 			const createdId = (created.data as any)?.id
-			// If user selected a thumbnail file, upload then update course with returned URL
-			if (createdId && thumbnailFile && typeof (courseApi as any).uploadCourseImage === 'function') {
+			// If user selected a thumbnail file, upload directly to file-service then update course with returned URL
+			if (createdId && thumbnailFile) {
 				try {
-					const uploadRes = await (courseApi as any).uploadCourseImage(createdId, thumbnailFile)
-					const url = uploadRes?.data?.url || uploadRes?.data?.imageUrl || uploadRes?.data
+					const url = await fileApi.uploadFile(thumbnailFile)
 					if (url) {
 						await courseApi.updateCourse(createdId, { thumbnailUrl: url })
 					}

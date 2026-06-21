@@ -334,26 +334,6 @@ export const getCourseRoster = async (
   }
 };
 
-/**
- * Upload course image (thumbnail or gallery)
- */
-export const uploadCourseImage = async (
-  courseId: string,
-  file: File
-): Promise<ApiResponse<{ id?: string; url?: string; imageUrl?: string }>> => {
-  try {
-    const formData = new FormData();
-    formData.append('file', file);
-    const response = await courseClient.post(`/courses/${courseId}/images/upload`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  } catch (error: any) {
-    console.error('Error uploading course image:', error);
-    throw new Error(error.response?.data?.message || 'Failed to upload course image');
-  }
-};
-
 // ==================== Material Operations ====================
 
 /**
@@ -405,26 +385,6 @@ export const deleteMaterial = async (materialId: string): Promise<ApiResponse<vo
   } catch (error: any) {
     console.error('Error deleting material:', error);
     throw new Error(error.response?.data?.message || 'Failed to delete material');
-  }
-};
-
-/**
- * Upload material file and return a storageKey/url
- */
-export const uploadMaterialFile = async (
-  courseId: string,
-  file: File
-): Promise<ApiResponse<{ storageKey: string; url?: string; filename?: string }>> => {
-  try {
-    const form = new FormData();
-    form.append('file', file);
-    const response = await courseClient.post(`/courses/${courseId}/materials/upload`, form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return response.data;
-  } catch (error: any) {
-    console.error('Error uploading material:', error);
-    throw new Error(error.response?.data?.message || 'Failed to upload material');
   }
 };
 
@@ -653,7 +613,6 @@ const courseApi = {
   deleteCourse,
   publishCourse,
   getCourseRoster,
-  uploadCourseImage,
 
   // Material operations
   getCourseMaterials,
@@ -681,9 +640,6 @@ const courseApi = {
   // Reward operations
   getStudentRewards,
   grantReward,
-
-  // Material file
-  uploadMaterialFile,
 };
 
 export default courseApi;

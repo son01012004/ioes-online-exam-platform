@@ -15,6 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.dao.common.notification.NotificationMessage;
 import com.dao.common.notification.NotificationProducerService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,6 +46,10 @@ class ProgressServiceImpl implements ProgressService {
     private final RewardService rewardService;
     private final ProgressMapper progressMapper;
     private final NotificationProducerService notificationService;
+    private final WebClient.Builder webClientBuilder;
+
+    @Value("${app.services.leaderboard.url:http://localhost:9018}")
+    private String leaderboardBaseUrl;
 
     @Override
     public ProgressResponse updateStudentProgress(UUID studentId, UUID courseId, UUID materialId) {
@@ -152,6 +161,8 @@ class ProgressServiceImpl implements ProgressService {
     private void maybeGrantCompletionReward(Course course, Progress progress, boolean completedBefore) {
         if (!completedBefore && progress.isCourseCompleted()) {
             rewardService.grantReward(progress.getStudentId(), 100, "COURSE_COMPLETE", course.getId(), course.getId());
+            grantXpToLeaderboard(progress.getStudentId(), 100, "COURSE_COMPLETE",
+                    "Hoàn thành khóa học: " + course.getTitle());
 
             Map<String, Object> extraData = new HashMap<>();
             extraData.put("courseId", course.getId().toString());
@@ -176,6 +187,30 @@ class ProgressServiceImpl implements ProgressService {
             teacherMsg.setSeverity("medium");
             teacherMsg.setData(extraData);
             notificationService.sendNotification(teacherMsg);
+        }
+    }
+
+    private void grantXpToLeaderboard(UUID userId, int amount, String source, String description) {
+        String targetUrl = leaderboardBaseUrl + "/api/user/progress/" + userId + "/xp";
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("amount", amount);
+            payload.put("source", source);
+            payload.put("description", description);
+
+            webClientBuilder.build().post()
+                    .uri(targetUrl)
+                    .header("Content-Type", "application/json")
+                    .bodyValue(payload)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .timeout(Duration.ofSeconds(5))
+                    .block();
+            log.info("Granted {} XP to leaderboard for user {}", amount, userId);
+        } catch (WebClientResponseException ex) {
+            log.warn("Leaderboard service rejected XP request (status {}): {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+        } catch (WebClientRequestException ex) {
+            log.warn("Unable to reach leaderboard service at {}: {}", targetUrl, ex.getMessage());
         }
     }
 }

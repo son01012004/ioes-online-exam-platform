@@ -23,7 +23,7 @@ import {
 import { SearchBar } from '@/features/admin/ui/common'
 import { TransactionDetailModal } from '@/features/admin/ui/modals'
 import '@/features/admin/ui/common/styles/common.css'
-import '@/pages/admin/RewardPage/RewardPage.module.css'
+import styles from '@/pages/admin/RewardPage/RewardPage.module.css'
 
 export default function RewardPage(): JSX.Element {
 	const {
@@ -120,46 +120,21 @@ export default function RewardPage(): JSX.Element {
 	}
 
 	return (
-		<div style={{ padding: '24px' }}>
+		<main className={styles['page-content']}>
 			{/* Loading State */}
 			{loading && (
-				<div style={{
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					justifyContent: 'center',
-					minHeight: '400px',
-					gap: '16px'
-				}}>
-					<div style={{
-						width: '48px',
-						height: '48px',
-						border: '4px solid var(--muted)',
-						borderTop: '4px solid var(--primary)',
-						borderRadius: '50%',
-						animation: 'spin 1s linear infinite'
-					}} />
-					<p style={{ color: 'var(--muted-foreground)' }}>Đang tải dữ liệu...</p>
+				<div className={styles['loading-state']}>
+					<div className={styles['spinner']} />
+					<p>Đang tải dữ liệu...</p>
 				</div>
 			)}
 
 			{/* Error State */}
 			{error && !loading && (
-				<div style={{
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					justifyContent: 'center',
-					minHeight: '400px',
-					gap: '16px',
-					padding: '32px',
-					background: 'var(--card)',
-					borderRadius: 'var(--radius-lg)',
-					border: '1px solid var(--destructive)'
-				}}>
+				<div className={styles['error-state']}>
 					<AlertTriangle size={48} color="var(--destructive)" />
-					<h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--destructive)' }}>Lỗi tải dữ liệu</h3>
-					<p style={{ color: 'var(--muted-foreground)', textAlign: 'center', maxWidth: '400px' }}>{error}</p>
+					<h3>Lỗi tải dữ liệu</h3>
+					<p>{error}</p>
 					<button className="btn btn-primary" onClick={() => loadTokenData()}>
 						<RefreshCw size={16} />
 						Thử lại
@@ -169,33 +144,19 @@ export default function RewardPage(): JSX.Element {
 
 			{/* Header */}
 			{!loading && !error && (
-				<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+				<div className={styles['page-header']}>
 					<div>
-						<h1 style={{ fontSize: '28px', fontWeight: 700, margin: '0 0 8px 0' }}>
-							Hệ thống thưởng Token
-						</h1>
-						<p style={{ color: 'var(--muted-foreground)', margin: 0 }}>
+						<h1 className={styles['page-title']}>Hệ thống thưởng Token</h1>
+						<p className={styles['page-subtitle']}>
 							Quản lý luật thưởng ERC-20 và theo dõi giao dịch token cho học sinh
 						</p>
 					</div>
-
-					<div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-						<button
-							className="btn btn-secondary"
-							onClick={handleOpenGrantToken}
-							style={{
-								display: 'flex',
-								alignItems: 'center',
-								gap: '8px'
-							}}
-						>
+					<div className={styles['page-actions']}>
+						<button className="btn btn-secondary" onClick={handleOpenGrantToken}>
 							<Coins size={18} />
 							Cấp Token
 						</button>
-						<button
-							className="btn btn-primary"
-							onClick={handleAddRule}
-						>
+						<button className="btn btn-primary" onClick={handleAddRule}>
 							<Plus size={18} />
 							Thêm luật thưởng
 						</button>
@@ -204,15 +165,8 @@ export default function RewardPage(): JSX.Element {
 			)}
 
 			{/* Tab Navigation */}
-			<div style={{ 
-				display: 'flex', 
-				gap: '4px',
-				marginBottom: '24px',
-				background: 'var(--muted)',
-				padding: '4px',
-				borderRadius: 'var(--radius-md)',
-				width: 'fit-content'
-			}}>
+			{!loading && !error && (
+				<div className={styles['tab-navigation']}>
 				{[
 					{ id: 'dashboard', label: 'Tổng quan', icon: BarChart3 },
 					{ id: 'rules', label: 'Luật thưởng', icon: List },
@@ -220,44 +174,20 @@ export default function RewardPage(): JSX.Element {
 				].map(tab => (
 					<button
 						key={tab.id}
-						className={`btn ${activeTab === tab.id ? 'btn-primary' : 'btn-secondary'}`}
+						className={`${styles['tab-button']} ${activeTab === tab.id ? styles.active : ''}`}
 						onClick={() => setActiveTab(tab.id as any)}
-						style={{ 
-							display: 'flex', 
-							alignItems: 'center', 
-							gap: '8px',
-							padding: '8px 16px'
-						}}
 					>
 						<tab.icon size={16} />
 						{tab.label}
-						{tab.id === 'rules' && (
-							<span style={{ 
-								fontSize: '12px', 
-								background: 'var(--primary)', 
-								color: 'white', 
-								padding: '2px 6px', 
-								borderRadius: '10px',
-								marginLeft: '4px'
-							}}>
-								{rules.length}
-							</span>
-						)}
-						{tab.id === 'transactions' && (
-							<span style={{ 
-								fontSize: '12px', 
-								background: 'var(--primary)', 
-								color: 'white', 
-								padding: '2px 6px', 
-								borderRadius: '10px',
-								marginLeft: '4px'
-							}}>
-								{transactions.length}
+						{(tab.id === 'rules' || tab.id === 'transactions') && (
+							<span className={styles['tab-badge']}>
+								{tab.id === 'rules' ? rules.length : transactions.length}
 							</span>
 						)}
 					</button>
 				))}
-			</div>
+				</div>
+			)}
 
 			{/* Filters & Search */}
 			{(activeTab === 'rules' || activeTab === 'transactions') && (
@@ -377,13 +307,7 @@ export default function RewardPage(): JSX.Element {
 			)}
 
 			{/* Content */}
-			<div style={{ 
-				background: 'var(--card)',
-				borderRadius: 'var(--radius-lg)',
-				padding: '24px',
-				boxShadow: 'var(--shadow-sm)',
-				minHeight: '500px'
-			}}>
+			<div className={styles['reward-content']}>
 				{activeTab === 'dashboard' && (
 					<RewardDashboard
 						stats={dashboard.stats}
@@ -395,14 +319,9 @@ export default function RewardPage(): JSX.Element {
 
 				{activeTab === 'rules' && (
 					<div>
-						<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-							<h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0 }}>
-								Quản lý luật thưởng ({rules.length})
-							</h2>
-							<button
-								className="btn btn-primary"
-								onClick={handleAddRule}
-							>
+						<div className={styles['content-header']}>
+							<h2 className={styles['content-title']}>Quản lý luật thưởng ({rules.length})</h2>
+							<button className="btn btn-primary" onClick={handleAddRule}>
 								<Plus size={16} />
 								Thêm luật mới
 							</button>
@@ -420,9 +339,7 @@ export default function RewardPage(): JSX.Element {
 
 				{activeTab === 'transactions' && (
 					<div>
-						<h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>
-							Nhật ký giao dịch ({transactions.length})
-						</h2>
+						<h2 className={styles['content-title']}>Nhật ký giao dịch ({transactions.length})</h2>
 						<TransactionLog
 							transactions={transactions}
 							onViewDetails={handleViewTransactionDetails}
@@ -454,6 +371,6 @@ export default function RewardPage(): JSX.Element {
 				onClose={handleCloseGrantToken}
 				onSuccess={handleGrantTokenSuccess}
 			/>
-		</div>
+		</main>
 	)
 }

@@ -6,8 +6,7 @@
 function toQuestionOptionResponse(option) {
   return {
     id: option.id,
-    content: option.content,
-    // QUAN TRỌNG: Không trả về trường 'isCorrect'
+    content: option.optionText || option.content, // Support both field names
   };
 }
 

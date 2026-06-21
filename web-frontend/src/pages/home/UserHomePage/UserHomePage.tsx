@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAppSelector } from '@/foundation/store/hooks'
-import { useQuizzes } from '@/features/exams/hooks/useQuizzes';
+import { useQuizzes } from '@/features/exams/hooks/useQuizzes'
+import { useUserStats } from '@/features/user/hooks/useUserStats'
 import WelcomeBanner from '@/shared/ui/sections/WelcomeBanner'
 import MockInterviews from '@/shared/ui/sections/MockInterviews'
 import PracticeSkills from '@/shared/ui/sections/PracticeSkills'
@@ -15,7 +16,22 @@ import styles from './UserHomePage.module.css'
 export default function UserHomePage(): JSX.Element {
 	const { user } = useAppSelector((state) => state.auth)
 	const { quizzes, loading: quizzesLoading } = useQuizzes()
+	const {
+		userName,
+		level,
+		levelProgress,
+		xpToNextLevel,
+		levelCap,
+		totalXp,
+		totalExams,
+		certificatesCount,
+		streak,
+		weeklyProgress,
+		loading: userStatsLoading
+	} = useUserStats()
+
 	const [showRewardStore, setShowRewardStore] = useState(false)
+
 	const handleStartInterview = (interviewId: string) => {
 		console.log(`Start interview ${interviewId}`)
 	}
@@ -51,14 +67,18 @@ export default function UserHomePage(): JSX.Element {
 			
 			<main className={styles.main}>
 				<div className={styles.contentWrapper}>
-					{/* Welcome Banner */}
+					{/* Welcome Banner - Data from API */}
 					<WelcomeBanner 
-						userName={user?.name || 'User'} 
-						level={5} 
-						xp={2500}
-						totalExams={12}
-						certificates={3}
-						streak={7}
+						userName={userName}
+						level={level}
+						levelProgress={levelProgress}
+						xpToNextLevel={xpToNextLevel}
+						levelCap={levelCap}
+						totalXp={totalXp}
+						totalExams={totalExams}
+						certificates={certificatesCount}
+						streak={streak}
+						weeklyProgress={weeklyProgress}
 					/>
 
 					{/* Main Content - Responsive Flexbox Layout */}

@@ -231,4 +231,12 @@ export const genericClient = createApiClient(`${BASE_URL}/api/v1`)
  */
 export const leaderboardClient = createApiClient(`${BASE_URL}/api/leaderboard`)
 
+/**
+ * User Stats Service client (Leaderboard Service - User Progress).
+ * Base: /api/user
+ * Routes: /progress/:userId, /stats/:userId, /profile/:userId,
+ *         /activity/:userId, /certificates/:userId, /exams/:userId
+ */
+export const userStatsClient = createApiClient(`${BASE_URL}/api/user`)
+
 export default apiClient

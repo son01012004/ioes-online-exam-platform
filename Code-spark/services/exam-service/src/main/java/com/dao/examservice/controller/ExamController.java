@@ -18,6 +18,8 @@ import com.dao.examservice.service.ExamService;
 import com.dao.examservice.service.QuestionService;
 import com.dao.examservice.repository.ExamQuestionRepository;
 import com.dao.examservice.repository.QuestionOptionRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +49,7 @@ public class ExamController {
     private final QuestionService questionService;
     private final ExamQuestionRepository examQuestionRepository;
     private final QuestionOptionRepository questionOptionRepository;
+    private final ObjectMapper objectMapper;
 
     @PostMapping
     public ResponseEntity<ApiResponse<ExamResponse>> create(@Valid @RequestBody ExamCreationRequest request) {
@@ -300,12 +303,57 @@ public class ExamController {
         r.createdAt = q.getCreatedAt();
         r.updatedAt = q.getUpdatedAt();
 
+        // Try to get options from question_options table first
         List<com.dao.examservice.entity.QuestionOption> options = questionOptionRepository.findByQuestionId(q.getId());
         if (options != null && !options.isEmpty()) {
             r.options = options.stream()
                     .map(opt -> new QuestionWithOptionsResponse.OptionResponse(opt.getId(), opt.getContent(), opt.getIsCorrect()))
                     .collect(Collectors.toList());
+        } else {
+            // Fallback: extract options from JSON content field
+            r.options = extractOptionsFromJsonContent(q.getContent(), q.getId());
         }
         return r;
+    }
+
+    /**
+     * Extract options array from JSON content field.
+     * JSON format: {"question": "...", "options": ["A", "B", "C", "D"], "correctAnswer": 0}
+     */
+    private List<QuestionWithOptionsResponse.OptionResponse> extractOptionsFromJsonContent(String content, UUID questionId) {
+        List<QuestionWithOptionsResponse.OptionResponse> extractedOptions = new ArrayList<>();
+        
+        if (content == null || content.isEmpty()) {
+            return extractedOptions;
+        }
+        
+        try {
+            JsonNode contentNode = objectMapper.readTree(content);
+            JsonNode optionsNode = contentNode.get("options");
+            
+            if (optionsNode != null && optionsNode.isArray()) {
+                int correctAnswer = 0;
+                JsonNode correctAnswerNode = contentNode.get("correctAnswer");
+                if (correctAnswerNode != null && correctAnswerNode.isNumber()) {
+                    correctAnswer = correctAnswerNode.asInt();
+                }
+                
+                for (int i = 0; i < optionsNode.size(); i++) {
+                    JsonNode optNode = optionsNode.get(i);
+                    String optText = optNode.isTextual() ? optNode.asText() : optNode.toString();
+                    boolean isCorrect = (i == correctAnswer);
+                    
+                    extractedOptions.add(new QuestionWithOptionsResponse.OptionResponse(
+                            UUID.randomUUID(), // Generate UUID for extracted options
+                            optText,
+                            isCorrect
+                    ));
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Failed to extract options from JSON content for question {}: {}", questionId, e.getMessage());
+        }
+        
+        return extractedOptions;
     }
 }

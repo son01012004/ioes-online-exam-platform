@@ -4,10 +4,8 @@ import {
 	RefreshCw,
 	Settings,
 	Filter,
-	Download,
+	FileSpreadsheet,
 	Eye,
-	EyeOff,
-	Activity,
 	TrendingUp,
 	Users,
 	BookOpen,
@@ -15,15 +13,12 @@ import {
 	AlertTriangle,
 	CheckCircle,
 	Clock,
-	FileSpreadsheet,
-	Table
 } from 'lucide-react'
-import { useAnalytics, useDashboard } from '@/features/admin/hooks'
+import { useDashboard } from '@/features/admin/hooks'
 import { StatCardsGrid } from '@/features/admin/ui/dashboard'
 import { UserGrowthChart } from '@/features/admin/ui/dashboard'
 import { CourseCategoryChart } from '@/features/admin/ui/dashboard'
 import { RecentActivityFeed } from '@/features/admin/ui/dashboard'
-import Badge from '@/shared/ui/atoms/Badge/Badge'
 import {
 	DashboardSettingsModal,
 	DashboardFiltersModal,
@@ -52,7 +47,6 @@ export default function DashboardPage(): JSX.Element {
 		recentActivities,
 		topPerformers,
 		systemHealth,
-		chartData,
 		loading,
 		filters,
 		settings,
@@ -162,10 +156,10 @@ export default function DashboardPage(): JSX.Element {
 
 	const getSystemHealthColor = (status: string) => {
 		switch (status) {
-			case 'healthy': return 'var(--success)'
-			case 'warning': return 'var(--warning)'
-			case 'critical': return 'var(--danger)'
-			default: return 'var(--muted-foreground)'
+			case 'healthy': return '#10b981'
+			case 'warning': return '#f59e0b'
+			case 'critical': return '#ef4444'
+			default: return '#64748b'
 		}
 	}
 
@@ -187,7 +181,7 @@ export default function DashboardPage(): JSX.Element {
 				<div className="dashboard-header-top">
 					<div className="dashboard-title-section">
 						<h1>
-							<BarChart3 size={32} />
+							<BarChart3 size={28} />
 							Dashboard Tổng quan
 						</h1>
 						<p>Theo dõi hiệu suất và hoạt động của hệ thống học trực tuyến</p>
@@ -207,7 +201,7 @@ export default function DashboardPage(): JSX.Element {
 							<div className="system-health-info">
 								<h4>
 									Hệ thống {systemHealth.status === 'healthy' ? 'Hoạt động tốt' :
-											systemHealth.status === 'warning' ? 'Cảnh báo' : 'Lỗi'}
+										systemHealth.status === 'warning' ? 'Cảnh báo' : 'Lỗi'}
 								</h4>
 								<p>Uptime: {systemHealth.uptime}%</p>
 							</div>
@@ -218,7 +212,7 @@ export default function DashboardPage(): JSX.Element {
 							onClick={() => setShowFilters(true)}
 							title="Bộ lọc"
 						>
-							<Filter />
+							<Filter size={14} />
 							Bộ lọc
 						</button>
 						<button
@@ -226,16 +220,16 @@ export default function DashboardPage(): JSX.Element {
 							onClick={handleExportData}
 							title="Xuất dữ liệu Excel"
 						>
-							<FileSpreadsheet />
+							<FileSpreadsheet size={14} />
 							Xuất dữ liệu
 						</button>
 						<button
-							className="modal-action-button"
+							className="modal-action-button primary"
 							onClick={refreshData}
 							disabled={loading}
 							title="Làm mới"
 						>
-							<RefreshCw className={loading ? 'animate-spin' : ''} />
+							<RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
 							Làm mới
 						</button>
 						<button
@@ -243,26 +237,26 @@ export default function DashboardPage(): JSX.Element {
 							onClick={() => setShowSettings(true)}
 							title="Cài đặt"
 						>
-							<Settings />
+							<Settings size={14} />
 							Cài đặt
 						</button>
 					</div>
 				</div>
 
-				{/* Quick Stats */}
+				{/* Quick Stats - System Health Cards */}
 				<div className="quick-stats-grid">
 					{/* Card 1 - Hoạt động hôm nay */}
 					<div className="stat-card">
 						<div
 							className="stat-card-bg"
-							style={{ background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(29, 78, 216, 0.05) 100%)' }}
+							style={{ background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(29, 78, 216, 0.08) 100%)' }}
 						/>
 						<div className="stat-card-content">
 							<div
 								className="stat-card-icon"
-								style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)' }}
+								style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)' }}
 							>
-								<Activity size={20} />
+								<Clock size={20} />
 							</div>
 							<div className="stat-card-data">
 								<div className="stat-card-label">Hoạt động hôm nay</div>
@@ -278,7 +272,7 @@ export default function DashboardPage(): JSX.Element {
 					<div className="stat-card">
 						<div
 							className="stat-card-bg"
-							style={{ background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%)' }}
+							style={{ background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.08) 100%)' }}
 						/>
 						<div className="stat-card-content">
 							<div
@@ -301,7 +295,7 @@ export default function DashboardPage(): JSX.Element {
 					<div className="stat-card">
 						<div
 							className="stat-card-bg"
-							style={{ background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.05) 100%)' }}
+							style={{ background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.08) 100%)' }}
 						/>
 						<div className="stat-card-content">
 							<div
@@ -324,7 +318,7 @@ export default function DashboardPage(): JSX.Element {
 					<div className="stat-card">
 						<div
 							className="stat-card-bg"
-							style={{ background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%)' }}
+							style={{ background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.08) 100%)' }}
 						/>
 						<div className="stat-card-content">
 							<div
@@ -345,19 +339,17 @@ export default function DashboardPage(): JSX.Element {
 				</div>
 			</div>
 
-			{/* Main Stats Grid */}
+			{/* Main KPI Stats Grid */}
 			<StatCardsGrid stats={stats} loading={loading} />
 
 			{/* Charts Section */}
 			<div className="dashboard-charts-section">
 				<UserGrowthChart
 					data={userGrowth}
-					chartData={chartData.userGrowth}
 					loading={loading}
 				/>
 				<CourseCategoryChart
 					data={courseCategories}
-					chartData={chartData.courseCategories}
 					loading={loading}
 				/>
 			</div>
@@ -374,7 +366,7 @@ export default function DashboardPage(): JSX.Element {
 				<div className="top-performers-card">
 					<div className="top-performers-header">
 						<div className="top-performers-title">
-							<TrendingUp size={20} />
+							<TrendingUp size={18} />
 							Top Performers
 						</div>
 						<div className="top-performers-subtitle">
@@ -383,17 +375,34 @@ export default function DashboardPage(): JSX.Element {
 					</div>
 
 					<div className="top-performers-list">
-						{topPerformers.slice(0, 5).map((performer, index) => (
+						{topPerformers.slice(0, 6).map((performer, index) => (
 							<div key={performer.id} className="performer-item">
 								<div className="performer-rank">
 									#{index + 1}
 								</div>
-								{performer.avatar && (
+								{performer.avatar ? (
 									<img
 										src={performer.avatar}
 										alt={performer.name}
 										className="performer-avatar"
 									/>
+								) : (
+									<div
+										style={{
+											width: '40px',
+											height: '40px',
+											borderRadius: '50%',
+											background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											color: 'white',
+											fontSize: '14px',
+											fontWeight: 700,
+										}}
+									>
+										{performer.name.charAt(0).toUpperCase()}
+									</div>
 								)}
 								<div className="performer-info">
 									<div className="performer-name">{performer.name}</div>
@@ -402,12 +411,22 @@ export default function DashboardPage(): JSX.Element {
 									</div>
 								</div>
 								<div className="performer-growth">
-									<div className={`performer-growth-value ${performer.growth > 0 ? 'positive' : 'negative'}`}>
+									<div className={`growth-badge ${performer.growth > 0 ? 'positive' : 'negative'}`}>
 										{performer.growth > 0 ? '+' : ''}{performer.growth}%
 									</div>
 								</div>
 							</div>
 						))}
+						{topPerformers.length === 0 && !loading && (
+							<div style={{
+								textAlign: 'center',
+								padding: '24px',
+								color: '#94a3b8',
+								fontSize: '13px'
+							}}>
+								Chưa có dữ liệu performers
+							</div>
+						)}
 					</div>
 				</div>
 			</div>

@@ -8,6 +8,10 @@ const proctoringIntegrationService = require('./proctoring.integration');
 // 1. IMPORT KAFKA PRODUCER ĐỂ GỬI THÔNG BÁO
 // ==========================================
 const notificationProducer = require('./notification.producer');
+const axios = require('axios');
+
+// Leaderboard service base URL
+const LEADERBOARD_URL = process.env.LEADERBOARD_SERVICE_URL || 'http://localhost:9018';
 
 /**
  * Tinh toan va luu ranking/percentile cho submission.
@@ -42,6 +46,40 @@ async function calculateAndStoreRanking(quizId, submissionId, studentId, score) 
     });
   } catch (error) {
     console.error('Error calculating ranking:', error);
+  }
+}
+
+/**
+ * Luu ket qua bai thi vao leaderboard service (stats + exam history).
+ */
+async function saveExamResultToLeaderboard(userId, submissionId, quizId, score, timeSpentSeconds, quizTitle) {
+  try {
+    await axios.post(`${LEADERBOARD_URL}/api/user/exams/${userId}`, {
+      examId: quizId,
+      examName: quizTitle || 'Quiz',
+      score: score,
+      maxScore: 100,
+      durationMinutes: timeSpentSeconds ? Math.ceil(timeSpentSeconds / 60) : null
+    }, { timeout: 5000 });
+    console.log(`[LEADERBOARD] Saved exam result for user ${userId}`);
+  } catch (error) {
+    console.warn(`[LEADERBOARD] Failed to save exam result: ${error.message}`);
+  }
+}
+
+/**
+ * Cong EXP cho nguoi dung tren leaderboard service khi dat bai thi.
+ */
+async function grantXpToLeaderboard(userId, amount, source, description) {
+  try {
+    await axios.post(`${LEADERBOARD_URL}/api/user/progress/${userId}/xp`, {
+      amount,
+      source,
+      description
+    }, { timeout: 5000 });
+    console.log(`[LEADERBOARD] Granted ${amount} XP to user ${userId}`);
+  } catch (error) {
+    console.warn(`[LEADERBOARD] Failed to grant XP: ${error.message}`);
   }
 }
 
@@ -213,6 +251,37 @@ async function submitQuiz(submissionId, answers, authHeader) {
     await calculateAndStoreRanking(submission.quizId, submissionId, submission.studentId, finalScore);
   } catch (error) {
     console.error('Lỗi tính ranking:', error.message);
+  }
+
+  // --- Luu ket qua thi vao leaderboard (non-blocking) ---
+  try {
+    await saveExamResultToLeaderboard(submission.studentId, submissionId, submission.quizId, finalScore, submission.timeSpentSeconds, quizTitle);
+  } catch (error) {
+    console.error('Lỗi luu ket qua vao leaderboard:', error.message);
+  }
+
+  // Lay quiz title de luu vao leaderboard
+  let quizTitle = 'Unknown Quiz';
+  let passScore = 70;
+  try {
+    const quiz = await db.Quiz.findByPk(submission.quizId, { attributes: ['title', 'passScore'] });
+    if (quiz) {
+      quizTitle = quiz.title || quizTitle;
+      passScore = quiz.passScore || passScore;
+    }
+  } catch (e) { /* ignore */ }
+
+  if (finalScore >= passScore) {
+    try {
+      await grantXpToLeaderboard(
+        submission.studentId,
+        50,
+        'EXAM_PASS',
+        `Hoàn thành bài thi: ${quizTitle}`
+      );
+    } catch (error) {
+      console.warn('Lỗi cong EXP leaderboard:', error.message);
+    }
   }
 
   // --- Hoan tat proctoring session (non-blocking) ---
@@ -495,50 +564,75 @@ async function syncQuizFromCourseService(quizData) {
 
   // Tao cau hoi moi
   for (const q of questions) {
+    // Extract question text from various possible fields
+    let questionText = q.text || q.questionText || q.question || '';
+    
+    // Handle content that might be a JSON string or object
+    let contentData = q.content;
+    let optionsForSync = q.options;
+    let correctAnswerIndex = q.correctAnswer;
+    
+    // Parse content if it's a JSON string
+    if (typeof contentData === 'string') {
+      try {
+        contentData = JSON.parse(contentData);
+      } catch (e) {
+        // It's a plain text string, use as is
+        contentData = null;
+      }
+    }
+    
+    // If content is an object with question/options structure
+    if (contentData && typeof contentData === 'object') {
+      if (contentData.question) {
+        questionText = contentData.question;
+      }
+      if (Array.isArray(contentData.options)) {
+        optionsForSync = contentData.options;
+      }
+      if (contentData.correctAnswer !== undefined) {
+        correctAnswerIndex = contentData.correctAnswer;
+      }
+    }
+    
+    // Create question
     const question = await db.Question.create({
-      id: q.id || `${quizId}-q-${q.order}`,
+      id: q.id || `${quizId}-q-${q.order || Math.random().toString(36).substr(2, 9)}`,
       quizId,
-      type: q.type || 'single_choice',
-      text: q.text || q.questionText || '',
-      content: q.content || null,
+      type: q.type || 'multiple-choice',
+      text: questionText,
+      content: null, // Don't store raw content - use QuestionOption table
       score: q.score || q.points || 1,
       displayOrder: q.order || q.displayOrder || 0,
     });
 
-    // Tao cac tuy chon (neu co)
-    if (q.options && q.options.length > 0) {
-      for (let i = 0; i < q.options.length; i++) {
-        const opt = q.options[i];
+    // Create options from AI-generated or synced data
+    if (optionsForSync && optionsForSync.length > 0) {
+      for (let i = 0; i < optionsForSync.length; i++) {
+        const opt = optionsForSync[i];
+        
         // Handle both string options and object options
-        const isCorrect = typeof opt === 'object' 
-          ? (opt.isCorrect || false)
-          : (q.correctAnswer === i); // Use correctAnswer index for string options
-        const optionText = typeof opt === 'object' 
-          ? (opt.text || opt.optionText || '') 
-          : opt;
+        let isCorrect = false;
+        let optionText = '';
+        
+        if (typeof opt === 'string') {
+          // String option: use correctAnswer index to determine correct
+          optionText = opt;
+          isCorrect = correctAnswerIndex === i;
+        } else if (typeof opt === 'object') {
+          // Object option: use isCorrect field or compare index
+          optionText = opt.text || opt.content || opt.optionText || '';
+          isCorrect = opt.isCorrect === true || opt.isCorrect === 1 || correctAnswerIndex === i;
+        }
         
         await db.QuestionOption.create({
-          id: typeof opt === 'object' ? (opt.id || `${question.id}-opt-${i}`) : `${question.id}-opt-${i}`,
+          id: opt && opt.id ? opt.id : `${question.id}-opt-${i}`,
           questionId: question.id,
           optionText: optionText,
           isCorrect: isCorrect,
-          displayOrder: typeof opt === 'object' ? (opt.order || opt.displayOrder || i) : i,
+          displayOrder: i,
         });
       }
-    } else if (q.correctAnswer !== undefined) {
-      // Neu chi co correctAnswer (index), tao options tu dong
-      await db.QuestionOption.create({
-        questionId: question.id,
-        optionText: 'True',
-        isCorrect: q.correctAnswer === 0 || q.correctAnswer === true,
-        displayOrder: 0,
-      });
-      await db.QuestionOption.create({
-        questionId: question.id,
-        optionText: 'False',
-        isCorrect: q.correctAnswer === 1 || q.correctAnswer === false,
-        displayOrder: 1,
-      });
     }
 
     // Lien ket cau hoi voi quiz qua ExamQuestion

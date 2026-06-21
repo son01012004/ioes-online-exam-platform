@@ -7,32 +7,42 @@ import styles from './WelcomeBanner.module.css'
 interface WelcomeBannerProps {
 	userName?: string
 	level?: number
-	xp?: number
+	levelProgress?: number  // XP đã đạt được trong level hiện tại
+	xpToNextLevel?: number   // XP còn lại để lên level tiếp theo
+	levelCap?: number        // Tổng XP cần cho mỗi level (default: 1000)
+	totalXp?: number        // Tổng XP toàn bộ
 	totalExams?: number
 	certificates?: number
 	streak?: number
+	weeklyProgress?: boolean[] // Array of 7 booleans for streak calendar
 }
 
 export default function WelcomeBanner({
 	userName = 'User',
-	level = 5,
-	xp = 2500,
-	totalExams = 12,
-	certificates = 3,
-	streak = 7
+	level = 1,
+	levelProgress = 0,
+	xpToNextLevel = 1000,
+	levelCap = 1000,
+	totalXp = 0,
+	totalExams = 0,
+	certificates = 0,
+	streak = 0,
+	weeklyProgress
 }: WelcomeBannerProps): JSX.Element {
 	const [animatedXP, setAnimatedXP] = useState(0)
 
-	// Calculate XP for next level (e.g., 1000 XP per level)
-	const xpPerLevel = 1000
-	const currentLevelXP = xp % xpPerLevel
-	const nextLevelXP = xpPerLevel
-	const xpProgress = (currentLevelXP / nextLevelXP) * 100
+	// Use provided weeklyProgress or default
+	const progressArray = weeklyProgress !== undefined
+		? weeklyProgress
+		: [true, true, true, true, true, true, true]
+
+	// Calculate XP progress within current level
+	const xpProgress = levelCap > 0 ? (levelProgress / levelCap) * 100 : 0
 
 	// Animate XP counter on mount
 	useEffect(() => {
 		let start = 0
-		const end = currentLevelXP
+		const end = levelProgress
 		const duration = 1500
 		const increment = end / (duration / 16)
 
@@ -47,7 +57,7 @@ export default function WelcomeBanner({
 		}, 16)
 
 		return () => clearInterval(timer)
-	}, [currentLevelXP])
+	}, [levelProgress])
 
 	return (
 		<div className={styles.banner}>
@@ -98,7 +108,7 @@ export default function WelcomeBanner({
 							</span>
 						</div>
 						<span className={styles.xpProgressValue}>
-							{animatedXP} / {nextLevelXP} XP
+							{animatedXP} / {levelCap} XP
 						</span>
 					</div>
 					<div className={styles.xpProgressBar}>
@@ -110,7 +120,7 @@ export default function WelcomeBanner({
 						</div>
 					</div>
 					<div className={styles.xpProgressHint}>
-						Còn {nextLevelXP - currentLevelXP} XP nữa để đạt cấp {level + 1}
+						Còn {xpToNextLevel} XP nữa để đạt cấp {level + 1}
 					</div>
 				</div>
 
@@ -121,7 +131,7 @@ export default function WelcomeBanner({
 						<div className={styles.statsItem}>
 							<StatCard
 								title="Tổng XP"
-								value={xp.toLocaleString()}
+								value={totalXp.toLocaleString()}
 								icon={<TrendingUp style={{ width: 'clamp(24px, 3.5vw, 28px)', height: 'clamp(24px, 3.5vw, 28px)' }} />}
 								gradient="primary"
 							/>
@@ -156,7 +166,7 @@ export default function WelcomeBanner({
 					<div className={styles.dailyStreakColumn}>
 						<DailyStreakCard
 							currentStreak={streak}
-							weeklyProgress={[true, true, true, true, true, true, true]}
+							weeklyProgress={progressArray}
 						/>
 					</div>
 				</div>

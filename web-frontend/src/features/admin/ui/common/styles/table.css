@@ -95,3 +95,28 @@
 		font-size: 13px;
 	}
 }
+
+/* Empty State */
+.admin-table-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 48px;
+	text-align: center;
+	color: var(--muted-foreground);
+	background: var(--card);
+	border-radius: var(--radius-lg);
+	min-height: 300px;
+}
+
+.admin-table-empty-icon {
+	font-size: 48px;
+	margin-bottom: 16px;
+	opacity: 0.5;
+}
+
+.admin-table-empty-text {
+	font-size: 16px;
+	font-weight: 500;
+}

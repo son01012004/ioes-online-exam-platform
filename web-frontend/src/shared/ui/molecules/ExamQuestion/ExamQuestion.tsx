@@ -107,7 +107,7 @@ const ExamQuestionComponent: React.FC<ExamQuestionProps> = ({
                   fontSize: '15px',
                   lineHeight: 1.6
                 }}>
-                  {option.text}
+                  {option.content || option.text}
                 </span>
               </div>
             </div>
@@ -436,7 +436,7 @@ const ExamQuestionComponent: React.FC<ExamQuestionProps> = ({
           letterSpacing: '-0.01em'
         }}>
           {/* ✨ DEFENSIVE: Ensure question is rendered as string */}
-          {typeof question.question === 'string' ? question.question : JSON.stringify(question.question)}
+          {(question.content || question.question) && typeof (question.content || question.question) === 'string' ? (question.content || question.question) : JSON.stringify(question.question)}
         </h3>
         {renderQuestionContent()}
       </div>

@@ -36,7 +36,8 @@ export const fileApi = {
 
 		const response = await fileClient.post<FileUploadResponse>(
 			FILE_ENDPOINTS.UPLOAD,
-			formData
+			formData,
+			{ headers: { 'Content-Type': undefined as unknown as string } }
 		)
 		if (!response.data.success) {
 			throw new Error(response.data.message || 'Upload failed')
@@ -57,7 +58,8 @@ export const fileApi = {
 
 		const response = await fileClient.post<MultipleFileUploadResponse>(
 			FILE_ENDPOINTS.UPLOAD_MULTIPLE,
-			formData
+			formData,
+			{ headers: { 'Content-Type': undefined as unknown as string } }
 		)
 		if (!response.data.success) {
 			throw new Error(response.data.message || 'Upload failed')

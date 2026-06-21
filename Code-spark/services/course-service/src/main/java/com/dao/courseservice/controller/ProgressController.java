@@ -22,6 +22,7 @@ public class ProgressController {
      * API để cập nhật tiến độ của học sinh (khi họ xem xong một bài học).
      */
     @PostMapping("/progress/student/{studentId}/course/{courseId}/material/{materialId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<ProgressResponse>> updateProgress(
         @PathVariable UUID studentId,
         @PathVariable UUID courseId,

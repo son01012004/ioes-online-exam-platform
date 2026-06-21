@@ -125,8 +125,8 @@ const organizationService = {
         dataToUpdate.isVerified = dataToUpdate.verification_status === 'verified';
       }
       
-      const updatedOrganization = await organization.update(dataToUpdate);
-      return updatedOrganization;
+      await organization.update(dataToUpdate);
+      return organization.reload();
     } catch (error) {
       console.error('Lỗi Service [updateOrganization]:', error.message);
       if (error.message === 'OrganizationNotFound') throw error;

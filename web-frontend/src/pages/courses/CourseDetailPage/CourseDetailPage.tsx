@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { BookOpen, Clock, Users, Star, Award, ChevronRight, Play, FileText, CheckCircle, TrendingUp, Clapperboard, ClipboardList, PlayCircle, BadgeCheck, LockKeyhole } from 'lucide-react'
 import courseApi, { Course, Material, Progress } from '@/features/courses/api'
 import { useAppSelector } from '@/foundation/store/hooks'
+import './CourseDetailPage.css'
 
 type ProgressState = Progress & {
   progressPercentage?: number;
@@ -283,15 +284,22 @@ export default function CourseDetailPage(): JSX.Element {
   return (
     <div className="course-detail-page">
       <div className="course-detail-container">
-        {/* Summary Card */}
-        <div className="course-summary-card">
-          <div className="course-summary-main">
-            {/* Category & Level */}
-            <div className="course-meta">
+        {/* Hero Section */}
+        <div className="course-hero">
+          {/* Left: Info */}
+          <div className="course-hero-main">
+            {/* Category & Level Badges */}
+            <div className="course-hero-badges">
               {course.category && (
                 <span className="category-badge">{course.category.name}</span>
               )}
               <span className="level-badge">{getLevelText(course.level)}</span>
+              {course.certificateAvailable && (
+                <span className="certificate-badge">
+                  <Award size={12} />
+                  Chứng chỉ
+                </span>
+              )}
             </div>
 
             {/* Title */}
@@ -332,9 +340,9 @@ export default function CourseDetailPage(): JSX.Element {
               )}
             </div>
 
-            {/* Instructor */}
+            {/* Instructor Mini Card */}
             {course.instructor && (
-              <div className="course-instructor">
+              <div className="course-instructor-mini">
                 <div className="instructor-avatar">
                   {course.instructor.avatar ? (
                     <img src={course.instructor.avatar} alt={course.instructor.name} />
@@ -342,17 +350,30 @@ export default function CourseDetailPage(): JSX.Element {
                     <Users size={24} />
                   )}
                 </div>
-                <div>
+                <div className="instructor-mini-text">
                   <p className="label">Giảng viên</p>
                   <p className="name">{course.instructor.name}</p>
                 </div>
               </div>
             )}
 
-            <div className="course-actions">
+            {/* CTA Section */}
+            <div className="course-hero-cta">
+              {/* Price */}
+              <div className="course-price-display">
+                {course.price === 0 ? (
+                  <span className="free-label">Miễn phí</span>
+                ) : (
+                  <>
+                    <span className="price-value">{course.price}</span>
+                    <span className="price-token">{course.tokenSymbol || 'LEARN'}</span>
+                  </>
+                )}
+              </div>
+
               {/* CTA Button */}
               {isEnrolled ? (
-                <button onClick={handleStartLearning} className="btn-primary">
+                <button onClick={handleStartLearning} className="btn-primary btn-continue">
                   <Play size={20} />
                   <span>Tiếp tục học</span>
                   {progress && (
@@ -366,18 +387,7 @@ export default function CourseDetailPage(): JSX.Element {
                 </button>
               )}
 
-              {/* Price */}
-              <div className="course-price">
-                {course.price === 0 ? (
-                  <span className="free">Miễn phí</span>
-                ) : (
-                  <>
-                    <span className="price">{course.price}</span>
-                    <span className="token">{course.tokenSymbol || 'LEARN'}</span>
-                  </>
-                )}
-              </div>
-
+              {/* Reward Info */}
               <div className="reward-info">
                 <Award />
                 <span>Hoàn thành khóa học để nhận {COURSE_COMPLETION_REWARD} LEARN.</span>
@@ -385,8 +395,8 @@ export default function CourseDetailPage(): JSX.Element {
             </div>
           </div>
 
-            <div className="course-summary-side">
-            {/* Thumbnail */}
+          {/* Right: Thumbnail */}
+          <div className="course-hero-right">
             <div className="course-thumbnail">
               {course.thumbnailUrl || (course as any).thumbnail ? (
                 <img src={(course as any).thumbnailUrl || (course as any).thumbnail} alt={course.title} />
@@ -405,10 +415,10 @@ export default function CourseDetailPage(): JSX.Element {
                   <span>Tiến độ học tập</span>
                 </div>
                 <div className="progress-bar">
-                  <div 
-                    className="progress-fill" 
+                  <div
+                    className="progress-fill"
                     style={{ width: `${percentComplete}%` }}
-                  ></div>
+                  />
                 </div>
                 <p className="progress-text">
                   {completedMaterialsCount} / {materials.length} tài liệu hoàn thành
@@ -541,23 +551,18 @@ export default function CourseDetailPage(): JSX.Element {
                         className={`material-item ${isMaterialCompleted(material.id) ? 'completed' : ''} ${!isEnrolled ? 'locked' : ''}`}
                         onClick={() => handleMaterialClick(material.id)}
                       >
-                        <div className="material-left">
-                          <span className="material-number">{String(index + 1).padStart(2, '0')}</span>
-                          <div className={`material-icon ${typeMeta.className}`}>
-                            {typeMeta.icon}
-                          </div>
-                          <div
-                            className="material-info"
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}
-                          >
-                            <h3 style={{ margin: 0 }}>{material.title}</h3>
-                            <span className={`material-type-badge ${typeMeta.className}`}>
-                              {typeMeta.label}
-                            </span>
-                            {material.description && (
-                              <p>{material.description}</p>
-                            )}
-                          </div>
+                        <span className="material-number">{String(index + 1).padStart(2, '0')}</span>
+                        <div className={`material-icon ${typeMeta.className}`}>
+                          {typeMeta.icon}
+                        </div>
+                        <div className="material-info">
+                          <h3>{material.title}</h3>
+                          <span className={`material-type-badge ${typeMeta.className}`}>
+                            {typeMeta.label}
+                          </span>
+                          {material.description && (
+                            <p>{material.description}</p>
+                          )}
                         </div>
                         <div className="material-right">
                           {materialDuration && (

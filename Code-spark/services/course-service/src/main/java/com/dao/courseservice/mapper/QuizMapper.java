@@ -15,14 +15,23 @@ import com.dao.courseservice.response.QuizDetailResponse;
 import com.dao.courseservice.response.QuizSubmissionResultResponse;
 import com.dao.courseservice.response.QuizSummaryResponse;
 import com.dao.courseservice.response.QuestionAdminResponse;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Component
 public class QuizMapper {
+
+    private final ObjectMapper objectMapper;
+
+    public QuizMapper(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
     public QuizDetailResponse toQuizDetailResponseForStudent(Quiz quiz) {
         if (quiz == null) return null;
@@ -40,9 +49,10 @@ public class QuizMapper {
     }
 
     private QuestionResponse toQuestionResponseForStudent(Question question) {
+        String content = parseQuestionContent(question.getContent());
         return QuestionResponse.builder()
                 .id(question.getId())
-                .content(question.getContent())
+                .content(content)
                 .type(question.getType())
                 .options(question.getOptions() != null ? question.getOptions().stream()
                         .map(this::toQuestionOptionResponseForStudent)
@@ -112,9 +122,10 @@ public class QuizMapper {
     }
 
     private QuestionAdminResponse toQuestionAdminResponse(Question question) {
+        String content = parseQuestionContent(question.getContent());
         return QuestionAdminResponse.builder()
                 .id(question.getId())
-                .content(question.getContent())
+                .content(content)
                 .type(question.getType())
                 .displayOrder(question.getDisplayOrder())
                 .options(question.getOptions() != null ? question.getOptions().stream()
@@ -141,14 +152,52 @@ public class QuizMapper {
 
     public QuestionAdminResponse toQuestionForExam(Question question) {
         if (question == null) return null;
+        String content = parseQuestionContent(question.getContent());
         return QuestionAdminResponse.builder()
                 .id(question.getId())
-                .content(question.getContent())
+                .content(content)
                 .type(question.getType())
                 .displayOrder(question.getDisplayOrder())
                 .options(question.getOptions() != null ? question.getOptions().stream()
                         .map(this::toQuestionOptionAdminResponse)
                         .collect(Collectors.toList()) : Collections.emptyList())
                 .build();
+    }
+
+    /**
+     * Parse question content - extract text from JSON if stored as JSON
+     */
+    private String parseQuestionContent(String content) {
+        if (content == null || content.isEmpty()) {
+            return content;
+        }
+
+        // Handle escaped JSON (e.g., "{\"question\":\"...\"}")
+        if (content.startsWith("\\\"")) {
+            try {
+                String unescaped = objectMapper.readTree("\"" + content + "\"").asText();
+                if (unescaped != null && !unescaped.isEmpty()) {
+                    content = unescaped;
+                }
+            } catch (Exception e) {
+                // Fall through to normal parsing
+            }
+        }
+
+        // Parse JSON to extract question text
+        if (content.startsWith("{")) {
+            try {
+                JsonNode node = objectMapper.readTree(content);
+                if (node.has("question")) {
+                    return node.get("question").asText();
+                } else if (node.has("text")) {
+                    return node.get("text").asText();
+                }
+            } catch (Exception e) {
+                // If parsing fails, return original content
+            }
+        }
+
+        return content;
     }
 }

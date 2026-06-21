@@ -29,6 +29,9 @@ const emptyForm: CourseForm = {
 	visibility: 'draft'
 }
 
+// thumbnailUrl fallback — never undefined
+const safeThumbnailUrl = (url: string | undefined) => url ?? ''
+
 const isValidVisibility = (value: any): value is CourseVisibility =>
 	['draft', 'private', 'published', 'archived', 'suspended'].includes(value)
 
@@ -231,13 +234,13 @@ export default function CourseEditorModal({
 								</button>
 							</div>
 							{thumbnailMode === 'url' ? (
-								<input
-									type="url"
-									className="form-input"
-									value={form.thumbnailUrl}
-									onChange={(e) => setForm(prev => ({ ...prev, thumbnailUrl: e.target.value }))}
-									placeholder="https://example.com/thumbnail.jpg"
-								/>
+							<input
+								type="url"
+								className="form-input"
+								value={safeThumbnailUrl(form.thumbnailUrl)}
+								onChange={(e) => setForm(prev => ({ ...prev, thumbnailUrl: e.target.value }))}
+								placeholder="https://example.com/thumbnail.jpg"
+							/>
 							) : (
 								<input
 									type="file"

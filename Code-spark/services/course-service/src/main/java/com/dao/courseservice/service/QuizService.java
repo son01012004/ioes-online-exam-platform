@@ -89,21 +89,84 @@ class QuizServiceImpl implements QuizService {
         
         List<com.dao.courseservice.response.QuestionResponse> questions = examQuestions.stream()
                 .map(eq -> {
-                    List<com.dao.courseservice.response.QuestionOptionResponse> options = eq.getOptions() != null
-                        ? eq.getOptions().stream()
-                            .map(opt -> com.dao.courseservice.response.QuestionOptionResponse.builder()
-                                .id(opt.getId())
-                                .content(opt.getContent())
-                                .isCorrect(false)
-                                .build())
-                            .collect(Collectors.toList())
-                        : new ArrayList<>();
+                    // Parse JSON content to extract question text and options
+                    String questionText = eq.getContent();
+                    List<com.dao.courseservice.response.QuestionOptionResponse> parsedOptions = new ArrayList<>();
+                    boolean parseSuccess = false;
+                    
+                    if (questionText != null && (questionText.startsWith("{") || questionText.startsWith("["))) {
+                        try {
+                            com.fasterxml.jackson.databind.JsonNode contentNode = objectMapper.readTree(questionText);
+                            // Extract question text
+                            if (contentNode.has("question")) {
+                                questionText = contentNode.get("question").asText();
+                                parseSuccess = true;
+                            } else if (contentNode.has("text")) {
+                                questionText = contentNode.get("text").asText();
+                                parseSuccess = true;
+                            }
+                            // Extract options if present
+                            if (contentNode.has("options")) {
+                                com.fasterxml.jackson.databind.JsonNode optionsNode = contentNode.get("options");
+                                if (optionsNode.isArray()) {
+                                    for (int i = 0; i < optionsNode.size(); i++) {
+                                        com.fasterxml.jackson.databind.JsonNode optNode = optionsNode.get(i);
+                                        String optText = optNode.isTextual() ? optNode.asText() : optNode.toString();
+                                        parsedOptions.add(com.dao.courseservice.response.QuestionOptionResponse.builder()
+                                                .id(UUID.randomUUID()) // Options from JSON don't have IDs
+                                                .content(optText)
+                                                .isCorrect(false)
+                                                .build());
+                                    }
+                                }
+                            }
+                        } catch (Exception e) {
+                            log.warn("Failed to parse question content JSON for question {}: {}", eq.getId(), e.getMessage());
+                        }
+                    }
+                    
+                    // If content is still a JSON string (parsing failed or no question field), try to extract just the question
+                    if (!parseSuccess && questionText != null && questionText.startsWith("{")) {
+                        try {
+                            com.fasterxml.jackson.databind.JsonNode contentNode = objectMapper.readTree(questionText);
+                            if (contentNode.has("question")) {
+                                questionText = contentNode.get("question").asText();
+                                parseSuccess = true;
+                            }
+                        } catch (Exception e) {
+                            log.warn("Failed to re-parse content for question {}: {}", eq.getId(), e.getMessage());
+                        }
+                    }
+                    
+                    // If still a JSON string, show a placeholder to indicate issue
+                    if (questionText != null && questionText.startsWith("{")) {
+                        log.error("Question {} content is still JSON after parsing: {}", eq.getId(), questionText.substring(0, Math.min(100, questionText.length())));
+                        questionText = "Câu hỏi không hợp lệ";
+                    }
+                    
+                    // Use options from Exam Service API (preferred), fallback to parsing JSON content
+                    List<com.dao.courseservice.response.QuestionOptionResponse> finalOptions;
+                    if (eq.getOptions() != null && !eq.getOptions().isEmpty()) {
+                        // Use options from Exam Service API response (recommended)
+                        finalOptions = eq.getOptions().stream()
+                                .map(opt -> com.dao.courseservice.response.QuestionOptionResponse.builder()
+                                    .id(opt.getId())
+                                    .content(opt.getContent())
+                                    .isCorrect(false)
+                                    .build())
+                                .collect(Collectors.toList());
+                    } else if (!parsedOptions.isEmpty()) {
+                        // Fallback: extract from JSON content
+                        finalOptions = parsedOptions;
+                    } else {
+                        finalOptions = new ArrayList<>();
+                    }
                     
                     return com.dao.courseservice.response.QuestionResponse.builder()
                             .id(eq.getId())
-                            .content(eq.getContent())
+                            .content(questionText)
                             .type(eq.getType())
-                            .options(options)
+                            .options(finalOptions)
                             .build();
                 })
                 .collect(Collectors.toList());

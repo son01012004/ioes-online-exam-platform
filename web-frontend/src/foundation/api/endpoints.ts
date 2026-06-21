@@ -320,8 +320,8 @@ export const CERTIFICATION_ENDPOINTS = {
 // ============================================================
 export const FILE_ENDPOINTS = {
 	BASE: '/files',
-	UPLOAD: '/files/upload',
-	UPLOAD_MULTIPLE: '/files/uploadMultiple',
+	UPLOAD: '/upload',
+	UPLOAD_MULTIPLE: '/uploadMultiple',
 } as const
 
 // ============================================================

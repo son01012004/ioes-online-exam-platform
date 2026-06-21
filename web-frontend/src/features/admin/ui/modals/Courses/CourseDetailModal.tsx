@@ -6,6 +6,7 @@ import {
 	Plus, ChevronUp, ChevronDown, FileText, Video, HelpCircle
 } from 'lucide-react'
 import courseApi, { type Material, type CreateMaterialRequest } from '@/features/courses/api/courseApi'
+import { fileApi } from '@/foundation/api/fileApi'
 import { toast } from '@/foundation/contexts/ToastContext'
 import CourseQuizModal from './CourseQuizModal'
 
@@ -302,12 +303,11 @@ const CourseDetailModal: React.FC<CourseDetailModalProps> = ({
 	}
 
 	const handleUploadMaterialFile = async (file: File | null) => {
-		if (!file || !course?.id) return
+		if (!file) return
 		try {
 			setUploading(true)
-			const res = await courseApi.uploadMaterialFile(course.id, file)
-			const storageKey = (res.data?.storageKey || res.data?.url) as string
-			if (storageKey) setNewMaterial(prev => ({ ...prev, storageKey }))
+			const url = await fileApi.uploadFile(file)
+			if (url) setNewMaterial(prev => ({ ...prev, storageKey: url }))
 		} catch {
 			toast.error('Tải file học liệu thất bại')
 		} finally {

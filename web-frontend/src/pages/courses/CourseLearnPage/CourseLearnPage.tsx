@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, CheckCircle, Clock, ChevronLeft, ChevronRight, Award, AlertCircle, Menu, X as CloseIcon, Video, FileQuestion, FileText, Flag, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, CheckCircle, Clock, ChevronLeft, ChevronRight, Award, AlertCircle, Menu, X as CloseIcon, Video, FileQuestion, FileText, CheckCircle2 } from 'lucide-react'
 import courseApi, { Course, Material, Progress, Quiz } from '@/features/courses/api'
 import { awardCourseCompletion } from '@/features/rewards/api'
 import { useAppSelector } from '@/foundation/store/hooks'
+import styles from './CourseLearnPage.module.css'
 
 type ProgressState = Progress & {
   progressPercentage?: number;
@@ -436,6 +437,10 @@ export default function CourseLearnPage(): JSX.Element {
       // Refresh progress after submit
       if (courseId) {
         try {
+          // Cập nhật tiến độ cho bài quiz (chỉ khi điểm >= passingScore)
+          if (scoreValue >= (quiz.passingScore || 0)) {
+            await courseApi.updateProgress(user.id, courseId, quiz.id)
+          }
           const progressResponse = await courseApi.getStudentProgress(user.id, courseId)
           const normalized = normalizeProgress(progressResponse.data)
           const previousPercent = getPercentComplete(progress)
@@ -563,68 +568,21 @@ export default function CourseLearnPage(): JSX.Element {
 
   if (loading) {
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        gap: 'var(--space-4)',
-        color: 'var(--muted-foreground)',
-      }}>
-        <div style={{
-          width: '40px',
-          height: '40px',
-          border: '3px solid var(--muted)',
-          borderTop: '3px solid #3b82f6',
-          borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }} />
-        <p style={{ fontSize: '14px', fontWeight: 500 }}>Đang tải bài học...</p>
+      <div className={styles['learn-loading']}>
+        <div className={styles.spinner} />
+        <p style={{ fontSize: '14px', fontWeight: 500, color: 'var(--muted-foreground)' }}>Đang tải bài học...</p>
       </div>
     )
   }
 
   if (error || !course || !currentMaterial) {
     return (
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        gap: 'var(--space-4)',
-        padding: 'var(--space-6)',
-      }}>
-        <div style={{
-          width: '64px',
-          height: '64px',
-          borderRadius: '50%',
-          background: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: '#dc2626',
-          marginBottom: '8px',
-        }}>
+      <div className={styles['learn-error']}>
+        <div className={styles['learn-error-icon']}>
           <AlertCircle size={32} />
         </div>
-        <p style={{ fontSize: '16px', fontWeight: 600, color: 'var(--foreground)', margin: 0 }}>
-          {error || 'Không tìm thấy bài học'}
-        </p>
-        <button
-          onClick={() => navigate(`/user/courses/${courseId}`)}
-          style={{
-            padding: '10px 24px',
-            background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-            color: 'white',
-            border: 'none',
-            borderRadius: 'var(--radius)',
-            fontSize: '14px',
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
+        <p className={styles['learn-error-msg']}>{error || 'Không tìm thấy bài học'}</p>
+        <button className={styles['learn-go-back-btn']} onClick={() => navigate(`/user/courses/${courseId}`)}>
           Quay lại khóa học
         </button>
       </div>
@@ -632,183 +590,67 @@ export default function CourseLearnPage(): JSX.Element {
   }
 
   return (
-    <div style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div className={styles['learn-page']}>
       {/* Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 'var(--space-4)',
-        padding: '12px var(--space-6)',
-        background: 'var(--card)',
-        borderBottom: '1px solid var(--border)',
-        flexShrink: 0,
-        zIndex: 10,
-      }}>
+      <header className={styles['learn-header']}>
         <button
+          className={styles['learn-back-btn']}
           onClick={() => navigate(`/user/courses/${courseId}`)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '36px',
-            height: '36px',
-            borderRadius: 'var(--radius)',
-            border: '1px solid var(--border)',
-            background: 'var(--background)',
-            color: 'var(--foreground)',
-            cursor: 'pointer',
-            flexShrink: 0,
-            transition: 'all 0.15s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'var(--accent)'
-            e.currentTarget.style.borderColor = 'var(--accent)'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'var(--background)'
-            e.currentTarget.style.borderColor = 'var(--border)'
-          }}
           title="Quay lại"
         >
           <ArrowLeft size={18} />
         </button>
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 style={{
-            fontSize: '16px',
-            fontWeight: 700,
-            color: 'var(--foreground)',
-            margin: 0,
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          }}>{course.title}</h1>
-          <p style={{
-            fontSize: '12px',
-            color: 'var(--muted-foreground)',
-            margin: '2px 0 0',
-          }}>
-            Bài {getCurrentMaterialIndex()} / {materials.length}
-          </p>
+        <div className={styles['learn-header-info']}>
+          <h1 className={styles['learn-header-title']}>{course.title}</h1>
+          <p className={styles['learn-header-subtitle']}>Bài {getCurrentMaterialIndex()} / {materials.length}</p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: '120px' }}>
-            <div style={{
-              flex: 1,
-              height: '6px',
-              background: 'var(--muted)',
-              borderRadius: '9999px',
-              overflow: 'hidden',
-            }}>
-              <div
-                style={{
-                  height: '100%',
-                  width: `${percentComplete}%`,
-                  background: percentComplete >= 100
-                    ? 'linear-gradient(90deg, #10b981, #059669)'
-                    : 'linear-gradient(90deg, #3b82f6, #2563eb)',
-                  borderRadius: '9999px',
-                  transition: 'width 0.4s ease',
-                }}
-              />
-            </div>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--muted-foreground)', minWidth: '36px', textAlign: 'right' }}>
-              {percentComplete}%
-            </span>
+        <div className={styles['learn-progress-wrap']}>
+          <div className={styles['learn-progress-bar']}>
+            <div
+              className={`${styles['learn-progress-fill']} ${percentComplete >= 100 ? styles.complete : styles.partial}`}
+              style={{ width: `${percentComplete}%` }}
+            />
           </div>
+          <span className={styles['learn-progress-text']}>{percentComplete}%</span>
         </div>
 
         <button
+          className={`${styles['learn-sidebar-toggle']} ${sidebarOpen ? styles.open : styles.closed}`}
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '36px',
-            height: '36px',
-            borderRadius: 'var(--radius)',
-            border: '1px solid var(--border)',
-            background: sidebarOpen ? 'var(--accent)' : 'var(--background)',
-            color: 'var(--foreground)',
-            cursor: 'pointer',
-            flexShrink: 0,
-            transition: 'all 0.15s',
-          }}
           title={sidebarOpen ? 'Ẩn danh sách' : 'Hiện danh sách'}
         >
           {sidebarOpen ? <CloseIcon size={18} /> : <Menu size={18} />}
         </button>
-      </div>
+      </header>
 
+      {/* Reward Banner */}
       {rewardBanner}
+
+      {/* Completion Reward Banner */}
       {!isAwardingTokens && !awardMessage && !awardError && (() => {
         const hasQuiz = materials.some(m => m.type === 'quiz')
         const firstIncompleteQuiz = materials.find(m => m.type === 'quiz' && !isMaterialCompleted(m.id))
         const allowReward = percentComplete >= 100 && !hasAwardedCompletion && (!hasQuiz || !firstIncompleteQuiz)
         return allowReward
       })() && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 'var(--space-3)',
-          padding: '10px var(--space-6)',
-          background: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
-          color: 'white',
-          fontSize: '14px',
-          fontWeight: 500,
-          flexShrink: 0,
-        }}>
+        <div className={`${styles['reward-banner']} ${styles.purple}`}>
           <Award size={18} />
-          <span style={{ flex: 1 }}>Bạn đã hoàn thành 100% khóa học. Nhấn để nhận {COURSE_COMPLETION_REWARD} LEARN.</span>
-          <button
-            type="button"
-            onClick={() => { void handleCourseCompletionReward() }}
-            style={{
-              padding: '6px 16px',
-              background: 'rgba(255,255,255,0.2)',
-              color: 'white',
-              border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 'var(--radius)',
-              fontSize: '13px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            Nhận thưởng
-          </button>
+          <span>Bạn đã hoàn thành 100% khóa học. Nhấn để nhận {COURSE_COMPLETION_REWARD} LEARN.</span>
+          <button onClick={() => { void handleCourseCompletionReward() }}>Nhận thưởng</button>
         </div>
       )}
-      {/* Nếu còn quiz chưa làm khi đạt 100%, yêu cầu làm quiz trước */}
+
+      {/* Quiz pending banner */}
       {!isAwardingTokens && !awardMessage && !awardError && percentComplete >= 100 && !hasAwardedCompletion && materials.some(m => m.type === 'quiz' && !isMaterialCompleted(m.id)) && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 'var(--space-3)',
-          padding: '10px var(--space-6)',
-          background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-          color: 'white',
-          fontSize: '14px',
-          fontWeight: 500,
-          flexShrink: 0,
-        }}>
+        <div className={`${styles['reward-banner']} ${styles.warning}`}>
           <FileQuestion size={18} />
-          <span style={{ flex: 1 }}>Bạn cần hoàn thành bài quiz cuối cùng trước khi nhận thưởng.</span>
+          <span>Bạn cần hoàn thành bài quiz cuối cùng trước khi nhận thưởng.</span>
           <button
-            type="button"
             onClick={() => {
               const pending = materials.find(m => m.type === 'quiz' && !isMaterialCompleted(m.id))
               if (pending) handleMaterialSelect(pending)
-            }}
-            style={{
-              padding: '6px 16px',
-              background: 'rgba(255,255,255,0.2)',
-              color: 'white',
-              border: '1px solid rgba(255,255,255,0.3)',
-              borderRadius: 'var(--radius)',
-              fontSize: '13px',
-              fontWeight: 700,
-              cursor: 'pointer',
             }}
           >
             Làm quiz ngay
@@ -817,49 +659,19 @@ export default function CourseLearnPage(): JSX.Element {
       )}
 
       {/* Content Area */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 'var(--space-6)', overflow: 'hidden' }}>
+      <div className={styles['learn-content']}>
         {/* Main Content */}
-        <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', paddingRight: 8, position: 'relative', zIndex: 0 }}>
+        <div className={styles['learn-main']}>
           {/* Material Content */}
-          <div
-            style={{
-              position: 'relative',
-              overflow: 'visible',
-              // Media (video/image): ô chứa không thêm padding/border để không to hơn nội dung
-              paddingBottom: (currentMaterial.type === 'text') ? 24 : 0,
-              display: 'block',
-              background: (currentMaterial.type === 'text') ? undefined : 'transparent',
-              border: (currentMaterial.type === 'text') ? undefined : 'none',
-              boxShadow: (currentMaterial.type === 'text') ? undefined : 'none'
-            }}
-          >
+          <div>
             {/* Video */}
             {currentMaterial.type === 'video' && (
-              <div
-                style={{
-                  width: '100%',
-                  maxHeight: 'calc(100vh - 220px)',
-                  backgroundColor: '#000',
-                  borderRadius: 'var(--radius-lg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  position: 'relative',
-                  zIndex: 2,
-                  marginBottom: 0
-                }}
-              >
-                <video 
-                  controls 
+              <div className={styles['video-container']}>
+                <video
+                  controls
                   autoPlay
                   key={currentMaterial.id}
-                  style={{ 
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    width: 'auto',
-                    height: '100%',
-                    objectFit: 'contain'
-                  }}
+                  className={styles['video-player']}
                   playsInline
                   onLoadedMetadata={(e) => {
                     const v = e.currentTarget
@@ -882,105 +694,40 @@ export default function CourseLearnPage(): JSX.Element {
 
             {/* Image */}
             {currentMaterial.type === 'image' && (
-              <div
-                style={{
-                  width: '100%',
-                  maxHeight: 'calc(100vh - 220px)',
-                  backgroundColor: '#000',
-                  borderRadius: 'var(--radius-lg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  overflow: 'hidden'
-                }}
-              >
+              <div className={styles['image-container']}>
                 <img
                   alt={currentMaterial.title}
                   src={resolveMaterialFileUrl(currentMaterial.storageKey, currentMaterial.contentUrl) || ''}
-                  style={{
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    width: 'auto',
-                    height: 'auto',
-                    objectFit: 'contain'
-                  }}
+                  className={styles['image-content']}
                 />
               </div>
             )}
 
-            {/* Document/Text Content */}
+            {/* Document/Text */}
             {(currentMaterial.type === 'document' || currentMaterial.type === 'text') && (
-              <div style={{
-                background: 'var(--card)',
-                borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border)',
-                overflow: 'hidden',
-              }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 'var(--space-3)',
-                  padding: 'var(--space-4) var(--space-5)',
-                  borderBottom: '1px solid var(--border)',
-                  background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)',
-                }}>
-                  <div style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: 'var(--radius)',
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: 'white',
-                  }}>
+              <div className={styles['document-card']}>
+                <div className={styles['document-header']}>
+                  <div className={styles['document-icon']}>
                     <FileText size={20} />
                   </div>
-                  <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--foreground)' }}>
-                    {currentMaterial.title}
-                  </h2>
+                  <h2 className={styles['document-title']}>{currentMaterial.title}</h2>
                 </div>
                 {currentMaterial.description && (
-                  <div style={{ padding: 'var(--space-5)' }}>
-                    <p style={{ fontSize: '14px', lineHeight: 1.8, color: 'var(--foreground)', margin: 0, whiteSpace: 'pre-wrap' }}>
+                  <div className={styles['document-body']}>
+                    <p className={styles['document-text']}>
                       {currentMaterial.description ?? currentMaterial.content}
                     </p>
                   </div>
                 )}
                 {(currentMaterial.contentUrl || currentMaterial.storageKey) && (
-                  <div style={{
-                    padding: 'var(--space-4) var(--space-5)',
-                    borderTop: '1px solid var(--border)',
-                    background: 'var(--muted)',
-                  }}>
+                  <div className={styles['document-footer']}>
                     <a
                       href={resolveMaterialFileUrl(currentMaterial.storageKey, currentMaterial.contentUrl) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 'var(--space-2)',
-                        padding: 'var(--space-2) var(--space-4)',
-                        background: 'var(--card)',
-                        border: '1px solid var(--border)',
-                        borderRadius: 'var(--radius)',
-                        color: 'var(--foreground)',
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        textDecoration: 'none',
-                        transition: 'all 0.15s',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'var(--accent)'
-                        e.currentTarget.style.borderColor = 'var(--accent)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'var(--card)'
-                        e.currentTarget.style.borderColor = 'var(--border)'
-                      }}
+                      className={styles['document-download-btn']}
                     >
-                      <FileText size={16} />
+                      <FileText size={15} />
                       Tải tài liệu
                     </a>
                   </div>
@@ -988,232 +735,91 @@ export default function CourseLearnPage(): JSX.Element {
               </div>
             )}
 
-            {/* Quiz - Exam Style UI */}
+            {/* Quiz Overview */}
             {currentMaterial.type === 'quiz' && quiz && !isQuizStarted && (
-              <div style={{
-                background: 'var(--card)',
-                borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border)',
-                padding: 'var(--space-6)',
-                boxShadow: 'var(--shadow-lg)'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-4)', marginBottom: 'var(--space-6)' }}>
-                  <div style={{
-                    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-                    padding: 'var(--space-4)',
-                    borderRadius: 'var(--radius-lg)',
-                    color: 'white'
-                  }}>
-                  <FileQuestion size={32} />
+              <div className={styles['quiz-overview']}>
+                <div className={styles['quiz-overview-header']}>
+                  <div className={styles['quiz-overview-icon']}>
+                    <FileQuestion size={28} />
                   </div>
-                  <div style={{ flex: 1 }}>
-                    <h2 style={{ fontSize: '24px', fontWeight: 700, marginBottom: 'var(--space-2)' }}>{quiz.title}</h2>
-                    {quiz.description && <p style={{ color: 'var(--muted-foreground)', lineHeight: 1.6 }}>{quiz.description}</p>}
+                  <div>
+                    <h2 className={styles['quiz-overview-title']}>{quiz.title}</h2>
+                    {quiz.description && <p className={styles['quiz-overview-desc']}>{quiz.description}</p>}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: 'var(--space-4)', marginBottom: 'var(--space-6)', flexWrap: 'wrap' }}>
+                <div className={styles['quiz-meta-list']}>
                   {quiz.timeLimit && (
-                    <div style={{
-                      background: 'linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%)',
-                      padding: 'var(--space-4)',
-                      borderRadius: 'var(--radius-lg)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--space-2)',
-                      border: '1px solid #60a5fa'
-                    }}>
-                      <Clock size={20} style={{ color: '#2563eb' }} />
-                      <span style={{ fontWeight: 600, color: '#1e40af' }}>Thời gian: {quiz.timeLimit} phút</span>
+                    <div className={`${styles['quiz-meta-item']} ${styles.time}`}>
+                      <Clock size={17} />
+                      <span>Thời gian: {quiz.timeLimit} phút</span>
                     </div>
                   )}
-                  <div style={{
-                    background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-                    padding: 'var(--space-4)',
-                    borderRadius: 'var(--radius-lg)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-2)',
-                    border: '1px solid #fbbf24'
-                  }}>
-                    <FileQuestion size={20} style={{ color: '#d97706' }} />
-                    <span style={{ fontWeight: 600, color: '#92400e' }}>{quiz.questions.length} câu hỏi</span>
+                  <div className={`${styles['quiz-meta-item']} ${styles.questions}`}>
+                    <FileQuestion size={17} />
+                    <span>{quiz.questions.length} câu hỏi</span>
                   </div>
-                  <div style={{
-                    background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
-                    padding: 'var(--space-4)',
-                    borderRadius: 'var(--radius-lg)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-2)',
-                    border: '1px solid #34d399'
-                  }}>
-                    <Award size={20} style={{ color: '#059669' }} />
-                    <span style={{ fontWeight: 600, color: '#065f46' }}>điểm đạt: {quiz.passingScore}%</span>
+                  <div className={`${styles['quiz-meta-item']} ${styles.passing}`}>
+                    <Award size={17} />
+                    <span>Điểm đạt: {quiz.passingScore}%</span>
                   </div>
                 </div>
 
-                <div style={{
-                  background: 'linear-gradient(135deg, #ede9fe 0%, #e9d5ff 100%)',
-                  padding: 'var(--space-4)',
-                  borderRadius: 'var(--radius-lg)',
-                  marginBottom: 'var(--space-6)',
-                  border: '1px solid #c084fc'
-                }}>
-                  <p style={{ fontSize: '14px', color: '#6b21a8', lineHeight: 1.6 }}>
-                    💡 Lưu ý: Bạn cần đạt ít nhất {quiz.passingScore}% để hoàn thành bài quiz này.
-                  </p>
+                <div className={styles['quiz-note']}>
+                  Bạn cần đạt ít nhất {quiz.passingScore}% để hoàn thành bài quiz này.
                 </div>
 
                 <button
+                  className={styles['quiz-start-btn']}
                   onClick={() => setIsQuizStarted(true)}
-                  style={{
-                    width: '100%',
-                    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-                    color: 'white',
-                    padding: 'var(--space-4) var(--space-6)',
-                    borderRadius: 'var(--radius-lg)',
-                    border: 'none',
-                    fontSize: '16px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s',
-                    boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-2px)'
-                    e.currentTarget.style.boxShadow = '0 6px 16px rgba(59, 130, 246, 0.4)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)'
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.3)'
-                  }}
-                disabled={isMaterialCompleted(currentMaterial.id)}
+                  disabled={isMaterialCompleted(currentMaterial.id)}
                 >
                   {isMaterialCompleted(currentMaterial.id) ? 'Đã hoàn thành (chỉ xem lại)' : 'Bắt đầu làm bài'}
                 </button>
               </div>
             )}
 
-            {/* Quiz Started - Exam Style */}
+            {/* Quiz Active */}
             {currentMaterial.type === 'quiz' && quiz && isQuizStarted && quizScore === null && !isMaterialCompleted(currentMaterial.id) && (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr clamp(300px, 28vw, 400px)',
-                gap: 'var(--space-6)',
-                alignItems: 'start'
-              }}>
-                {/* Validation banner */}
+              <div className={styles['quiz-layout']}>
+                {/* Validation error */}
                 {quizValidationError && (
-                  <div style={{
-                    gridColumn: '1 / -1',
-                    background: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
-                    border: '1px solid #f87171',
-                    color: '#7f1d1d',
-                    borderRadius: 'var(--radius-lg)',
-                    padding: 'var(--space-3)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-2)'
-                  }}>
-                    <AlertCircle size={18} style={{ color: '#dc2626' }} />
-                    <span style={{ fontSize: '14px' }}>{quizValidationError}</span>
+                  <div className={styles['quiz-validation-error']}>
+                    <AlertCircle size={18} style={{ color: '#dc2626', flexShrink: 0 }} />
+                    <span>{quizValidationError}</span>
                   </div>
                 )}
-                {/* Left: Current Question */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+
+                {/* Question */}
+                <div className={styles['quiz-question-card']}>
                   {(() => {
                     const currentQ = quiz.questions[currentQuizQuestionIndex]
                     if (!currentQ) return null
                     const currentAnswer = quizAnswers[currentQ.id] || new Set()
-                    
+
                     return (
-                      <div style={{
-                        background: 'var(--card)',
-                        borderRadius: 'var(--radius-lg)',
-                        border: '1px solid var(--border)',
-                        boxShadow: 'var(--shadow-lg)',
-                        padding: 'var(--space-6)'
-                      }}>
-                        {/* Question Header */}
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          justifyContent: 'space-between',
-                          marginBottom: 'var(--space-6)',
-                          gap: 'var(--space-4)'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-                            <div style={{
-                              background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-                              color: 'white',
-                              padding: '6px 16px',
-                              borderRadius: '9999px',
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              boxShadow: '0 2px 8px rgba(59, 130, 246, 0.3)'
-                            }}>
+                      <>
+                        <div className={styles['quiz-question-header']}>
+                          <div>
+                            <span className={styles['quiz-question-badge']}>
                               Câu {currentQuizQuestionIndex + 1}/{quiz.questions.length}
-                            </div>
-                            <div style={{
-                              background: '#d1fae5',
-                              color: '#065f46',
-                              padding: '6px 16px',
-                              borderRadius: '9999px',
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 'var(--space-2)'
-                            }}>
-                              <CheckCircle2 style={{ width: '14px', height: '14px' }} />
-                              Trắc nghiệm
-                            </div>
+                            </span>
                           </div>
+                          <span className={styles['quiz-type-badge']}>
+                            <CheckCircle2 size={13} />
+                            Trắc nghiệm
+                          </span>
                         </div>
 
-                        {/* Question Content */}
-                        <h3 style={{
-                          fontSize: '17px',
-                          fontWeight: 500,
-                          color: 'var(--foreground)',
-                          marginBottom: 'var(--space-5)',
-                          lineHeight: 1.8
-                        }}>
-                          {currentQ.content}
-                        </h3>
+                        <h3 className={styles['quiz-question-text']}>{currentQ.content}</h3>
 
-                        {/* Options */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+                        <div className={styles['quiz-options']}>
                           {currentQ.options.map((opt, optIdx) => {
                             const isSelected = currentAnswer.has(opt.id)
                             return (
                               <label
                                 key={opt.id}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'flex-start',
-                                  gap: 'var(--space-3)',
-                                  padding: 'var(--space-4)',
-                                  borderRadius: 'var(--radius-lg)',
-                                  border: `2px solid ${isSelected ? '#3b82f6' : 'var(--border)'}`,
-                                  background: isSelected ? 'linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%)' : 'var(--background)',
-                                  cursor: 'pointer',
-                                  transition: 'all 0.2s',
-                                  boxShadow: isSelected ? '0 0 0 3px rgba(59, 130, 246, 0.1)' : 'none'
-                                }}
-                                onMouseEnter={(e) => {
-                                  if (!isSelected) {
-                                    e.currentTarget.style.background = 'var(--card)'
-                                    e.currentTarget.style.borderColor = 'var(--accent)'
-                                  }
-                                }}
-                                onMouseLeave={(e) => {
-                                  if (!isSelected) {
-                                    e.currentTarget.style.background = 'var(--background)'
-                                    e.currentTarget.style.borderColor = 'var(--border)'
-                                  }
-                                }}
+                                className={`${styles['quiz-option']} ${isSelected ? styles.selected : ''}`}
                               >
                                 <input
                                   type="radio"
@@ -1224,248 +830,104 @@ export default function CourseLearnPage(): JSX.Element {
                                     if (isMaterialCompleted(currentMaterial.id)) return
                                     toggleAnswer(currentQ.id, opt.id)
                                   }}
-                                  style={{
-                                    marginTop: '2px',
-                                    width: '18px',
-                                    height: '18px',
-                                    accentColor: '#3b82f6',
-                                    cursor: 'pointer'
-                                  }}
                                 />
-                                <div style={{ flex: 1 }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                                    <span style={{
-                                      fontWeight: 600,
-                                      fontSize: '14px',
-                                      color: isSelected ? '#3b82f6' : 'var(--muted-foreground)',
-                                      minWidth: '24px'
-                                    }}>
-                                      {String.fromCharCode(65 + optIdx)}.
-                                    </span>
-                                    <span style={{
-                                      color: isSelected ? '#1e40af' : 'var(--foreground)',
-                                      fontSize: '15px',
-                                      lineHeight: 1.6
-                                    }}>
-                                      {opt.content}
-                                    </span>
-                                  </div>
-                                </div>
+                                <span className={styles['quiz-option-label']}>
+                                  {String.fromCharCode(65 + optIdx)}.
+                                </span>
+                                <span className={styles['quiz-option-text']}>{opt.content}</span>
                                 {isSelected && (
-                                  <CheckCircle2 style={{
-                                    width: '20px',
-                                    height: '20px',
-                                    color: '#3b82f6',
-                                    flexShrink: 0
-                                  }} />
+                                  <CheckCircle2 className={styles['quiz-option-check']} size={18} />
                                 )}
                               </label>
                             )
                           })}
                         </div>
 
-                        {/* Answer Status */}
-                        <div style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          paddingTop: 'var(--space-4)',
-                          borderTop: '1px solid var(--border)',
-                          marginTop: 'var(--space-4)'
-                        }}>
-                          <div style={{
-                            fontSize: '13px',
-                            color: currentAnswer.size > 0 ? '#10b981' : 'var(--muted-foreground)',
-                            fontWeight: 600,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 'var(--space-2)'
-                          }}>
+                        <div className={`${styles['quiz-answer-status']} ${currentAnswer.size > 0 ? styles.answered : ''}`}>
+                          <span>
                             {currentAnswer.size > 0 ? (
                               <>
-                                <CheckCircle2 style={{ width: '16px', height: '16px' }} />
-                                để trả lời
+                                <CheckCircle2 size={15} style={{ marginRight: 5, verticalAlign: 'middle' }} />
+                                Đã trả lời
                               </>
-                            ) : (
-                              'Chưa trả lời'
-                            )}
-                          </div>
+                            ) : 'Chưa trả lời'}
+                          </span>
                         </div>
-                      </div>
+                      </>
                     )
                   })()}
 
                   {/* Navigation */}
-                  <div style={{
-                    display: 'flex',
-                    gap: 'var(--space-3)',
-                    padding: 'var(--space-4)',
-                    background: 'var(--card)',
-                    borderRadius: 'var(--radius-lg)',
-                    border: '1px solid var(--border)'
-                  }}>
+                  <div className={styles['quiz-nav']}>
                     <button
+                      className={`${styles['quiz-nav-btn']} ${styles.prev}`}
                       onClick={() => setCurrentQuizQuestionIndex(Math.max(0, currentQuizQuestionIndex - 1))}
                       disabled={currentQuizQuestionIndex === 0}
-                      style={{
-                        flex: 1,
-                        padding: 'var(--space-3) var(--space-4)',
-                        background: currentQuizQuestionIndex === 0 ? 'var(--muted)' : 'var(--secondary)',
-                        color: currentQuizQuestionIndex === 0 ? 'var(--muted-foreground)' : 'var(--secondary-foreground)',
-                        border: 'none',
-                        borderRadius: 'var(--radius)',
-                        fontSize: '14px',
-                        fontWeight: 600,
-                        cursor: currentQuizQuestionIndex === 0 ? 'not-allowed' : 'pointer',
-                        transition: 'all 0.2s',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 'var(--space-2)'
-                      }}
                     >
                       <ChevronLeft size={16} />
                       Câu trước
                     </button>
                     <button
+                      className={`${styles['quiz-nav-btn']} ${styles.next}`}
                       onClick={() => setCurrentQuizQuestionIndex(Math.min(quiz.questions.length - 1, currentQuizQuestionIndex + 1))}
                       disabled={currentQuizQuestionIndex === quiz.questions.length - 1}
-                      style={{
-                        flex: 1,
-                        padding: 'var(--space-3) var(--space-4)',
-                        background: currentQuizQuestionIndex === quiz.questions.length - 1 ? 'var(--muted)' : 'var(--secondary)',
-                        color: currentQuizQuestionIndex === quiz.questions.length - 1 ? 'var(--muted-foreground)' : 'var(--secondary-foreground)',
-                        border: 'none',
-                        borderRadius: 'var(--radius)',
-                        fontSize: '14px',
-                        fontWeight: 600,
-                        cursor: currentQuizQuestionIndex === quiz.questions.length - 1 ? 'not-allowed' : 'pointer',
-                        transition: 'all 0.2s',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 'var(--space-2)'
-                      }}
                     >
                       Câu sau
                       <ChevronRight size={16} />
                     </button>
                     <button
+                      className={`${styles['quiz-nav-btn']} ${styles.submit}`}
                       onClick={handleSubmitQuiz}
                       disabled={isSubmittingQuiz}
-                      style={{
-                        flex: 1,
-                        padding: 'var(--space-3) var(--space-4)',
-                        background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: 'var(--radius)',
-                        fontSize: '14px',
-                        fontWeight: 600,
-                        cursor: isSubmittingQuiz ? 'not-allowed' : 'pointer',
-                        transition: 'all 0.2s',
-                        boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3)'
-                      }}
-                      onMouseEnter={(e) => !isSubmittingQuiz && (e.currentTarget.style.transform = 'translateY(-2px)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
                     >
-                      {isSubmittingQuiz ? 'Đang nộp bài...' : 'Nộp bài'}
+                      {isSubmittingQuiz ? 'Đang nộp...' : 'Nộp bài'}
                     </button>
                   </div>
                 </div>
 
-                {/* Right: Question Navigator */}
-                <div style={{
-                  background: 'var(--card)',
-                  borderRadius: 'var(--radius-lg)',
-                  border: '1px solid var(--border)',
-                  padding: 'var(--space-4)',
-                  boxShadow: 'var(--shadow-lg)',
-                  position: 'sticky',
-                  top: 'var(--space-4)'
-                }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: 'var(--space-4)' }}>Danh sách câu hỏi</h3>
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(45px, 1fr))',
-                    gap: 'var(--space-2)'
-                  }}>
+                {/* Question Navigator */}
+                <div className={styles['quiz-navigator']}>
+                  <h3 className={styles['quiz-nav-title']}>Danh sách câu hỏi</h3>
+                  <div className={styles['quiz-nav-grid']}>
                     {quiz.questions.map((q, idx) => {
                       const isAnswered = (quizAnswers[q.id]?.size || 0) > 0
                       const isCurrent = idx === currentQuizQuestionIndex
                       return (
                         <button
                           key={q.id}
+                          className={`${styles['quiz-nav-item']} ${isCurrent ? styles.current : ''} ${isAnswered ? styles.answered : ''}`}
                           onClick={() => setCurrentQuizQuestionIndex(idx)}
-                          style={{
-                            padding: 'var(--space-2)',
-                            borderRadius: 'var(--radius)',
-                            border: isCurrent ? '2px solid #3b82f6' : '1px solid var(--border)',
-                            background: isAnswered ? '#10b981' : isCurrent ? '#3b82f6' : 'var(--background)',
-                            color: (isAnswered || isCurrent) ? 'white' : 'var(--foreground)',
-                            fontSize: '14px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                            minHeight: '40px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}
-                          onMouseEnter={(e) => {
-                            if (!isCurrent && !isAnswered) {
-                              e.currentTarget.style.background = 'var(--accent)'
-                              e.currentTarget.style.borderColor = '#3b82f6'
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            if (!isCurrent && !isAnswered) {
-                              e.currentTarget.style.background = 'var(--background)'
-                              e.currentTarget.style.borderColor = 'var(--border)'
-                            }
-                          }}
                         >
                           {idx + 1}
                         </button>
                       )
                     })}
                   </div>
-
-                  {/* Legend */}
-                  <div style={{ marginTop: 'var(--space-4)', paddingTop: 'var(--space-4)', borderTop: '1px solid var(--border)' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        <div style={{ width: '16px', height: '16px', background: '#10b981', borderRadius: '4px' }} />
-                        <span>để trả lời</span>
+                  <div className={styles['quiz-nav-legend']}>
+                    <div className={styles['quiz-nav-legend-list']}>
+                      <div className={styles['quiz-nav-legend-item']}>
+                        <div className={`${styles['legend-dot']} ${styles.answered}`} />
+                        <span>Đã trả lời</span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        <div style={{ width: '16px', height: '16px', background: '#3b82f6', borderRadius: '4px', border: '2px solid #3b82f6' }} />
+                      <div className={styles['quiz-nav-legend-item']}>
+                        <div className={`${styles['legend-dot']} ${styles.current}`} />
                         <span>Câu hiện tại</span>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                        <div style={{ width: '16px', height: '16px', background: 'var(--background)', borderRadius: '4px', border: '1px solid var(--border)' }} />
-                        <span>Chữ trả lời</span>
+                      <div className={styles['quiz-nav-legend-item']}>
+                        <div className={`${styles['legend-dot']} ${styles.unanswered}`} />
+                        <span>Chưa trả lời</span>
                       </div>
                     </div>
                   </div>
-
-                  {/* Progress */}
-                  <div style={{ marginTop: 'var(--space-4)', paddingTop: 'var(--space-4)', borderTop: '1px solid var(--border)' }}>
-                    <div style={{ fontSize: '13px', color: 'var(--muted-foreground)', marginBottom: 'var(--space-2)' }}>
+                  <div className={styles['quiz-nav-progress']}>
+                    <p className={styles['quiz-nav-progress-text']}>
                       Tiến độ: {Object.values(quizAnswers).filter(s => s.size > 0).length}/{quiz.questions.length}
-                    </div>
-                    <div style={{
-                      height: '8px',
-                      background: 'var(--muted)',
-                      borderRadius: '9999px',
-                      overflow: 'hidden'
-                    }}>
-                      <div style={{
-                        height: '100%',
-                        background: 'linear-gradient(90deg, #10b981, #059669)',
-                        width: `${(Object.values(quizAnswers).filter(s => s.size > 0).length / quiz.questions.length) * 100}%`,
-                        transition: 'width 0.3s'
-                      }} />
+                    </p>
+                    <div className={styles['quiz-nav-progress-bar']}>
+                      <div
+                        className={styles['quiz-nav-progress-fill']}
+                        style={{ width: `${(Object.values(quizAnswers).filter(s => s.size > 0).length / quiz.questions.length) * 100}%` }}
+                      />
                     </div>
                   </div>
                 </div>
@@ -1474,375 +936,149 @@ export default function CourseLearnPage(): JSX.Element {
 
             {/* Quiz Result */}
             {currentMaterial.type === 'quiz' && quiz && quizScore !== null && (
-              <div style={{
-                background: 'var(--card)',
-                borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border)',
-                padding: 'var(--space-6)',
-                boxShadow: 'var(--shadow-lg)',
-                textAlign: 'center'
-              }}>
-                <div style={{
-                  width: '80px',
-                  height: '80px',
-                  margin: '0 auto var(--space-4)',
-                  borderRadius: '50%',
-                  background: quizScore >= (quiz.passingScore || 0) 
-                    ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)' 
-                    : 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'white',
-                  fontSize: '28px',
-                  fontWeight: 700,
-                  boxShadow: quizScore >= (quiz.passingScore || 0) 
-                    ? '0 8px 20px rgba(16, 185, 129, 0.4)' 
-                    : '0 8px 20px rgba(239, 68, 68, 0.4)'
-                }}>
+              <div className={styles['quiz-result']}>
+                <div className={`${styles['quiz-score-circle']} ${quizScore >= (quiz.passingScore || 0) ? styles.pass : styles.fail}`}>
                   {quizScore}%
                 </div>
-                <h3 style={{
-                  fontSize: '24px',
-                  fontWeight: 700,
-                  marginBottom: 'var(--space-2)',
-                  color: quizScore >= (quiz.passingScore || 0) ? '#10b981' : '#ef4444'
-                }}>
+                <h3 className={`${styles['quiz-result-title']} ${quizScore >= (quiz.passingScore || 0) ? styles.pass : styles.fail}`}>
                   {quizScore >= (quiz.passingScore || 0) ? 'Chúc mừng! Bạn đã đạt' : 'Chưa đạt'}
                 </h3>
-                <p style={{ color: 'var(--muted-foreground)', marginBottom: 'var(--space-6)' }}>
-                  {quizScore >= (quiz.passingScore || 0) 
+                <p className={styles['quiz-result-desc']}>
+                  {quizScore >= (quiz.passingScore || 0)
                     ? `Bạn đã vượt qua bài quiz với ${quizScore}% điểm.`
-                    : `Bạn cần đạt tối thiểu ${quiz.passingScore}% đã hoàn thành bài quiz.`
-                  }
+                    : `Bạn cần đạt tối thiểu ${quiz.passingScore}% để hoàn thành bài quiz.`}
                 </p>
                 {quizSubmitError && (
-                  <div style={{
-                    background: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
-                    padding: 'var(--space-3)',
-                    borderRadius: 'var(--radius)',
-                    marginBottom: 'var(--space-4)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-2)',
-                    border: '1px solid #f87171'
-                  }}>
-                    <AlertCircle size={16} style={{ color: '#dc2626', flexShrink: 0 }} />
-                    <span style={{ fontSize: '14px', color: '#7f1d1d' }}>{quizSubmitError}</span>
+                  <div className={styles['quiz-error-box']}>
+                    <AlertCircle size={15} />
+                    <span>{quizSubmitError}</span>
                   </div>
                 )}
                 {!isMaterialCompleted(currentMaterial.id) && (
-                <button
-                  onClick={() => {
-                    setQuizScore(null)
-                    setIsQuizStarted(false)
-                    setQuizAnswers({})
-                    setCurrentQuizQuestionIndex(0)
-                  }}
-                  style={{
-                    padding: 'var(--space-3) var(--space-6)',
-                    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: 'var(--radius-lg)',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-2px)'
-                    e.currentTarget.style.boxShadow = '0 6px 16px rgba(59, 130, 246, 0.4)'
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)'
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.3)'
-                  }}
-                >
-                  LẠm lại
-                </button>
+                  <button
+                    className={styles['quiz-retry-btn']}
+                    onClick={() => {
+                      setQuizScore(null)
+                      setIsQuizStarted(false)
+                      setQuizAnswers({})
+                      setCurrentQuizQuestionIndex(0)
+                    }}
+                  >
+                    Làm lại
+                  </button>
                 )}
               </div>
             )}
           </div>
 
-          {/* Material Info & Actions */}
-          <div style={{
-            marginTop: 'var(--space-6)',
-            background: 'var(--card)',
-            borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--border)',
-            padding: 'var(--space-5)',
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 'var(--space-4)',
-          }}>
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: 'var(--radius)',
-              background: currentMaterial.type === 'quiz'
-                ? 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)'
-                : currentMaterial.type === 'video'
-                ? 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)'
-                : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'white',
-              flexShrink: 0,
-            }}>
+          {/* Material Info */}
+          <div className={styles['material-info-card']}>
+            <div className={`${styles['material-info-icon']} ${styles[currentMaterial.type] || styles.default}`}>
               {getMaterialIcon(currentMaterial.type)}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 4px', color: 'var(--foreground)' }}>
-                {currentMaterial.title}
-              </h3>
+            <div className={styles['material-info-content']}>
+              <h3 className={styles['material-info-title']}>{currentMaterial.title}</h3>
               {currentMaterial.duration && (
-                <p style={{ fontSize: '12px', color: 'var(--muted-foreground)', margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Clock size={12} />{currentMaterial.duration} phút
+                <p className={styles['material-info-duration']}>
+                  <Clock size={12} />
+                  {currentMaterial.duration} phút
                 </p>
               )}
             </div>
             {isMaterialCompleted(currentMaterial.id) && (
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 12px',
-                background: 'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
-                border: '1px solid #34d399',
-                borderRadius: '9999px',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: '#065f46',
-                flexShrink: 0,
-              }}>
+              <div className={styles['material-completed-badge']}>
                 <CheckCircle size={14} />
                 Đã hoàn thành
               </div>
             )}
           </div>
 
-          {/* Action buttons */}
-          <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-4)' }}>
+          {/* Actions */}
+          <div className={styles['material-actions']}>
             {!isMaterialCompleted(currentMaterial.id) && currentMaterial.type !== 'quiz' && (
               <button
+                className={styles['complete-btn']}
                 onClick={handleMarkComplete}
                 disabled={completingMaterial}
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 'var(--space-2)',
-                  padding: 'var(--space-3) var(--space-4)',
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: 'var(--radius)',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: completingMaterial ? 'not-allowed' : 'pointer',
-                  opacity: completingMaterial ? 0.7 : 1,
-                  transition: 'all 0.2s',
-                  boxShadow: '0 2px 8px rgba(16, 185, 129, 0.3)',
-                }}
-                onMouseEnter={(e) => { if (!completingMaterial) e.currentTarget.style.transform = 'translateY(-1px)' }}
-                onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)' }}
               >
                 <CheckCircle size={16} />
                 {completingMaterial ? 'Đang lưu...' : 'Hoàn thành bài học'}
               </button>
             )}
             {currentMaterial.type === 'quiz' && !isMaterialCompleted(currentMaterial.id) && (
-              <div style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--space-2)',
-                padding: 'var(--space-3) var(--space-4)',
-                background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)',
-                border: '1px solid #fbbf24',
-                borderRadius: 'var(--radius)',
-                fontSize: '13px',
-                color: '#92400e',
-              }}>
-                <AlertCircle size={16} />
-                <span>Hoàn thành bài quiz bằng cách nộp bài. Nút hoàn thành sẽ được cập nhật sau khi nộp.</span>
+              <div className={styles['quiz-hint-box']}>
+                <AlertCircle size={15} />
+                <span>Hoàn thành bài quiz bằng cách nộp bài.</span>
               </div>
             )}
           </div>
 
-          {/* Navigation */}
-          <div style={{
-            display: 'flex',
-            gap: 'var(--space-3)',
-            marginTop: 'var(--space-4)',
-          }}>
+          {/* Prev/Next Navigation */}
+          <div className={styles['material-nav']}>
             <button
+              className={`${styles['material-nav-btn']} ${styles.prev}`}
               onClick={handlePrevious}
               disabled={getCurrentMaterialIndex() === 1}
-              style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 'var(--space-2)',
-                padding: 'var(--space-3) var(--space-4)',
-                background: getCurrentMaterialIndex() === 1 ? 'var(--muted)' : 'var(--card)',
-                color: getCurrentMaterialIndex() === 1 ? 'var(--muted-foreground)' : 'var(--foreground)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius)',
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: getCurrentMaterialIndex() === 1 ? 'not-allowed' : 'pointer',
-                transition: 'all 0.2s',
-              }}
             >
               <ChevronLeft size={16} />
               Bài trước
             </button>
-            <button
-              onClick={handleNext}
-              disabled={getCurrentMaterialIndex() === materials.length}
-              style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 'var(--space-2)',
-                padding: 'var(--space-3) var(--space-4)',
-                background: getCurrentMaterialIndex() === materials.length ? 'var(--muted)' : 'var(--card)',
-                color: getCurrentMaterialIndex() === materials.length ? 'var(--muted-foreground)' : 'var(--foreground)',
-                border: '1px solid var(--border)',
-                borderRadius: 'var(--radius)',
-                fontSize: '14px',
-                fontWeight: 600,
-                cursor: getCurrentMaterialIndex() === materials.length ? 'not-allowed' : 'pointer',
-                transition: 'all 0.2s',
-              }}
-            >
-              Bài tiếp theo
-              <ChevronRight size={16} />
-            </button>
+            {percentComplete < 100 && (
+              <button
+                className={`${styles['material-nav-btn']} ${styles.next}`}
+                onClick={handleNext}
+                disabled={getCurrentMaterialIndex() === materials.length}
+              >
+                Bài tiếp theo
+                <ChevronRight size={16} />
+              </button>
+            )}
+            {percentComplete >= 100 && getCurrentMaterialIndex() === materials.length && (
+              <span style={{ color: 'var(--success)', fontWeight: 600, fontSize: '14px' }}>
+                Hoàn thành!
+              </span>
+            )}
           </div>
         </div>
 
         {/* Sidebar */}
-        <div style={{
-          width: sidebarOpen ? '280px' : '0',
-          flexShrink: 0,
-          transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-          overflow: 'hidden',
-          position: 'relative',
-        }}>
-          <div style={{
-            width: '280px',
-            height: '100%',
-            background: 'var(--card)',
-            borderLeft: '1px solid var(--border)',
-            display: 'flex',
-            flexDirection: 'column',
-          }}>
-            {/* Sidebar header */}
-            <div style={{
-              padding: '16px',
-              borderBottom: '1px solid var(--border)',
-              flexShrink: 0,
-            }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 4px', color: 'var(--foreground)' }}>
-                Nội dung khóa học
-              </h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                <div style={{ flex: 1, height: '4px', background: 'var(--muted)', borderRadius: '9999px', overflow: 'hidden' }}>
-                  <div style={{
-                    height: '100%',
-                    width: `${percentComplete}%`,
-                    background: 'linear-gradient(90deg, #10b981, #059669)',
-                    borderRadius: '9999px',
-                    transition: 'width 0.4s ease',
-                  }} />
+        <div className={`${styles['learn-sidebar']} ${!sidebarOpen ? styles.hidden : ''}`}>
+          <div className={styles['learn-sidebar-inner']}>
+            <div className={styles['sidebar-header']}>
+              <h3 className={styles['sidebar-title']}>Nội dung khóa học</h3>
+              <div className={styles['sidebar-progress-row']}>
+                <div className={styles['sidebar-progress-bar']}>
+                  <div
+                    className={styles['sidebar-progress-fill']}
+                    style={{ width: `${percentComplete}%` }}
+                  />
                 </div>
-                <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>
+                <span className={styles['sidebar-progress-text']}>
                   {completedMaterialsCount}/{materials.length}
                 </span>
               </div>
             </div>
 
-            {/* Materials list */}
-            <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+            <div className={styles['sidebar-list']}>
               {materials.map((material, index) => {
                 const isActive = material.id === currentMaterial?.id
                 const isCompleted = isMaterialCompleted(material.id)
                 return (
                   <div
                     key={material.id}
+                    className={`${styles['sidebar-item']} ${isActive ? styles.active : ''}`}
                     onClick={() => handleMaterialSelect(material)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--space-3)',
-                      padding: '10px 12px',
-                      borderRadius: 'var(--radius)',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s',
-                      background: isActive ? 'var(--accent)' : 'transparent',
-                      border: isActive ? '1px solid var(--accent)' : '1px solid transparent',
-                      marginBottom: '2px',
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!isActive) e.currentTarget.style.background = 'var(--muted)'
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!isActive) e.currentTarget.style.background = 'transparent'
-                    }}
                   >
-                    {/* Index/Status badge */}
-                    <div style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      flexShrink: 0,
-                      background: isCompleted
-                        ? 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
-                        : isActive
-                        ? 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)'
-                        : 'var(--muted)',
-                      color: (isCompleted || isActive) ? 'white' : 'var(--muted-foreground)',
-                      transition: 'all 0.2s',
-                    }}>
-                      {isCompleted ? <CheckCircle size={14} /> : (index + 1)}
+                    <div className={`${styles['sidebar-item-badge']} ${isCompleted ? styles.completed : isActive ? styles.active : styles.default}`}>
+                      {isCompleted ? <CheckCircle size={13} /> : (index + 1)}
                     </div>
-
-                    {/* Icon */}
-                    <div style={{
-                      color: isActive ? '#3b82f6' : 'var(--muted-foreground)',
-                      flexShrink: 0,
-                    }}>
+                    <div className={styles['sidebar-item-icon']}>
                       {getMaterialIcon(material.type)}
                     </div>
-
-                    {/* Content */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <h4 style={{
-                        fontSize: '13px',
-                        fontWeight: isActive ? 600 : 500,
-                        color: isActive ? '#3b82f6' : 'var(--foreground)',
-                        margin: 0,
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {material.title}
-                      </h4>
+                    <div className={styles['sidebar-item-content']}>
+                      <p className={styles['sidebar-item-title']}>{material.title}</p>
                       {material.duration && (
-                        <span style={{ fontSize: '11px', color: 'var(--muted-foreground)', display: 'flex', alignItems: 'center', gap: '2px' }}>
+                        <span className={styles['sidebar-item-duration']}>
                           <Clock size={10} />
                           {material.duration} phút
                         </span>

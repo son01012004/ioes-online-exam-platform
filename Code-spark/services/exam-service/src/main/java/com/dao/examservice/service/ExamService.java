@@ -20,14 +20,21 @@ import com.dao.examservice.exception.ValidationException;
 import com.dao.examservice.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -44,6 +51,10 @@ public class ExamService {
     private final CourseServiceClient courseServiceClient;
     private final NotificationService notificationService;
     private final NotificationProducerService notificationProducerService;
+    private final WebClient.Builder webClientBuilder;
+
+    @Value("${app.services.leaderboard.url:http://localhost:9018}")
+    private String leaderboardBaseUrl;
 
     @Transactional
     public Exam createExam(ExamCreationRequest request) {
@@ -461,6 +472,66 @@ public class ExamService {
         log.info("Sent exam completion notification to user {} for exam {}", userId, exam.getTitle());
         
         notificationService.sendExamResultNotification(userId, exam.getTitle(), score, passed);
+
+        // Grant XP to leaderboard for passing exams
+        if (passed) {
+            int xpAmount = 50;
+            grantXpToLeaderboard(userId, xpAmount, "EXAM_PASS",
+                    "Hoàn thành bài thi: " + exam.getTitle());
+        }
+
+        // Save exam result to leaderboard for stats tracking
+        saveExamResultToLeaderboard(userId, examId, exam.getTitle(), score, exam.getMaxScore(), null);
+    }
+
+    private void grantXpToLeaderboard(UUID userId, int amount, String source, String description) {
+        String targetUrl = leaderboardBaseUrl + "/api/user/progress/" + userId + "/xp";
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("amount", amount);
+            payload.put("source", source);
+            payload.put("description", description);
+
+            webClientBuilder.build().post()
+                    .uri(targetUrl)
+                    .header("Content-Type", "application/json")
+                    .bodyValue(payload)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .timeout(Duration.ofSeconds(5))
+                    .block();
+            log.info("Granted {} XP to leaderboard for user {}", amount, userId);
+        } catch (WebClientResponseException ex) {
+            log.warn("Leaderboard service rejected XP request (status {}): {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+        } catch (WebClientRequestException ex) {
+            log.warn("Unable to reach leaderboard service at {}: {}", targetUrl, ex.getMessage());
+        }
+    }
+
+    private void saveExamResultToLeaderboard(UUID userId, UUID examId, String examName, int score, Integer maxScore, Integer durationMinutes) {
+        String targetUrl = leaderboardBaseUrl + "/api/user/exams/" + userId;
+        try {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("examId", examId.toString());
+            payload.put("examName", examName);
+            payload.put("score", score);
+            payload.put("maxScore", maxScore != null ? maxScore : 100);
+            payload.put("durationMinutes", durationMinutes);
+
+            webClientBuilder.build().post()
+                    .uri(targetUrl)
+                    .header("Content-Type", "application/json")
+                    .bodyValue(payload)
+                    .retrieve()
+                    .toBodilessEntity()
+                    .timeout(Duration.ofSeconds(5))
+                    .block();
+            log.info("Saved exam result to leaderboard for user {} - exam {}", userId, examId);
+        } catch (WebClientResponseException ex) {
+            log.warn("Leaderboard service rejected exam result (status {}): {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+        } catch (WebClientRequestException ex) {
+            log.warn("Unable to reach leaderboard service for exam result at {}: {}", targetUrl, ex.getMessage());
+        }
     }
 
     // ==================== Enum Lookup Methods ====================

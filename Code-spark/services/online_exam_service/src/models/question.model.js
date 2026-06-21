@@ -22,7 +22,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     content: {
       type: DataTypes.JSONB,
-      allowNull: false,
+      allowNull: true, // Allow null - options stored in separate table
     },
     text: {
       type: DataTypes.STRING(2000),

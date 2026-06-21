@@ -1,16 +1,29 @@
-import React from 'react'
-import { ChartData } from '@/foundation/types/analytics'
-import { UserGrowthData } from '@/types/dashboard'
+import React, { useState } from 'react'
+import {
+	LineChart,
+	Line,
+	XAxis,
+	YAxis,
+	CartesianGrid,
+	Tooltip,
+	ResponsiveContainer,
+	Area,
+	AreaChart,
+} from 'recharts'
+import { DashboardUserGrowthData } from '@/types/dashboard'
 import { TrendingUp, Users, UserPlus, Activity } from 'lucide-react'
 import '@/features/admin/ui/common/styles/dashboard.scss'
 
 interface UserGrowthChartProps {
-	data: UserGrowthData[]
-	chartData: ChartData
+	data: DashboardUserGrowthData[]
 	loading?: boolean
 }
 
-const UserGrowthChart: React.FC<UserGrowthChartProps> = ({ data, chartData, loading = false }) => {
+type Period = '7d' | '30d' | '90d'
+
+const UserGrowthChart: React.FC<UserGrowthChartProps> = ({ data, loading = false }) => {
+	const [period, setPeriod] = useState<Period>('30d')
+
 	const formatNumber = (num: number) => {
 		if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`
 		if (num >= 1000) return `${(num / 1000).toFixed(1)}K`
@@ -24,271 +37,229 @@ const UserGrowthChart: React.FC<UserGrowthChartProps> = ({ data, chartData, load
 		})
 	}
 
-	// Tính toán các chỉ số
-	const totalGrowth = data.length > 0 ? data[data.length - 1].users - data[0].users : 0
-	const avgDailyGrowth = data.length > 0 ? totalGrowth / data.length : 0
-	const maxUsers = data.length > 0 ? Math.max(...data.map(d => d.users)) : 0
-	const minUsers = data.length > 0 ? Math.min(...data.map(d => d.users)) : 0
+	const filterByPeriod = (items: DashboardUserGrowthData[]) => {
+		const days = period === '7d' ? 7 : period === '30d' ? 30 : 90
+		const cutoffDate = new Date()
+		cutoffDate.setDate(cutoffDate.getDate() - days)
+		return items.filter(d => new Date(d.date) >= cutoffDate)
+	}
+
+	const filteredData = filterByPeriod(data)
+
+	const totalGrowth = filteredData.length > 1
+		? filteredData[filteredData.length - 1].users - filteredData[0].users
+		: 0
+	const avgDailyGrowth = filteredData.length > 1
+		? totalGrowth / (filteredData.length - 1)
+		: 0
+	const maxUsers = filteredData.length > 0
+		? Math.max(...filteredData.map(d => d.users))
+		: 0
+
+	const chartData = filteredData.map(d => ({
+		...d,
+		dateLabel: formatDate(d.date),
+	}))
 
 	if (loading) {
 		return (
 			<div className="chart-container">
 				<div className="chart-header">
-					<div className="chart-title-skeleton"></div>
-					<div className="chart-subtitle-skeleton"></div>
+					<div className="chart-title-group">
+						<div style={{ height: '20px', width: '200px', background: '#f1f5f9', borderRadius: '6px' }}></div>
+						<div style={{ height: '14px', width: '280px', background: '#f1f5f9', borderRadius: '6px', marginTop: '4px' }}></div>
+					</div>
 				</div>
-				<div className="chart-content-skeleton">
-					<div className="chart-skeleton"></div>
+				<div className="chart-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px' }}>
+					<div style={{ color: '#94a3b8' }}>Đang tải dữ liệu...</div>
 				</div>
 			</div>
 		)
 	}
 
+	const periods: { key: Period; label: string }[] = [
+		{ key: '7d', label: '7 ngày' },
+		{ key: '30d', label: '30 ngày' },
+		{ key: '90d', label: '90 ngày' },
+	]
+
+	const statCards = [
+		{
+			icon: Users,
+			iconBg: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+			value: formatNumber(maxUsers),
+			label: 'Người dùng cao nhất',
+		},
+		{
+			icon: UserPlus,
+			iconBg: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+			value: formatNumber(Math.floor(avgDailyGrowth)),
+			label: 'Tăng trưởng TB/ngày',
+		},
+		{
+			icon: Activity,
+			iconBg: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+			value: formatNumber(totalGrowth),
+			label: 'Tổng tăng trưởng',
+		},
+	]
+
 	return (
 		<div className="chart-container">
 			<div className="chart-header">
-				<div className="chart-title">
-					<TrendingUp size={20} />
-					Tăng trưởng người dùng
+				<div className="chart-title-group">
+					<div className="chart-title">
+						<TrendingUp size={18} />
+						Tăng trưởng người dùng
+					</div>
+					<div className="chart-subtitle">
+						Xu hướng phát triển cộng đồng học viên
+					</div>
 				</div>
-				<div className="chart-subtitle">
-					Theo dõi xu hướng tăng trưởng trong 30 ngày qua
+
+				<div className="chart-period-tabs">
+					{periods.map(p => (
+						<button
+							key={p.key}
+							className={`period-tab ${period === p.key ? 'active' : ''}`}
+							onClick={() => setPeriod(p.key)}
+						>
+							{p.label}
+						</button>
+					))}
 				</div>
 			</div>
 
 			<div className="chart-content">
-				{/* Chart visualization - Simplified version */}
-				<div className="chart-visualization">
-					<div className="chart-grid">
-						{/* Y-axis labels */}
-						<div className="y-axis">
-							{Array.from({ length: 5 }).map((_, i) => {
-								const value = maxUsers - (maxUsers - minUsers) * (i / 4)
-								return (
-									<div key={i} className="y-label">
-										{formatNumber(value)}
-									</div>
-								)
-							})}
-						</div>
-
-						{/* Chart area */}
-						<div className="chart-area">
-							{/* Grid lines */}
-							{Array.from({ length: 5 }).map((_, i) => (
-								<div key={i} className="grid-line" style={{ top: `${i * 20}%` }}></div>
-							))}
-
-							{/* Data points and lines */}
-							<svg className="chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-						{/* Total users line */}
-							<polyline
-								points={data.length > 0 ? data.map((d, i) => {
-									const x = (i / (data.length - 1 || 1)) * 100
-									const range = maxUsers - minUsers
-									const y = range !== 0 ? 100 - ((d.users - minUsers) / range) * 100 : 50
-									return `${x},${y}`
-								}).join(' ') : '0,50 100,50'}
-								fill="none"
-								stroke="rgba(59, 130, 246, 1)"
-								strokeWidth="0.5"
+				{filteredData.length === 0 ? (
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '280px', color: '#94a3b8' }}>
+						Chưa có dữ liệu tăng trưởng
+					</div>
+				) : (
+					<ResponsiveContainer width="100%" height={280}>
+						<AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+							<defs>
+								<linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="5%" stopColor="#3b82f6" stopOpacity={0.15} />
+									<stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+								</linearGradient>
+								<linearGradient id="colorNewUsers" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="5%" stopColor="#10b981" stopOpacity={0.15} />
+									<stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+								</linearGradient>
+							</defs>
+							<CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+							<XAxis
+								dataKey="dateLabel"
+								tick={{ fontSize: 11, fill: '#94a3b8' }}
+								axisLine={false}
+								tickLine={false}
+								interval="preserveStartEnd"
 							/>
-
-							{/* New users line */}
-							<polyline
-								points={data.length > 0 ? data.map((d, i) => {
-									const x = (i / (data.length - 1 || 1)) * 100
-									const maxNewUsers = Math.max(...data.map(d => d.newUsers), 1)
-									const y = 100 - ((d.newUsers / maxNewUsers) * 100)
-									return `${x},${y}`
-								}).join(' ') : '0,50 100,50'}
-								fill="none"
-								stroke="rgba(16, 185, 129, 1)"
-								strokeWidth="0.5"
+							<YAxis
+								tick={{ fontSize: 11, fill: '#94a3b8' }}
+								axisLine={false}
+								tickLine={false}
+								tickFormatter={formatNumber}
 							/>
-							</svg>
+							<Tooltip
+								contentStyle={{
+									background: 'rgba(255, 255, 255, 0.95)',
+									backdropFilter: 'blur(10px)',
+									border: '1px solid rgba(255, 255, 255, 0.8)',
+									borderRadius: '12px',
+									boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+									fontSize: '12px',
+								}}
+								labelStyle={{ color: '#0f172a', fontWeight: 600, marginBottom: '4px' }}
+								itemStyle={{ color: '#64748b', padding: '2px 0' }}
+								formatter={(value: number, name: string) => [
+									formatNumber(value),
+									name === 'users' ? 'Tổng người dùng' : 'Người dùng mới',
+								]}
+							/>
+							<Area
+								type="monotone"
+								dataKey="users"
+								stroke="#3b82f6"
+								strokeWidth={2.5}
+								fill="url(#colorUsers)"
+								dot={false}
+								activeDot={{ r: 5, fill: '#3b82f6', strokeWidth: 2, stroke: '#fff' }}
+							/>
+							<Area
+								type="monotone"
+								dataKey="newUsers"
+								stroke="#10b981"
+								strokeWidth={2}
+								fill="url(#colorNewUsers)"
+								dot={false}
+								activeDot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }}
+							/>
+						</AreaChart>
+					</ResponsiveContainer>
+				)}
+			</div>
 
-							{/* Data points */}
-							{data.map((d, i) => {
-								const x = (i / (data.length - 1 || 1)) * 100
-								const range = maxUsers - minUsers
-								const y = range !== 0 ? 100 - ((d.users - minUsers) / range) * 100 : 50
-								return (
-									<div
-										key={i}
-										className="data-point"
-										style={{ left: `${x}%`, top: `${y}%` }}
-										title={`${formatDate(d.date)}: ${formatNumber(d.users)} người dùng`}
-									></div>
-								)
-							})}
-						</div>
-
-						{/* X-axis labels */}
-						<div className="x-axis">
-							{data.filter((_, i) => i % 5 === 0).map((d, i) => (
-								<div key={i} className="x-label">
-									{formatDate(d.date)}
-								</div>
-							))}
-						</div>
-					</div>
+			<div className="chart-footer" style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
+				<div className="chart-legend-item">
+					<div className="legend-line" style={{ background: '#3b82f6' }}></div>
+					<span>Tổng người dùng</span>
 				</div>
-
-				{/* Chart legend */}
-				<div className="chart-legend">
-					<div className="legend-item">
-						<div className="legend-color" style={{ backgroundColor: 'rgba(59, 130, 246, 1)' }}></div>
-						<span>Tổng người dùng</span>
-					</div>
-					<div className="legend-item">
-						<div className="legend-color" style={{ backgroundColor: 'rgba(16, 185, 129, 1)' }}></div>
-						<span>Người dùng mới</span>
-					</div>
+				<div className="chart-legend-item">
+					<div className="legend-line" style={{ background: '#10b981' }}></div>
+					<span>Người dùng mới</span>
 				</div>
+			</div>
 
-				{/* Chart stats */}
-				<div style={{ 
-					display: 'grid', 
-					gridTemplateColumns: 'repeat(3, 1fr)', 
-					gap: '16px',
-					marginTop: '20px'
-				}}>
-					{/* Card 1 - Người dùng cao nhất */}
-					<div style={{ 
-						background: 'var(--card)',
-						borderRadius: 'var(--radius-lg)',
-						padding: '16px',
-						boxShadow: 'var(--shadow-sm)',
-						border: '1px solid var(--border)',
-						position: 'relative',
-						overflow: 'hidden'
-					}}>
-						<div style={{ 
-							position: 'absolute',
-							top: '0',
-							right: '0',
-							width: '60px',
-							height: '60px',
-							background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(29, 78, 216, 0.05) 100%)',
-							borderRadius: '50%',
-							transform: 'translate(15px, -15px)'
-						}} />
-						<div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', position: 'relative', zIndex: 1 }}>
-							<div style={{ 
-								width: '32px', 
-								height: '32px', 
-								borderRadius: 'var(--radius-md)', 
-								display: 'flex', 
-								alignItems: 'center', 
-								justifyContent: 'center',
-								background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
-								color: 'white',
-								flexShrink: 0
-							}}>
-								<Users size={16} />
+			{/* Stat Cards below chart */}
+			<div style={{
+				display: 'grid',
+				gridTemplateColumns: 'repeat(3, 1fr)',
+				gap: '12px',
+				marginTop: '16px'
+			}}>
+				{statCards.map((stat, index) => {
+					const Icon = stat.icon
+					return (
+						<div
+							key={index}
+							style={{
+								background: 'rgba(248, 250, 252, 0.8)',
+								borderRadius: '12px',
+								padding: '12px',
+								border: '1px solid rgba(255, 255, 255, 0.6)',
+								display: 'flex',
+								alignItems: 'center',
+								gap: '10px',
+							}}
+						>
+							<div
+								style={{
+									width: '36px',
+									height: '36px',
+									borderRadius: '10px',
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									background: stat.iconBg,
+									color: 'white',
+									flexShrink: 0,
+								}}
+							>
+								<Icon size={16} />
 							</div>
-							<div style={{ flex: 1 }}>
-								<div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--foreground)', lineHeight: 1, marginBottom: '2px' }}>
-									{formatNumber(maxUsers)}
+							<div>
+								<div style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', lineHeight: 1.2 }}>
+									{stat.value}
 								</div>
-								<div style={{ fontSize: '11px', color: 'var(--muted-foreground)', fontWeight: 500 }}>
-									Người dùng cao nhất
+								<div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 500 }}>
+									{stat.label}
 								</div>
 							</div>
 						</div>
-					</div>
-
-					{/* Card 2 - Tăng trưởng TB/ngày */}
-					<div style={{ 
-						background: 'var(--card)',
-						borderRadius: 'var(--radius-lg)',
-						padding: '16px',
-						boxShadow: 'var(--shadow-sm)',
-						border: '1px solid var(--border)',
-						position: 'relative',
-						overflow: 'hidden'
-					}}>
-						<div style={{ 
-							position: 'absolute',
-							top: '0',
-							right: '0',
-							width: '60px',
-							height: '60px',
-							background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%)',
-							borderRadius: '50%',
-							transform: 'translate(15px, -15px)'
-						}} />
-						<div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', position: 'relative', zIndex: 1 }}>
-							<div style={{ 
-								width: '32px', 
-								height: '32px', 
-								borderRadius: 'var(--radius-md)', 
-								display: 'flex', 
-								alignItems: 'center', 
-								justifyContent: 'center',
-								background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-								color: 'white',
-								flexShrink: 0
-							}}>
-								<UserPlus size={16} />
-							</div>
-							<div style={{ flex: 1 }}>
-								<div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--foreground)', lineHeight: 1, marginBottom: '2px' }}>
-									{formatNumber(Math.floor(avgDailyGrowth))}
-								</div>
-								<div style={{ fontSize: '11px', color: 'var(--muted-foreground)', fontWeight: 500 }}>
-									Tăng trưởng TB/ngày
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/* Card 3 - Tổng tăng trưởng */}
-					<div style={{ 
-						background: 'var(--card)',
-						borderRadius: 'var(--radius-lg)',
-						padding: '16px',
-						boxShadow: 'var(--shadow-sm)',
-						border: '1px solid var(--border)',
-						position: 'relative',
-						overflow: 'hidden'
-					}}>
-						<div style={{ 
-							position: 'absolute',
-							top: '0',
-							right: '0',
-							width: '60px',
-							height: '60px',
-							background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.05) 100%)',
-							borderRadius: '50%',
-							transform: 'translate(15px, -15px)'
-						}} />
-						<div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', position: 'relative', zIndex: 1 }}>
-							<div style={{ 
-								width: '32px', 
-								height: '32px', 
-								borderRadius: 'var(--radius-md)', 
-								display: 'flex', 
-								alignItems: 'center', 
-								justifyContent: 'center',
-								background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-								color: 'white',
-								flexShrink: 0
-							}}>
-								<Activity size={16} />
-							</div>
-							<div style={{ flex: 1 }}>
-								<div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--foreground)', lineHeight: 1, marginBottom: '2px' }}>
-									{formatNumber(totalGrowth)}
-								</div>
-								<div style={{ fontSize: '11px', color: 'var(--muted-foreground)', fontWeight: 500 }}>
-									Tổng tăng trưởng
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
+					)
+				})}
 			</div>
 		</div>
 	)
