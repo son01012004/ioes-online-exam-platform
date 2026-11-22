@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { RewardRule, RewardRuleForm, RewardType, RewardTrigger, ConditionType, ConditionOperator } from '@/types/reward'
 import Modal from '@/features/admin/ui/common/Modal'
-import { X, Plus, Trash2, Save, FileText, Settings, Target, Hash, Zap, CheckCircle } from 'lucide-react'
+import { Plus, Trash2, FileText, Settings, Target, Hash, Zap, CheckCircle } from 'lucide-react'
 
 interface RuleEditorModalProps {
 	isOpen: boolean

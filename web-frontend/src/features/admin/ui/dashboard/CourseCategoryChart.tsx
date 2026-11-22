@@ -13,7 +13,7 @@ import {
 	Legend,
 } from 'recharts'
 import { CourseCategoryData } from '@/types/dashboard'
-import { BookOpen, Users, DollarSign, TrendingUp } from 'lucide-react'
+import { BookOpen, Users, DollarSign } from 'lucide-react'
 import '@/features/admin/ui/common/styles/dashboard.scss'
 
 interface CourseCategoryChartProps {

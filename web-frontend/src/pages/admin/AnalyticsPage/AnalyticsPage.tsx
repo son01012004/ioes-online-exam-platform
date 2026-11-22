@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Card from '@/shared/ui/atoms/Card/Card'
 import Badge from '@/shared/ui/atoms/Badge/Badge'
-import { KpiGrid, AnalyticsChartComponent, TopListsWidgetComponent } from '@/features/admin/ui/analytics'
+import { KpiGrid, AnalyticsChartComponent, TopListsWidgetComponent, DateRangePicker } from '@/features/admin/ui/analytics'
 import {
 	KpiDetailModal,
 	ChartFullscreenModal,
@@ -13,7 +13,6 @@ import {
 	DatabaseModal,
 	CloudModal
 } from '@/features/admin/ui/modals'
-import { DateRangePicker } from '@/features/admin/ui/analytics'
 import { useAnalytics } from '@/features/admin/hooks'
 import { 
 	BarChart3, 

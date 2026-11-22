@@ -8,6 +8,7 @@ import SocialAuthButtons from '@/shared/ui/molecules/SocialAuthButtons/SocialAut
 import SuccessNotification from '@/shared/ui/atoms/SuccessNotification/SuccessNotification'
 import { validateEmail, validatePassword } from '@/features/auth/utils/authValidation'
 import { useFormValidation } from '@/features/auth/hooks/useFormValidation'
+import { detectPlatformAuthenticator } from '@/shared/utils/webauthn'
 import { loginUser, clearError } from '@/foundation/store/slices/authSlice'
 import styles from './LoginPage.module.css'
 import authFormStyles from './AuthForm.module.css'
@@ -148,15 +149,23 @@ export default function LoginPage(): JSX.Element {
 			                    type: cred.type || 'public-key',
 			                    id: base64UrlToArrayBuffer(cred.id)
 			                }
-                // Force platform authenticator during login
-                mapped.transports = ['internal']
+                // Dùng transport do server trả về (usb/nfc/internal...). Không ép 'internal'
+                // vì khoá bảo mật USB sẽ bị browser bỏ qua.
+                if (cred.transports && cred.transports.length > 0) {
+                    mapped.transports = cred.transports
+                }
 			                return mapped
 			            })
 
+            const platformSupport = await detectPlatformAuthenticator()
             const publicKeyOptions: any = {
                 challenge: base64UrlToArrayBuffer(options.challenge),
                 rpId: options.rpId,
-                userVerification: options.userVerification || 'required',
+                // Máy có authenticator tích hợp và hỗ trợ xác minh (PIN / vân tay) thì yêu cầu
+                // browser xác minh để nó hỏi mật khẩu máy, đúng ý "đăng nhập bằng PC".
+                userVerification: platformSupport.available && platformSupport.userVerifying
+                    ? 'required'
+                    : (options.userVerification || 'preferred'),
                 timeout: options.timeout || 60000
             }
             // Prefer discoverable credentials: omit allowCredentials so platform passkey can be found
@@ -170,15 +179,18 @@ export default function LoginPage(): JSX.Element {
 
 			// Step 3: Send assertion to server in Yubico's expected JSON format
 			const rawIdB64u = arrayBufferToBase64Url(assertion.rawId)
+			const assertionResponse = assertion.response as AuthenticatorAssertionResponse
 			const assertionJSON = {
 				id: rawIdB64u,
 				rawId: rawIdB64u,
 				type: assertion.type,
 				response: {
-					clientDataJSON: arrayBufferToBase64Url((assertion.response as any).clientDataJSON),
-					authenticatorData: arrayBufferToBase64Url((assertion.response as any).authenticatorData),
-					signature: arrayBufferToBase64Url((assertion.response as any).signature),
-					userHandle: arrayBufferToBase64Url(new TextEncoder().encode(formData.email).buffer)
+					clientDataJSON: arrayBufferToBase64Url(assertionResponse.clientDataJSON),
+					authenticatorData: arrayBufferToBase64Url(assertionResponse.authenticatorData),
+					signature: arrayBufferToBase64Url(assertionResponse.signature),
+					userHandle: assertionResponse.userHandle
+						? arrayBufferToBase64Url(assertionResponse.userHandle)
+						: null
 				},
 				clientExtensionResults: (assertion as any).getClientExtensionResults ? (assertion as any).getClientExtensionResults() : {}
 			}

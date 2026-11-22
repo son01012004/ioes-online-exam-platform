@@ -2,6 +2,11 @@
 console.log('[CONTROLLER] Starting to load controller...');
 const proctoringService = require('../services/proctoring.service');
 const aiService = require('../services/ai.service');
+const {
+  normalizeSeverity,
+  severityForEventType,
+  describeEventType,
+} = require('../config/violations');
 console.log('[CONTROLLER] Service loaded:', typeof proctoringService);
 console.log('[CONTROLLER] Service keys:', Object.keys(proctoringService || {}));
 
@@ -92,14 +97,33 @@ async function analyzeFrame(req, res) {
 
     await proctoringService.recordSessionActivity({ sessionId, examId, studentId });
 
-    const aiEvents = await aiService.analyzeFrame(image);
+    const aiResult = await aiService.analyzeFrame(image, sessionId, studentId, examId);
+    // aiService.analyzeFrame trả về { events, stats }
+    const aiEvents = Array.isArray(aiResult) ? aiResult : (aiResult?.events || []);
+
+    const detections = aiEvents.map(event => ({
+      type: event.event_type,
+      severity: normalizeSeverity(event.severity || severityForEventType(event.event_type)),
+      confidence: event.confidence ?? 90,
+      timestamp: Date.now(),
+      description: describeEventType(event.event_type),
+      metadata: event.metadata || {},
+    }));
 
     try {
       await proctoringService.saveDetectionsAsEvents({
         sessionId,
         examId,
         studentId,
-        detections: aiEvents,
+        // Chuẩn hoá về shape mà saveDetectionsAsEvents mong đợi
+        detections: detections.map(d => ({
+          event_type: d.type,
+          severity: d.severity,
+          description: d.description,
+          confidence: d.confidence,
+          metadata: d.metadata,
+          source: 'ai_service',
+        })),
         screenshotBase64: image,
       });
     } catch (persistError) {
@@ -118,45 +142,6 @@ async function analyzeFrame(req, res) {
         console.warn('[CONTROLLER] Khong the emit status update', statusError);
       }
     }
-
-    const detections = aiEvents.map(event => {
-      let type = event.event_type;
-      if (type === 'FACE_NOT_DETECTED') type = 'FACE_NOT_DETECTED';
-      else if (type === 'MULTIPLE_FACES') type = 'MULTIPLE_FACES';
-      else if (type === 'MOBILE_PHONE_DETECTED') type = 'MOBILE_PHONE_DETECTED';
-      else if (type === 'CAMERA_TAMPERED') type = 'CAMERA_TAMPERED';
-      else if (type === 'LOOKING_AWAY') type = 'LOOKING_AWAY';
-
-      let severity = event.severity;
-      if (!severity || !['LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'low', 'medium', 'high', 'critical'].includes(severity)) {
-        if (event.event_type === 'FACE_NOT_DETECTED' || event.event_type === 'MULTIPLE_FACES') {
-          severity = 'HIGH';
-        } else if (event.event_type === 'MOBILE_PHONE_DETECTED') {
-          severity = 'CRITICAL';
-        } else if (event.event_type === 'CAMERA_TAMPERED') {
-          severity = 'HIGH';
-        } else {
-          severity = 'MEDIUM';
-        }
-      }
-
-      const descriptions = {
-        'FACE_NOT_DETECTED': 'Khong phat hien khuon mat',
-        'MULTIPLE_FACES': 'Phat hien nhieu nguoi trong khung hinh',
-        'MOBILE_PHONE_DETECTED': 'Phat hien dien thoai di dong',
-        'CAMERA_TAMPERED': 'Camera bi che khuat hoac can thiep',
-        'LOOKING_AWAY': 'Thi sinh dang nhin ra xa',
-      };
-
-      return {
-        type: type,
-        severity: severity,
-        confidence: 90,
-        timestamp: Date.now(),
-        description: descriptions[event.event_type] || 'Phat hien hanh vi bat thuong',
-        metadata: event.metadata || {},
-      };
-    });
 
     res.status(200).json({ detections });
   } catch (error) {
@@ -199,12 +184,13 @@ async function terminateSession(req, res) {
 async function completeSession(req, res) {
   try {
     const { sessionId } = req.params;
+    const { submissionId } = req.body || {};
 
     if (!sessionId) {
       return res.status(400).json({ message: 'Session ID is required.' });
     }
 
-    const session = await proctoringService.completeSession(sessionId);
+    const session = await proctoringService.completeSession(sessionId, { submissionId });
 
     if (!session) {
       return res.status(404).json({ message: 'Khong tim thay phien giam sat.' });
@@ -292,16 +278,16 @@ async function reviewEvent(req, res) {
   }
 }
 
-async function getMediaByEventId(req, res) {
+async function getMediaBySession(req, res) {
   try {
-    const { eventId } = req.params;
-    if (!eventId) {
-      return res.status(400).json({ message: 'Event ID is required.' });
+    const { sessionId } = req.params;
+    if (!sessionId) {
+      return res.status(400).json({ message: 'Session ID is required.' });
     }
-    const media = await proctoringService.getMediaByEventId(eventId);
+    const media = await proctoringService.getMediaBySession(sessionId);
     res.status(200).json(media);
   } catch (error) {
-    console.error('Error in getMediaByEventId controller:', error);
+    console.error('Error in getMediaBySession controller:', error);
     res.status(500).json({ message: 'Loi khi lay media.' });
   }
 }
@@ -317,5 +303,5 @@ module.exports = {
   sendWarning,
   getSessionById,
   reviewEvent,
-  getMediaByEventId,
+  getMediaBySession,
 };

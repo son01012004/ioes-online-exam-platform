@@ -64,7 +64,7 @@ export type {
 	WorkExperience,
 	Education,
 	Skill,
-	Certification,
+	Certification as ProfileCertification,
 	Project,
 	Achievement,
 	SocialLink,
@@ -123,29 +123,8 @@ export type {
 export type {
 	DocumentCategory,
 	DocumentCopyright,
-	CopyrightStats,
-	UserCopyrightProfile,
-	CopyrightActivity,
-	CopyrightSearchFilters,
-	CopyrightSearchResult,
-	UploadProgress,
-	CopyrightDashboard,
-	CopyrightSettings,
-	CopyrightValidation,
-	SimilarDocument,
-	SimilarityInfo,
-	CopyrightApiResponse,
-	CopyrightBatchOperation,
-	CopyrightExportOptions,
-	CopyrightImportOptions,
-	CopyrightAnalytics,
-	CopyrightError,
-	CopyrightErrorDetails,
 	CopyrightFileType,
 	CopyrightCategoryLabel,
-	DocumentMetadata,
-	CopyrightRegistrationResult,
-	CopyrightVerificationResult,
 } from './copyright'
 
 export {
@@ -461,7 +440,7 @@ export type {
 	ExamAnswer,
 	ExamSubmission,
 	ExamResult,
-	SessionStatus,
+	SessionStatus as ExamSessionStatus,
 	ExamSession,
 } from './examTypes'
 

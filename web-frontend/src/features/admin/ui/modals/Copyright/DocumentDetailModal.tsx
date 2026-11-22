@@ -1,6 +1,6 @@
 import React from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
-import { FileText, X, Hash, Calendar, User, Tag, Link } from 'lucide-react'
+import { FileText, X, Hash, User, Tag } from 'lucide-react'
 import { AdminDocument } from '@/features/admin/hooks'
 
 interface DocumentDetailModalProps {

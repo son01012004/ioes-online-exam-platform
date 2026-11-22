@@ -94,8 +94,14 @@ export interface ExamResult {
 	quizTitle?: string
 	examTitle?: string
 	questions?: any[]
+	isProctored?: boolean
+	isBlocked?: boolean
+	autoFailReason?: string | null
+	sessionStatus?: string | null
+	violationCount?: number
+	violations?: ExamViolation[]
 	answers?: Array<{
-		questionId: number
+		questionId: string
 		userAnswer: number | string
 		correctAnswer?: string | number
 		isCorrect: boolean
@@ -109,6 +115,15 @@ export interface ExamResult {
 
 export type SessionStatus = 'active' | 'completed' | 'abandoned' | 'expired'
 
+export interface ExamViolation {
+	eventType: string
+	severity: string
+	description?: string | null
+	confidence?: number | null
+	timestamp: string
+	screenshotPath?: string | null
+}
+
 export interface ExamSession {
 	id: string
 	examId: string
@@ -116,9 +131,9 @@ export interface ExamSession {
 	startTime: string
 	endTime?: string
 	status: SessionStatus
-	answers?: Record<number, ExamAnswer>
+	answers?: Record<string, ExamAnswer>
 	currentQuestionIndex?: number
-	flaggedQuestions?: number[]
+	flaggedQuestions?: string[]
 	visitedQuestions?: number[]
 	monitoringData?: {
 		screenshots: string[]

@@ -1,11 +1,18 @@
 import React, { useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { Trophy, Award, Clock, CheckCircle, XCircle, Target, TrendingUp, Calendar, ArrowLeft, FileText, BarChart3 } from 'lucide-react';
+import { Trophy, Award, Clock, CheckCircle, XCircle, Target, TrendingUp, Calendar, ArrowLeft, FileText, BarChart3, ShieldAlert } from 'lucide-react';
 import Button from '@/shared/ui/atoms/Button/Button';
-import { RootState } from '@/foundation/store';
+import BlockchainVerificationPanel from '@/shared/ui/molecules/BlockchainVerificationPanel/BlockchainVerificationPanel';
 import { examService } from '@/features/exams/api';
 import styles from './ExamResultPage.module.css';
+
+interface ExamViolation {
+  eventType: string;
+  severity: string;
+  description?: string | null;
+  confidence?: number | null;
+  timestamp: string;
+}
 
 interface ExamResultData {
   examId: string;
@@ -18,9 +25,33 @@ interface ExamResultData {
   passed: boolean;
   submittedAt: string;
   percentile: number;
+  isProctored?: boolean;
+  isBlocked?: boolean;
+  autoFailReason?: string | null;
+  violationCount?: number;
+  violations?: ExamViolation[];
 }
 
-export default function ExamResultPage(): JSX.Element {
+const VIOLATION_LABELS: Record<string, string> = {
+  FACE_NOT_DETECTED: 'Không phát hiện khuôn mặt',
+  MULTIPLE_FACES: 'Nhiều người trong khung hình',
+  MOBILE_PHONE_DETECTED: 'Phát hiện điện thoại',
+  CAMERA_TAMPERED: 'Camera bị can thiệp',
+  LOOKING_AWAY: 'Nhìn ra ngoài',
+  GAZE_AWAY: 'Liếc mắt khỏi màn hình',
+  TALKING: 'Nói chuyện trong khi thi',
+  SUSPICIOUS_BEHAVIOR: 'Hành vi bất thường',
+  ADMIN_WARNING: 'Cảnh báo từ giám thị',
+};
+
+const SEVERITY_COLORS: Record<string, { bg: string; fg: string; label: string }> = {
+  LOW: { bg: '#d1fae5', fg: '#065f46', label: 'Nhẹ' },
+  MEDIUM: { bg: '#fef3c7', fg: '#92400e', label: 'Trung bình' },
+  HIGH: { bg: '#fee2e2', fg: '#991b1b', label: 'Cao' },
+  CRITICAL: { bg: '#fee2e2', fg: '#7f1d1d', label: 'Nghiêm trọng' },
+};
+
+export default function ExamResultPage(): JSX.Element | null {
   const { examId } = useParams<{ examId: string }>();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -28,6 +59,7 @@ export default function ExamResultPage(): JSX.Element {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<ExamResultData | null>(null);
+  const [submissionId, setSubmissionId] = React.useState<string | undefined>(undefined);
 
   // Fetch result from API
   const fetchResultFromAPI = async () => {
@@ -57,6 +89,8 @@ export default function ExamResultPage(): JSX.Element {
 
       const apiResult = await examService.getExamResult(submissionId);
 
+      setSubmissionId(submissionId);
+
       const percentile = apiResult.percentile ?? (
         apiResult.score >= 90 ? 95 :
         apiResult.score >= 80 ? 85 :
@@ -76,7 +110,12 @@ export default function ExamResultPage(): JSX.Element {
         timeSpent: apiResult.timeSpent || 0,
         passed: apiResult.passed,
         submittedAt: apiResult.submittedAt,
-        percentile
+        percentile,
+        isProctored: apiResult.isProctored,
+        isBlocked: apiResult.isBlocked,
+        autoFailReason: apiResult.autoFailReason,
+        violationCount: apiResult.violationCount,
+        violations: apiResult.violations || []
       });
     } catch (err: any) {
       console.error('Error fetching exam result:', err);
@@ -166,6 +205,39 @@ export default function ExamResultPage(): JSX.Element {
             {result.examTitle || 'Bài thi'}
           </p>
         </div>
+
+        {/* Cảnh báo bị cấm do vi phạm quy chế */}
+        {result.isBlocked && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: '14px',
+              padding: '18px 22px',
+              marginBottom: '20px',
+              borderRadius: 'var(--radius-lg)',
+              background: 'linear-gradient(135deg, #fee2e2 0%, #fecaca 100%)',
+              border: '1px solid #f87171',
+              color: '#7f1d1d'
+            }}
+          >
+            <ShieldAlert size={28} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <div>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
+                Bài thi đã bị dừng do vi phạm quy chế thi
+              </h3>
+              <p style={{ margin: '6px 0 0', fontSize: '14px', lineHeight: 1.6 }}>
+                {result.autoFailReason || 'Số lần vi phạm đã vượt ngưỡng cho phép.'}
+                {' '}Bài thi của bạn được tính <strong>0 điểm</strong>.
+              </p>
+              {!!result.violationCount && (
+                <p style={{ margin: '6px 0 0', fontSize: '14px' }}>
+                  Tổng số lần vi phạm được ghi nhận: <strong>{result.violationCount}</strong>
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Main Result Card */}
         <div className={styles.mainResultCard}>
@@ -443,6 +515,72 @@ export default function ExamResultPage(): JSX.Element {
             )}
           </div>
         </div>
+
+        {/* Danh sách vi phạm (gian lận) */}
+        {result.isProctored && !!result.violations?.length && (
+          <div className={styles.infoCard} style={{ marginTop: '24px' }}>
+            <h3 className={styles.infoCardTitle}>
+              <ShieldAlert />
+              Vi phạm quy chế thi ({result.violations.length})
+            </h3>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {result.violations.map((violation, index) => {
+                const severity = SEVERITY_COLORS[violation.severity] || SEVERITY_COLORS.MEDIUM;
+                const label = VIOLATION_LABELS[violation.eventType] || violation.eventType;
+
+                return (
+                  <div
+                    key={`${violation.eventType}-${violation.timestamp}-${index}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                      padding: '12px 14px',
+                      borderRadius: 'var(--radius-md)',
+                      background: severity.bg,
+                      border: '1px solid rgba(0,0,0,0.06)'
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: severity.fg }}>
+                        {label}
+                      </div>
+                      {violation.description && (
+                        <div style={{ fontSize: '13px', color: severity.fg, opacity: 0.85, marginTop: '2px' }}>
+                          {violation.description}
+                        </div>
+                      )}
+                      <div style={{ fontSize: '12px', color: severity.fg, opacity: 0.75, marginTop: '4px' }}>
+                        {new Date(violation.timestamp).toLocaleString('vi-VN', {
+                          day: '2-digit', month: '2-digit', year: 'numeric',
+                          hour: '2-digit', minute: '2-digit', second: '2-digit'
+                        })}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        flexShrink: 0,
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        background: '#fff',
+                        color: severity.fg
+                      }}
+                    >
+                      {severity.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Bang chung blockchain + nut doi soat */}
+        <BlockchainVerificationPanel submissionId={submissionId} />
 
         {/* Performance Breakdown */}
         <div className={styles.performanceCard}>

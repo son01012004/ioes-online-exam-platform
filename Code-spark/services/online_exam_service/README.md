@@ -135,6 +135,22 @@ Online Exam Service là backend service cho phép sinh viên làm bài kiểm tr
 | `quiz_submissions` | online_exam_service | Student submissions |
 | `answers` | online_exam_service | Individual answers |
 | `quiz_rankings` | online_exam_service | Leaderboards |
+| `exam_sessions` | proctoring-service | Proctoring session — **read-only** ở service này |
+| `proctoring_events` | proctoring-service | Sự kiện vi phạm — **read-only** ở service này |
+
+> **Ranh giới sở hữu bảng với proctoring-service**
+>
+> `exam_sessions` và `proctoring_events` do **proctoring-service** sở hữu: nó là bên duy nhất
+> tạo, ghi và kết thúc phiên giám sát (start / complete / auto-close), đồng thời là bên
+> duy nhất được `sync` schema cho hai bảng này.
+>
+> `online_exam_service` chỉ **đọc** hai bảng trên:
+> - đọc `exam_sessions` để biết phiên giám sát đã bị tự động cấm hay chưa khi chấm điểm;
+> - đọc `proctoring_events` để hiển thị danh sách hành vi vi phạm ở trang kết quả.
+>
+> Mọi thay đổi trạng thái phiên (bao gồm gắn `submission_id` khi nộp bài) đều đi qua
+> HTTP API `POST /api/proctoring/sessions/:sessionId/complete` của proctoring-service,
+> không ghi trực tiếp vào bảng.
 
 ### Database Tables
 
@@ -677,6 +693,92 @@ Checks:
 - 15 questions, all unique
 - 0% duplicate rate
 - Clean exam experience ✅
+
+---
+
+## Blockchain — Bằng chứng kết quả bài thi & vi phạm
+
+Khi sinh viên nộp bài và hệ thống chấm điểm xong, backend **tự động** tính mã băm
+SHA-256 của hồ sơ bài thi, đẩy giao dịch lên Smart Contract `ExamRecord` và lưu
+TxHash vào PostgreSQL (`exam_blockchain_records`).
+
+### Nguyên tắc
+
+- **Chỉ lưu hash on-chain** — không đưa điểm số, câu trả lời hay ảnh chụp lên
+  chain. Ảnh chụp vi phạm chỉ lưu SHA-256 của ảnh.
+- **Chống ghi đè trùng lặp** — mỗi session chỉ ghi 1 kết quả; mỗi loại vi phạm
+  chỉ ghi 1 lần trên cùng session.
+- **Đối soát tinh toán** — backend và contract dùng chung công thức
+  `keccak256(abi.encodePacked(...))`, nên có thể tính lại và so sánh.
+
+### Smart Contract
+
+File: `contracts/ExamRecord.sol`
+
+| Hàm | Mô tả |
+|---|---|
+| `startExamSession(examId, student, examTitle)` | Mở phiên thi, trả `sessionId` |
+| `recordCheatingViolation(sessionId, type, severity, confidence, desc, screenshotHash)` | Ghi 1 vi phạm (chỉ lưu hash ảnh) |
+| `completeExamSession(sessionId, score, maxScore, timeSpent, examTitle)` | Ghi điểm + hash kết quả |
+| `verifyExamResult(examId)` | Kiểm tra đề đã có kết quả ghi chưa |
+| `getSessionResultHash(sessionId)` | Đọc hash kết quả trên chain |
+| `computeResultHash(...)` | Tính hash theo công thức chuẩn để đối soát |
+
+### Triển khai
+
+```bash
+# 1. Biên dịch contract (tạo artifacts/ExamRecord.json)
+npm run contract:build
+
+# 2. Kiểm tra ABI khớp với frontend
+npm run contract:verify-abi
+
+# 3. Deploy lên Ganache local hoặc Polygon Testnet
+BLOCKCHAIN_RPC_URL=http://127.0.0.1:8545 \
+BLOCKCHAIN_PRIVATE_KEY=0x... \
+npm run contract:deploy
+
+# 4. Tạo bảng lưu TxHash trong exam_db
+npm run db:migrate:blockchain
+```
+
+### Cấu hình `.env`
+
+```ini
+# Bat/tat ghi bang chung on-chain
+BLOCKCHAIN_ENABLED=true
+
+# Ganache local: http://127.0.0.1:8545
+# Polygon Testnet (Amoy): https://rpc-amoy.polygon.technology
+BLOCKCHAIN_RPC_URL=http://127.0.0.1:8545
+
+# Private key cua tai khoan operator (chi dung de gui giao dich)
+BLOCKCHAIN_PRIVATE_KEY=0x...
+
+# Dia chi contract sau khi deploy
+EXAM_RECORD_CONTRACT_ADDRESS=0x...
+
+BLOCKCHAIN_NETWORK=ganache-local
+BLOCKCHAIN_CHAIN_ID=1337
+BLOCKCHAIN_TIMEOUT_MS=30000
+```
+
+> Khi `BLOCKCHAIN_ENABLED=false` hoặc thiếu cấu hình, luồng nộp bài vẫn chạy bình
+> thường — ghi on-chain là bước *best effort*, lỗi không làm fail việc nộp bài.
+
+### API
+
+| Method | Endpoint | Mô tả |
+|---|---|---|
+| `GET` | `/api/submissions/:submissionId/blockchain` | Thông tin on-chain + kết quả đối soát |
+| `GET` | `/api/blockchain/status` | Trạng thái kết nối blockchain |
+
+### Kiểm thử
+
+```bash
+npm run test:blockchain      # E2E service: nop bai -> cham diem -> on-chain -> doi soat
+npm run test:blockchain:api  # E2E API: goi qua HTTP endpoint
+```
 
 ---
 

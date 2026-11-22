@@ -18,6 +18,7 @@ import {
 	type HistoryResponse,
 	type CourseCompletionRewardRequest,
 	type Transaction,
+	type GiftItem,
 } from './tokenRewardApi'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
@@ -41,16 +42,6 @@ export interface RewardRequest {
 	walletAddress: string
 	amount?: number
 	reason?: string
-}
-
-export interface GiftItem {
-	id: string
-	name: string
-	description: string
-	imageUrl: string
-	tokenPrice: number
-	stockQuantity: number
-	category: 'electronics' | 'voucher' | 'course' | 'physical' | 'other'
 }
 
 export interface RedeemGiftRequest {

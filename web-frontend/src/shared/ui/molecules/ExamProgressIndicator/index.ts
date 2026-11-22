@@ -1,1 +1,0 @@
-﻿export { ExamProgressIndicator } from './ExamProgressIndicator';

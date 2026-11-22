@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
 import { getAdminStats, getTopUsers, getRulePerformance, getAllTransactions } from '@/features/rewards/api'
-import type { BalanceResponse } from '@/features/rewards/api'
 
 type AdminStatsResponse = Awaited<ReturnType<typeof getAdminStats>>
 type TopUser = Awaited<ReturnType<typeof getTopUsers>>[number]

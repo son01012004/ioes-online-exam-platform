@@ -1,6 +1,7 @@
 // scripts/init-database.js
 const db = require('../src/models');
 const { migrate } = require('./migrate-student-id-type');
+const { migrate: migrateUserIdType } = require('./migrate-user-id-type');
 
 async function initDatabase(options = {}) {
     try {
@@ -11,6 +12,7 @@ async function initDatabase(options = {}) {
 
         // Migrate existing tables to fix type mismatches
         await migrate(db.sequelize);
+        await migrateUserIdType(db.sequelize);
 
         await db.sequelize.sync({ alter: true });
         console.log('Dong bo hoa database thanh cong!');

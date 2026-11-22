@@ -1,6 +1,6 @@
 import React from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
-import { Settings, Clock, RefreshCw, Eye, BarChart3 } from 'lucide-react'
+import { Clock, RefreshCw, Eye, BarChart3 } from 'lucide-react'
 
 interface DashboardSettingsModalProps {
 	isOpen: boolean

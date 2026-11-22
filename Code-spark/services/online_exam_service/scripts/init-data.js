@@ -146,12 +146,22 @@ async function clearData() {
 }
 
 
-db.sequelize.sync({ force: false }).then(async () => {
-  console.log('Database synchronized.');
-  // Clear existing data first
-  await clearData();
-  // Create new sample data
-  await createSampleData();
-  // Close the database connection
-  await db.sequelize.close();
-});
+// Chi sync cac bang do online_exam_service so huu.
+// exam_sessions / proctoring_events thuoc proctoring-service, tuyet doi khong sync o day
+// de tranh ALTER schema cua service khac.
+const OWNED_MODELS = ['Quiz', 'Question', 'QuestionOption', 'ExamQuestion', 'QuizSubmission', 'Answer', 'QuizRanking'];
+
+Promise.all(OWNED_MODELS.map((modelName) => db[modelName].sync({ alter: false })))
+  .then(async () => {
+    console.log('Database synchronized (owned models only).');
+    // Clear existing data first
+    await clearData();
+    // Create new sample data
+    await createSampleData();
+    // Close the database connection
+    await db.sequelize.close();
+  })
+  .catch((error) => {
+    console.error('❌ Lỗi khi sync dữ liệu mẫu:', error);
+    process.exit(1);
+  });

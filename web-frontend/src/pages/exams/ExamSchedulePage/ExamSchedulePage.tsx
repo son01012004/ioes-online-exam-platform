@@ -34,7 +34,7 @@ export default function ExamSchedulePage(): JSX.Element {
 		loadSubmissions()
 	}, [])
 
-	const handleExamClick = async (examId: string, status: string) => {
+	const handleExamClick = async (examId: string) => {
 		const submission = submissions.find((s: any) => s.quizId === examId)
 
 		const hasValidSubmittedAt = submission?.submittedAt &&
@@ -191,7 +191,7 @@ export default function ExamSchedulePage(): JSX.Element {
 					{schedules.map((exam) => (
 						<div
 							key={exam.id}
-							onClick={() => handleExamClick(exam.id, exam.status)}
+							onClick={() => handleExamClick(exam.id)}
 							className={styles.examCard}
 						>
 							{/* Date Box */}

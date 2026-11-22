@@ -70,22 +70,29 @@ export const importExamsFromExcel = (file: File): Promise<Partial<Exam>[]> => {
         const headers = data[0].map(h => String(h).trim());
         const exams: Partial<Exam>[] = [];
 
+        // Ô trống trong Excel có thể là undefined hoặc chuỗi rỗng -> coi như chưa điền
+        // để giá trị mặc định phía dưới được áp dụng.
+        const isBlank = (value: unknown): boolean =>
+            value === undefined || value === null || String(value).trim() === '';
+
         for (let i = 1; i < data.length; i++) {
           const row = data[i];
           const exam: Partial<Exam> = {};
 
           headers.forEach((header, index) => {
             const value = row[index];
+            if (isBlank(value)) return;
+
             switch (header) {
               case 'Tieu de': exam.title = String(value); break;
-              case 'Mo ta': exam.description = value ? String(value) : ''; break;
+              case 'Mo ta': exam.description = String(value); break;
               case 'Mon hoc': exam.subject = String(value); break;
               case 'Loai bai thi':
                 if (value === 'Luyen tap') exam.type = 'practice';
                 else if (value === 'Kiem tra') exam.type = 'quiz';
                 else if (value === 'Giua ky') exam.type = 'midterm';
                 else if (value === 'Cuoi ky') exam.type = 'final';
-                else exam.type = 'assignment';
+                else if (value === 'Bai tap') exam.type = 'assignment';
                 break;
               case 'So cau hoi': exam.totalQuestions = parseInt(String(value)) || 0; break;
               case 'Thoi gian (phut)': exam.duration = parseInt(String(value)) || 0; break;
@@ -94,18 +101,17 @@ export const importExamsFromExcel = (file: File): Promise<Partial<Exam>[]> => {
               case 'Do kho':
                 if (value === 'De') exam.difficulty = 'easy';
                 else if (value === 'Trung binh') exam.difficulty = 'medium';
-                else exam.difficulty = 'hard';
+                else if (value === 'Kho') exam.difficulty = 'hard';
                 break;
               case 'Trang thai':
                 if (value === 'Nhap') exam.status = 'draft';
                 else if (value === 'Da xuat ban') exam.status = 'published';
-                else exam.status = 'draft';
                 break;
-              case 'So lan thi toi da': exam.maxAttempts = parseInt(String(value)) || 1; break;
+              case 'So lan thi toi da': exam.maxAttempts = parseInt(String(value)) || 0; break;
               case 'Xem lai cau hoi': exam.allowReview = value === 'Co'; break;
               case 'Tron cau hoi': exam.shuffleQuestions = value === 'Co'; break;
               case 'Hien thi ket qua': exam.showResults = value === 'Co'; break;
-              case 'Nguoi tao': exam.createdBy = value ? String(value) : 'Import'; break;
+              case 'Nguoi tao': exam.createdBy = String(value); break;
             }
           });
 

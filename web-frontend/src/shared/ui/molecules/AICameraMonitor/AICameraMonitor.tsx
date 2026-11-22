@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Camera, AlertTriangle, Eye, Users, Volume2, MousePointer, Activity, Settings, Play, Square, Zap, Smartphone } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Camera, AlertTriangle, Eye, Users, MousePointer, Activity, Settings, Play, Square, Smartphone, ScanEye } from 'lucide-react';
 import { useAICameraMonitor, CheatingDetection } from '@/features/proctoring/hooks';
+import { VIOLATION_LABELS } from '@/foundation/constants/proctoring';
 import Button from '@/shared/ui/atoms/Button/Button';
 import styles from './AICameraMonitor.module.css';
 
@@ -14,6 +15,7 @@ interface AICameraMonitorProps {
   onExamTerminated?: (data: { reason?: string; terminatedBy?: string | null }) => void;
   onConnectionLost?: () => void;   // Gọi khi WebSocket mất kết nối
   onConnectionRestored?: () => void; // Gọi khi WebSocket reconnect thành công
+  onError?: (message: string) => void; // Gọi khi AI/processing lỗi
   className?: string;
   shouldStop?: boolean; // Prop để báo cho component biết cần dừng camera
   hideHeader?: boolean; // Ẩn header khi dùng chung với ProctoringView
@@ -29,6 +31,7 @@ export const AICameraMonitor = React.memo(({
   onExamTerminated,
   onConnectionLost,
   onConnectionRestored,
+  onError,
   className = '',
   shouldStop = false,
   hideHeader = false,
@@ -56,6 +59,7 @@ export const AICameraMonitor = React.memo(({
     sessionId,
     onAdminWarning,
     onExamTerminated,
+    onError,
     onSocketConnected: () => {
       isSocketReadyRef.current = true;
       tryStartCamera();
@@ -79,6 +83,7 @@ export const AICameraMonitor = React.memo(({
     MOBILE_PHONE_DETECTED: true,
     CAMERA_TAMPERED: true,
     LOOKING_AWAY: true,
+    GAZE_AWAY: true,
     tab_switch: true
   });
 
@@ -198,21 +203,14 @@ export const AICameraMonitor = React.memo(({
       case 'MOBILE_PHONE_DETECTED': return <Smartphone className="w-4 h-4" />;
       case 'CAMERA_TAMPERED': return <AlertTriangle className="w-4 h-4" />;
       case 'LOOKING_AWAY': return <Eye className="w-4 h-4" />;
+      case 'GAZE_AWAY': return <ScanEye className="w-4 h-4" />;
       case 'tab_switch': return <MousePointer className="w-4 h-4" />;
       default: return <Activity className="w-4 h-4" />;
     }
   };
 
   const getDetectionTypeName = (type: CheatingDetection['type']) => {
-    switch (type) {
-      case 'FACE_NOT_DETECTED': return 'Không phát hiện khuôn mặt';
-      case 'MULTIPLE_FACES': return 'Nhiều người';
-      case 'MOBILE_PHONE_DETECTED': return 'Phát hiện điện thoại';
-      case 'CAMERA_TAMPERED': return 'Camera bị can thiệp';
-      case 'LOOKING_AWAY': return 'Nhìn ra ngoài';
-      case 'tab_switch': return 'Chuyển tab';
-      default: return 'Không xác định';
-    }
+    return VIOLATION_LABELS[type] || 'Không xác định';
   };
 
   return (

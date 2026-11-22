@@ -88,6 +88,7 @@ export function useUserStats() {
     userName: profile?.username || user?.name || 'User',
     level: profile?.level || stats?.level || 1,
     xp: profile?.total_xp || stats?.total_xp || 0,
+    totalXp: profile?.total_xp || stats?.total_xp || 0,
     xpToNextLevel: profile?.xp_to_next_level || 1000,
     levelProgress: profile?.level_progress || 0,
     levelCap: profile?.level_cap || 1000,

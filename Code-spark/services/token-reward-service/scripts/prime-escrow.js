@@ -56,21 +56,49 @@ async function main() {
     throw new Error("Ví Admin không đủ token để nạp vào Escrow.");
   }
 
-  // Force legacy gas (avoid EIP-1559 on some Ganache builds)
-  const legacyGasPrice = ethers.parseUnits("1", "gwei");
-  // Fetch pending nonce to avoid "tx doesn't have the correct nonce" on Ganache
-  const baseNonce = await provider.getTransactionCount(adminWallet.address, "pending");
-  const approveOverrides = { gasPrice: legacyGasPrice, gasLimit: 200000, type: 0, nonce: baseNonce };
-  const depositOverrides = { gasPrice: legacyGasPrice, gasLimit: 300000, type: 0, nonce: baseNonce + 1 };
+  const currentEscrowBal = await token.balanceOf(ESCROW_CONTRACT_ADDRESS);
+  console.log(`Số dư Escrow hiện tại: ${ethers.formatUnits(currentEscrowBal, 18)} tokens`);
+  if (currentEscrowBal >= amountToPrime) {
+    console.log("✅ Escrow đã đủ số dư, không cần nạp thêm.");
+    return;
+  }
+  // Legacy gas: ganache 7 crash khi ethers hỏi eth_maxPriorityFeePerGas, và từ chối
+  // tx khi gasPrice thấp hơn base fee -> dùng type 0 với gasPrice cao hơn.
+  const legacyGasPrice = ethers.parseUnits("20", "gwei");
+
+  // Ganache 7 crash khi ethers hỏi eth_maxPriorityFeePerGas, nên ký tx thủ công
+  // với type 0 (legacy) thay vì để ethers tự populate.
+  const sendLegacy = async (to, data, gasLimit) => {
+    const nonce = await provider.getTransactionCount(adminWallet.address, "pending");
+    const chainId = Number((await provider.getNetwork()).chainId);
+    const raw = await adminWallet.signTransaction({
+      to,
+      data,
+      nonce,
+      gasPrice: legacyGasPrice,
+      gasLimit,
+      type: 0,
+      chainId
+    });
+    const tx = await provider.broadcastTransaction(raw);
+    await tx.wait();
+    // Ganache lỗi "Callback was already called" khi nhận request mới ngay sau khi
+    // poll receipt -> chờ một nhịp trước khi gửi tx kế tiếp.
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return tx;
+  };
 
   console.log(`\nBước 1: Approve Escrow được phép tiêu 500k tokens...`);
-  const approveTx = await token.approve(ESCROW_CONTRACT_ADDRESS, amountToPrime, approveOverrides);
-  await approveTx.wait();
+  const approveData = token.interface.encodeFunctionData("approve", [
+    ESCROW_CONTRACT_ADDRESS,
+    amountToPrime
+  ]);
+  const approveTx = await sendLegacy(CONTRACT_ADDRESS, approveData, 200000);
   console.log(`✅ Approve thành công: ${approveTx.hash}`);
 
   console.log(`\nBước 2: Gọi escrow.deposit(500k)...`);
-  const depositTx = await escrow.deposit(amountToPrime, depositOverrides);
-  await depositTx.wait();
+  const depositData = escrow.interface.encodeFunctionData("deposit", [amountToPrime]);
+  const depositTx = await sendLegacy(ESCROW_CONTRACT_ADDRESS, depositData, 300000);
   console.log(`✅ Nạp vào Escrow thành công: ${depositTx.hash}`);
 
   // Reuse ERC20 balanceOf to verify escrow balance

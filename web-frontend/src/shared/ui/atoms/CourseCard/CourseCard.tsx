@@ -1,5 +1,5 @@
 import React from 'react'
-import { BookOpen, Play, Award, Clock } from 'lucide-react'
+import { BookOpen, Play, Clock } from 'lucide-react'
 import styles from './CourseCard.module.css'
 
 interface Course {

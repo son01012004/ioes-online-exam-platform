@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, Clock, AlertCircle, CheckCircle, X, Camera, Mic, User, Shield, Info, Award } from 'lucide-react'
+import { Calendar, Clock, AlertCircle, CheckCircle, X, Camera, Mic, User, Shield, Info } from 'lucide-react'
 import styles from './UpcomingExams.module.css'
 
 interface UpcomingExam {

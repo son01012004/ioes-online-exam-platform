@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { Camera, CheckCircle, AlertCircle, Lightbulb } from 'lucide-react';
+import { Camera, CheckCircle, Lightbulb } from 'lucide-react';
 import { ProctoringView } from '@/shared/ui/molecules/ProctoringView/ProctoringView';
 import { AICameraMonitor } from '@/shared/ui/molecules/AICameraMonitor/AICameraMonitor';
 import { CheatingDetection } from '@/features/proctoring/hooks';

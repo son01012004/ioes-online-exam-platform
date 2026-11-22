@@ -12,8 +12,6 @@ import {
 	WifiOff,
 	Clock
 } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
-import { vi } from 'date-fns/locale'
 
 interface SessionCardProps {
 	session: ProctoringSession

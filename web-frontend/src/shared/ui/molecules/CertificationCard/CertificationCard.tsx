@@ -20,7 +20,7 @@ const CertificationCard: React.FC<CertificationCardProps> = ({
     onGetCertified(certification.id);
   };
 
-  const getIconComponent = (iconName: string) => {
+  const getIconComponent = (iconName?: string) => {
     const iconMap: { [key: string]: string } = {
       react: '⚛️',
       angular: '🅰️',
@@ -34,10 +34,10 @@ const CertificationCard: React.FC<CertificationCardProps> = ({
       code: '💻'
     };
     
-    return iconMap[iconName] || '📜';
+    return iconMap[iconName ?? ''] || '📜';
   };
 
-  const getLevelBadgeClass = (level: string) => {
+  const getLevelBadgeClass = (level?: string) => {
     switch (level) {
       case 'Cơ bản':
       case 'Basic':

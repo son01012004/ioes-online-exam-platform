@@ -141,18 +141,6 @@ services:
     environment:
       - JAVA_OPTS=-Xms512m -Xmx1024m -XX:+UseZGC -XX:MaxGCPauseMillis=100 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/var/log/heapdump.hprof -Djava.security.egd=file:/dev/./urandom -Dspring.session.store-type=redis
 
-  user-service:
-    deploy:
-      resources:
-        limits:
-          memory: 768M
-        reservations:
-          memory: 384M
-    mem_limit: 768m
-    mem_reservation: 384m
-    environment:
-      - JAVA_OPTS=-Xms384m -Xmx512m -XX:+UseZGC -XX:MaxGCPauseMillis=100 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/var/log/heapdump.hprof -Djava.security.egd=file:/dev/./urandom -Dspring.jpa.open-in-view=false
-
   profile-service:
     deploy:
       resources:

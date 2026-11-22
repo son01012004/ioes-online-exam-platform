@@ -144,7 +144,9 @@ export const useExamSession = () => {
           if (examId && authUser?.id) {
             const allSessions = await proctoringApi.getAllSessions();
             const proctoringSession = allSessions.find(
-              (s) => s.examId === examId && s.userId?.toString() === authUser.id && s.status === 'in_progress'
+              (s) => s.examId === examId
+                && s.userId?.toString() === authUser.id
+                && s.status === 'ACTIVE'
             );
 
             if (proctoringSession) {

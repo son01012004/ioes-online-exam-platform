@@ -1,3 +1,5 @@
+// file: src/models/proctoringEvent.model.js
+// exam_db: proctoring_events table — proctoring-service là CHỦ SỞ HỮU (ghi + sync schema).
 module.exports = (sequelize, DataTypes) => {
   const ProctoringEvent = sequelize.define('ProctoringEvent', {
     id: {

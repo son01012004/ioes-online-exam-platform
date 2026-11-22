@@ -21,11 +21,8 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       field: 'submission_id'
     },
-    score: {
-      type: DataTypes.DECIMAL(10, 2),
-      allowNull: true,
-      field: 'score'
-    },
+    // Lưu ý: bảng quiz_rankings KHÔNG có cột `score` (đã đối chiếu với exam_db).
+    // Chỉ lưu percentile / rank / total_submissions.
     percentile: {
       type: DataTypes.DECIMAL(5, 2),
     },

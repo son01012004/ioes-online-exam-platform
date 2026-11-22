@@ -1,7 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
-import { User, UserFilters, UserRole, UserStatus, mapUserResponseToUser, mapUserToCreateRequest, mapUserToUpdateRequest } from '@/foundation/types'
+import { User, UserFilters, UserStatus, mapUserResponseToUser, mapUserToCreateRequest, mapUserToUpdateRequest } from '@/foundation/types'
 import { getUsers, createUser as apiCreateUser, updateUser as apiUpdateUser, deleteUser as apiDeleteUser } from '@/features/users/api'
-import type { UserResponse } from '@/features/users/api'
 
 export default function useUsers() {
 	const [allUsersData, setAllUsersData] = useState<User[]>([])
@@ -15,7 +14,7 @@ export default function useUsers() {
 		status: 'all'
 	})
 	const [currentPage, setCurrentPage] = useState(1)
-	const [itemsPerPage] = useState(10)
+	const [itemsPerPage, setItemsPerPage] = useState(10)
 	const [sortKey, setSortKey] = useState<string>('name')
 	const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
 
@@ -275,6 +274,7 @@ export default function useUsers() {
 		totalPages,
 		totalItems,
 		itemsPerPage,
+		setItemsPerPage,
 		sortKey,
 		sortOrder,
 		handleSort,

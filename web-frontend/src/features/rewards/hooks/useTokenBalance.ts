@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { getBalance, getHistory, withdrawTokens, type HistoryResponse, type WithdrawTokenRequest } from '@/features/rewards/api';
 import { useAppSelector } from '@/foundation/store/hooks';
 

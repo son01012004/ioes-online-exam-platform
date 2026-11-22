@@ -11,6 +11,17 @@ console.log('[PROCTORING SERVICE] Models loaded:', Object.keys(db));
 const { Op } = db.Sequelize;
 
 const aiService = require('./ai.service');
+const {
+  COUNTED_SEVERITIES,
+  HIGH_SEVERITIES,
+  DEFAULT_SEVERITY,
+  AUTO_STOP_SEVERITIES,
+  normalizeSeverity,
+  isSavableEventType,
+  isSevereEventType,
+  describeEventType,
+  severityForEventType,
+} = require('../config/violations');
 
 // --- IMPORT KAFKA PRODUCER TẠI ĐÂY ---
 // Đã thêm đuôi .js để Node.js phân giải chính xác nhất
@@ -33,15 +44,12 @@ function markSessionHeartbeat(sessionId) {
   activeSessionHeartbeats.set(sessionId, Date.now());
 }
 
-const SEVERE_VIOLATIONS = ['MOBILE_PHONE_DETECTED', 'MULTIPLE_FACES', 'FACE_NOT_DETECTED'];
+// Cac nguong vi pham (loai vi pham duoc luu, severity, muc do nghem trong) deu
+// nam trong config/violation-thresholds.json — dung chung voi Python AI service.
 
-const VIOLATIONS_TO_SAVE = [
-  'MOBILE_PHONE_DETECTED',
-  'MULTIPLE_FACES',
-  'FACE_NOT_DETECTED',
-  'LOOKING_AWAY',
-  'TALKING'
-];
+function describeViolation(eventType) {
+  return describeEventType(eventType);
+}
 
 const SCREENSHOT_DIR = path.resolve(__dirname, '../../uploads/screenshots');
 const STORAGE_PATH_PREFIX = '/uploads/screenshots';
@@ -150,6 +158,22 @@ async function createSession({ user_id, exam_id }) {
       return existing;
     }
 
+    // Phiên đã bị hệ thống tự động cấm -> không tạo phiên mới để lách quy chế
+    const blockedSession = await db.ExamSession.findOne({
+      where: {
+        examId: examUuid,
+        userId: userUuid,
+        status: 'TERMINATED',
+        isAutoClosed: true,
+      },
+      order: [['startTime', 'DESC']],
+    });
+
+    if (blockedSession) {
+      console.warn(`[ProctoringService] Phiên ${blockedSession.id} đã bị cấm do vi phạm quy chế, không tạo phiên mới`);
+      return blockedSession;
+    }
+
     const newSession = await db.ExamSession.create({
       userId: userUuid,
       examId: examUuid,
@@ -185,18 +209,27 @@ async function createSession({ user_id, exam_id }) {
 
 /**
  * Nhận dữ liệu giám sát từ AI
+ *
+ * @param {string} sessionId
+ * @param {string} studentId
+ * @param {string} imageBuffer base64 frame
+ * @param {object} [options]
+ * @param {string} [options.examId] exam id dùng khi session chưa có trong DB
  */
-async function handleProctoringData(sessionId, studentId, imageBuffer) {
-  const { getIO } = require('../config/websocket');
+async function handleProctoringData(sessionId, studentId, imageBuffer, options = {}) {
 
-  console.log(`[ProctoringService >>> AI] Goi analyzeFrame, session=${sessionId}, student=${studentId}, imageSize=${imageBuffer ? (Buffer.byteLength(imageBuffer, 'base64') / 1024).toFixed(1) + 'KB' : 'NULL'}`);
-
-  // Goi AI service (WebSocket hoac HTTP fallback)
-  const result = await aiService.analyzeFrame(imageBuffer, sessionId, studentId, null);
+  // Goi AI service qua HTTP (POST /analyze_frame).
+  const result = await aiService.analyzeFrame(imageBuffer, sessionId, studentId, options.examId ?? null);
   const violations = result.events || [];
 
   if (result.error) {
-    console.warn(`[ProctoringService] AI analyze that bai: ${result.error}`);
+    // AI service khong phan hoi (chet, sai port, timeout) -> nem loi ra de
+    // frontend/sinh vien biet ngay thay vi im lang khong bao gi.
+    const message = `AI service khong phan hoi: ${result.error}`;
+    console.error(`[ProctoringService] ${message}`);
+    const aiError = new Error(message);
+    aiError.code = 'AI_SERVICE_UNAVAILABLE';
+    throw aiError;
   }
 
   // Log performance stats
@@ -206,48 +239,37 @@ async function handleProctoringData(sessionId, studentId, imageBuffer) {
 
   if (!violations || violations.length === 0) return;
 
+  const filteredViolations = violations
+    .filter(v => isSavableEventType(v.event_type))
+    .map(v => ({
+      event_type: v.event_type,
+      severity: normalizeSeverity(v.severity || severityForEventType(v.event_type)),
+      metadata: v.metadata || {},
+      description: describeViolation(v.event_type),
+      confidence: v.confidence ?? null,
+      source: 'ai_service',
+    }));
+
+  if (filteredViolations.length === 0) {
+    return;
+  }
+
+  // Luu qua khoang chung saveDetectionsAsEvents de vi pham duoc dem va
+  // kich hoat co che tu dong cap khi vuot nguong.
   const session = await db.ExamSession.findByPk(sessionId);
   if (!session) {
     console.error(`Không tìm thấy session với ID: ${sessionId}`);
     return;
   }
 
-  const filteredViolations = violations.filter(v =>
-    VIOLATIONS_TO_SAVE.includes(v.event_type)
-  );
-
-  if (filteredViolations.length === 0) {
-    return;
-  }
-
-  console.log(`[Service] Phát hiện ${filteredViolations.length} vi phạm CẦN LƯU.`);
-
-  for (const violation of filteredViolations) {
-    // --- [SỬA ĐỔI ĐỂ KHỚP VỚI JAVA] ---
-    const customData = {
-      severity: violation.severity || 'MEDIUM',
-      metadata: violation.metadata || {},
-    };
-
-    try {
-      const newEvent = await db.ProctoringEvent.create({
-        sessionId: sessionId,
-        eventType: violation.event_type,
-        eventData: JSON.stringify(customData), // Gộp hết vào chuỗi JSON
-        timestamp: new Date() // Java bắt buộc có trường này
-      });
-      console.log(`[Database] Đã lưu vi phạm '${violation.event_type}' vào DB, ID:`, newEvent.id);
-
-      const io = getIO();
-      io.to(String(session.examId)).emit('proctoring_alert', newEvent);
-
-      if (SEVERE_VIOLATIONS.includes(violation.event_type)) {
-        console.log(`[Proctoring] Vi phạm nghiêm trọng [${violation.event_type}]`);
-      }
-    } catch (error) {
-      console.error(`Lỗi khi xử lý vi phạm '${violation.event_type}':`, error);
-    }
-  }
+  await saveDetectionsAsEvents({
+    sessionId,
+    examId: String(session.examId),
+    studentId,
+    detections: filteredViolations,
+    // Luu anh chup cua frame vi pham de giang vien co bang chung kiem tra
+    screenshotBase64: imageBuffer,
+  });
 }
 
 /**
@@ -401,6 +423,12 @@ async function saveDetectionsAsEvents({ sessionId, examId, studentId, detections
     return [];
   }
 
+  // Phiên đã bị đóng (nộp bài / bị cấm) thì không ghi nhận vi phạm mới nữa
+  if (session.status !== 'ACTIVE') {
+    console.log(`[ProctoringService] Session ${session.id} đang ở trạng thái ${session.status}, bỏ qua vi phạm mới`);
+    return [];
+  }
+
   const savedEvents = [];
   const baseTimestamp = new Date();
 
@@ -410,17 +438,20 @@ async function saveDetectionsAsEvents({ sessionId, examId, studentId, detections
       continue;
     }
 
-    const severity = (detection.severity || 'MEDIUM').toUpperCase();
+    const severity = normalizeSeverity(
+      detection.severity || severityForEventType(eventType)
+    );
 
     const recentDuplicate = await db.ProctoringEvent.findOne({
       where: {
         sessionId: session.id,
         eventType,
-        createdAt: {
+        // Model ProctoringEvent dùng tên attribute là `created_at` (đặt tên cột trực tiếp)
+        created_at: {
           [Op.gt]: new Date(baseTimestamp.getTime() - 3000),
         },
       },
-      order: [['createdAt', 'DESC']],
+      order: [['created_at', 'DESC']],
     });
 
     if (recentDuplicate) {
@@ -465,17 +496,27 @@ async function saveDetectionsAsEvents({ sessionId, examId, studentId, detections
 
       savedEvents.push(savedEvent);
 
+      // Đẩy cảnh báo vi phạm tới sinh viên + giám thị qua WebSocket
+      try {
+        const { getIO } = require('../config/websocket');
+        const io = getIO();
+        if (io && session.examId) {
+          io.to(String(session.examId)).emit('proctoring_alert', savedEvent);
+        }
+      } catch (notifyError) {
+        console.warn('[ProctoringService] Không thể emit proctoring_alert qua socket', notifyError);
+      }
+
       if (captureInfo) {
         try {
           await db.MediaCapture.create({
             sessionId: session.id,
-            eventId: savedEvent.id,
-            captureType: 'screenshot',
-            storagePath: captureInfo.storagePath,
+            captureType: 'SCREENSHOT',
+            captureUrl: captureInfo.storagePath,
+            timestamp: new Date(),
           });
         } catch (mediaError) {
           console.error('[ProctoringService] Không thể tạo bản ghi media capture', {
-            eventId: savedEvent.id,
             storagePath: captureInfo.storagePath,
             error: mediaError,
           });
@@ -485,7 +526,7 @@ async function saveDetectionsAsEvents({ sessionId, examId, studentId, detections
       // ==========================================
       // BỔ SUNG: GỬI NOTIFICATION QUA KAFKA KHI CÓ VI PHẠM NGHIÊM TRỌNG (Cho Giám Thị)
       // ==========================================
-      if (SEVERE_VIOLATIONS.includes(eventType)) {
+      if (isSevereEventType(eventType)) {
         await sendNotification({
           recipientUserId: `PROCTORS_OF_EXAM_${examId}`, // Quy ước gửi broadcast cho giám thị
           title: "Hệ thống AI phát hiện gian lận",
@@ -531,9 +572,170 @@ async function saveDetectionsAsEvents({ sessionId, examId, studentId, detections
     }
 
     await emitSessionStatusUpdate(sessionId, examId, statusUpdate);
+
+    // Đếm vi phạm và tự động cấm khi vượt ngưỡng
+    await evaluateViolationThreshold(session.id);
   }
 
   return savedEvents;
+}
+
+/**
+ * Đếm số vi phạm của phiên và tự động cấm khi vượt ngưỡng cho phép.
+ *
+ * Hai cơ chế tự động xử lý theo mức độ nghiêm trọng (xem config/violation-thresholds.json):
+ *  1. Ngưỡng số lần: vi phạm mức MEDIUM trở lên đủ `violation_threshold_count` lần → cấm.
+ *  2. Vi phạm mức CRITICAL: đủ `autoStopViolationCount` lần → cấm ngay, không chờ tổng số lần.
+ *
+ * Ngưỡng lấy từ exam_sessions.violation_threshold_count (mặc định 3).
+ */
+async function evaluateViolationThreshold(sessionId) {
+  try {
+    const session = await db.ExamSession.findByPk(sessionId);
+    if (!session || session.status !== 'ACTIVE') {
+      return { violationCount: 0, autoClosed: false };
+    }
+
+    const events = await db.ProctoringEvent.findAll({
+      where: { sessionId: session.id },
+      order: [['timestamp', 'ASC']],
+    });
+
+    const counted = events.filter((event) => {
+      const severity = extractSeverity(event);
+      return COUNTED_SEVERITIES.includes(severity);
+    });
+
+    const highSeverityCount = counted.filter(
+      (event) => HIGH_SEVERITIES.includes(extractSeverity(event))
+    ).length;
+
+    const criticalCount = counted.filter(
+      (event) => extractSeverity(event) === 'CRITICAL'
+    ).length;
+
+    const maxSeverity = counted.reduce((acc, event) => {
+      const severity = extractSeverity(event);
+      const order = ['MEDIUM', 'HIGH', 'CRITICAL'];
+      return order.indexOf(severity) > order.indexOf(acc) ? severity : acc;
+    }, 'MEDIUM');
+
+    session.highSeverityViolationCount = highSeverityCount;
+    session.maxSeverityLevel = maxSeverity;
+    await session.save();
+
+    const threshold = session.violationThresholdCount || 3;
+    console.log(`[ProctoringService] Session ${session.id}: ${counted.length}/${threshold} vi phạm được tính điểm (cao độ: ${criticalCount} critical)`);
+
+    // Cơ chế 1: vi phạm mức CRITICAL đạt ngưỡng riêng → cấm ngay
+    const criticalThreshold = AUTO_STOP_SEVERITIES.includes('CRITICAL')
+      ? (session.violationThresholdCount || 3)
+      : Infinity;
+
+    if (criticalCount >= criticalThreshold) {
+      await autoCloseSession(session, {
+        reason: `Phát hiện ${criticalCount} vi phạm mức nghiêm trọng (ngưỡng ${criticalThreshold} lần)`,
+        violationCount: counted.length,
+      });
+      return { violationCount: counted.length, autoClosed: true };
+    }
+
+    // Cơ chế 2: tổng số vi phạm mức MEDIUM trở lên đạt ngưỡng → cấm
+    if (counted.length >= threshold) {
+      await autoCloseSession(session, {
+        reason: `Vi phạm quy chế thi ${counted.length} lần (vượt ngưỡng ${threshold} lần)`,
+        violationCount: counted.length,
+      });
+      return { violationCount: counted.length, autoClosed: true };
+    }
+
+    await emitSessionStatusUpdate(session.id, String(session.examId), {
+      violationCount: counted.length,
+      violationThreshold: threshold,
+      criticalViolationCount: criticalCount,
+      maxSeverityLevel: maxSeverity,
+    });
+
+    return { violationCount: counted.length, autoClosed: false };
+  } catch (error) {
+    console.error('[ProctoringService] Lỗi khi đánh giá ngưỡng vi phạm:', error);
+    return { violationCount: 0, autoClosed: false };
+  }
+}
+
+function extractSeverity(event) {
+  try {
+    const data = typeof event.eventData === 'string' ? JSON.parse(event.eventData) : (event.eventData || {});
+    return normalizeSeverity(data.severity);
+  } catch {
+    return DEFAULT_SEVERITY;
+  }
+}
+
+/**
+ * Tự động cấm phiên thi khi sinh viên vi phạm quá số lần cho phép.
+ * - Đóng session (TERMINATED + is_auto_closed)
+ * - Báo cho sinh viên qua WebSocket (proctoring_session_terminated)
+ * - Gửi notification qua Kafka
+ */
+async function autoCloseSession(session, { reason, violationCount } = {}) {
+  const closeReason = reason || 'Vi phạm quy chế thi quá số lần cho phép';
+
+  session.status = 'TERMINATED';
+  session.isAutoClosed = true;
+  session.autoFailReason = closeReason.slice(0, 100);
+  session.endTime = new Date();
+  await session.save();
+  activeSessionHeartbeats.delete(session.id);
+
+  console.log(`[ProctoringService] ⛔ TỰ ĐỘNG CẤM session ${session.id} - ${closeReason}`);
+
+  try {
+    const { getIO } = require('../config/websocket');
+    const io = getIO();
+    if (io && session.examId) {
+      const terminatePayload = {
+        sessionId: session.id,
+        examId: String(session.examId),
+        userId: String(session.userId),
+        terminatedBy: null,
+        reason: closeReason,
+        isAutoClosed: true,
+        violationCount,
+      };
+      io.to(String(session.examId)).emit('proctoring_session_terminated', terminatePayload);
+      console.log(`[ProctoringService] Đã emit auto-terminate cho session ${session.id}`);
+    }
+  } catch (notifyError) {
+    console.warn('[ProctoringService] Không thể thông báo auto-terminate qua socket', notifyError);
+  }
+
+  try {
+    await sendNotification({
+      recipientUserId: session.userId,
+      title: "BÀI THI BỊ DỪNG - VI PHẠM QUY CHẾ",
+      content: `Bài thi của bạn đã bị dừng do ${closeReason}. Kết quả sẽ được tính là 0 điểm.`,
+      type: "TERMINATE",
+      severity: "high",
+      extraData: {
+        examId: session.examId,
+        sessionId: session.id,
+        violationCount,
+        isAutoClosed: true,
+      },
+    });
+  } catch (notifyError) {
+    console.warn('[ProctoringService] Không thể gửi notification auto-close', notifyError);
+  }
+
+  await emitSessionStatusUpdate(session.id, String(session.examId), {
+    status: 'TERMINATED',
+    isAutoClosed: true,
+    violationCount,
+    reason: closeReason,
+  });
+
+  return session;
 }
 
 /**
@@ -676,7 +878,7 @@ async function terminateSession(sessionId, { terminatedBy, reason } = {}) {
 /**
  * Đánh dấu session là completed khi user hoàn thành bài thi
  */
-async function completeSession(sessionId) {
+async function completeSession(sessionId, { submissionId } = {}) {
   if (!sessionId) {
     throw new Error('Session ID is required');
   }
@@ -695,6 +897,9 @@ async function completeSession(sessionId) {
 
     session.status = 'COMPLETED';
     session.endTime = new Date();
+    if (submissionId) {
+      session.submissionId = submissionId;
+    }
     await session.save();
     activeSessionHeartbeats.delete(sessionId);
 
@@ -836,21 +1041,22 @@ async function reviewEvent(eventId, isReviewed) {
 }
 
 /**
- * Lay danh sach media (screenshot/video) cua mot event
+ * Lay danh sach media (screenshot/video) cua mot phien thi.
+ * media_captures lien ket bang session_id (schema khong co event_id).
  */
-async function getMediaByEventId(eventId) {
-  if (!eventId) {
-    throw new Error('Event ID is required');
+async function getMediaBySession(sessionId) {
+  if (!sessionId) {
+    throw new Error('Session ID is required');
   }
 
   try {
     const media = await db.MediaCapture.findAll({
-      where: { eventId },
-      order: [['createdAt', 'ASC']],
+      where: { sessionId },
+      order: [['created_at', 'ASC']],
     });
     return media;
   } catch (error) {
-    console.error(`Loi khi lay media cho event ${eventId}:`, error);
+    console.error(`Loi khi lay media cho session ${sessionId}:`, error);
     return [];
   }
 }
@@ -865,10 +1071,12 @@ module.exports = {
   recordSessionActivity,
   terminateSession,
   completeSession,
+  evaluateViolationThreshold,
+  autoCloseSession,
   sendWarning,
   emitSessionStatusUpdate,
   toUuid,
   getSessionById,
   reviewEvent,
-  getMediaByEventId,
+  getMediaBySession,
 };

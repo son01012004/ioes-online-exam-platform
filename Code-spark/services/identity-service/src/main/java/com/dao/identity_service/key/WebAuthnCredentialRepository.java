@@ -15,7 +15,13 @@ public interface WebAuthnCredentialRepository extends JpaRepository<WebAuthnCred
 
     List<WebAuthnCredential> findByUsername(String username);
 
+    @Query("SELECT c FROM WebAuthnCredential c WHERE c.username = :name OR c.user.email = :name")
+    List<WebAuthnCredential> findByUsernameOrEmail(@Param("name") String name);
+
     Optional<WebAuthnCredential> findFirstByUsernameOrderByCreatedAtDesc(String username);
+
+    @Query("SELECT c FROM WebAuthnCredential c WHERE c.userHandle = :userHandle")
+    Optional<WebAuthnCredential> findByUserHandle(@Param("userHandle") byte[] userHandle);
 
     List<WebAuthnCredential> findByUserId(UUID userId);
 

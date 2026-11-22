@@ -7,7 +7,8 @@ const VISIBILITY_LABELS: Record<CourseVisibility, string> = {
 	draft: 'Bản nháp',
 	published: 'Đã xuất bản',
 	archived: 'Đã lưu trữ',
-	suspended: 'Tạm dừng'
+	suspended: 'Tạm dừng',
+	private: 'Riêng tư'
 }
 
 const parseVisibility = (value: string): CourseVisibility => {
@@ -20,7 +21,9 @@ const parseVisibility = (value: string): CourseVisibility => {
 		'đã lưu trữ': 'archived',
 		'archived': 'archived',
 		'tạm dừng': 'suspended',
-		'suspended': 'suspended'
+		'suspended': 'suspended',
+		'riêng tư': 'private',
+		'private': 'private'
 	}
 	return mapping[normalized] ?? 'draft'
 }

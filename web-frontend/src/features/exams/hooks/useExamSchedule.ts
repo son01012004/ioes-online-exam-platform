@@ -44,7 +44,7 @@ export function useExamSchedule(filters: FilterOptions) {
       setLoading(true);
       setError(null);
 
-      let quizzes = await getAllQuizzes();
+      let quizzes: Quiz[] = await getAllQuizzes();
 
       let submissions: any[] = [];
       try {

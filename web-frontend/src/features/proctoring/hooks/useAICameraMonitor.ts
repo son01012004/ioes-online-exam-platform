@@ -1,8 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { io, type Socket } from 'socket.io-client';
-import { proctoringService } from '@/features/proctoring/api/proctoringService';
 import { cameraManager } from '@/features/proctoring/api/cameraManager';
 import { useFrameStorage } from './useFrameStorage';
+import {
+	type ViolationEventType,
+	type ViolationSeverity,
+	describeViolation,
+	normalizeSeverity,
+	severityForEventType,
+} from '@/foundation/constants/proctoring';
 
 const ICE_SERVERS: RTCIceServer[] = [
   { urls: 'stun:stun.l.google.com:19302' },
@@ -17,8 +23,8 @@ const DEFAULT_PROCTORING_WS_URL =
   (import.meta.env.VITE_API_BASE_URL || '');
 
 export interface CheatingDetection {
-  type: 'FACE_NOT_DETECTED' | 'MULTIPLE_FACES' | 'MOBILE_PHONE_DETECTED' | 'CAMERA_TAMPERED' | 'LOOKING_AWAY' | 'tab_switch';
-  severity: 'low' | 'medium' | 'high' | 'critical';
+  type: ViolationEventType;
+  severity: ViolationSeverity;
   confidence: number; // 0-100
   timestamp: number;
   description: string;
@@ -73,6 +79,7 @@ interface UseAICameraMonitorProps {
   onAdminWarning?: (data: { message: string; sentBy?: string | null; timestamp: string }) => void;
   onExamTerminated?: (data: { reason?: string; terminatedBy?: string | null }) => void;
   onSocketConnected?: () => void; // Callback khi WebSocket connect thành công
+  onError?: (message: string) => void; // Callback khi AI/processing lỗi (vd: AI service chết)
 }
 
 interface CameraState {
@@ -93,12 +100,12 @@ const initialState: CameraState = {
   detections: [],
   metrics: null,
   detectionSensitivity: 'medium',
-  enabledDetections: new Set(['FACE_NOT_DETECTED', 'MULTIPLE_FACES', 'MOBILE_PHONE_DETECTED', 'CAMERA_TAMPERED', 'LOOKING_AWAY', 'tab_switch']),
+  enabledDetections: new Set(['FACE_NOT_DETECTED', 'MULTIPLE_FACES', 'MOBILE_PHONE_DETECTED', 'CAMERA_TAMPERED', 'LOOKING_AWAY', 'GAZE_AWAY', 'tab_switch']),
   connectionLost: false
 };
 
 export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMonitorReturn => {
-  const { examId = 'default', studentId = '1', sessionId, onAdminWarning, onExamTerminated, onViolationDetected, onSocketConnected } = props || {};
+  const { examId = 'default', studentId = '1', onAdminWarning, onExamTerminated, onViolationDetected, onSocketConnected, onError } = props || {};
   const [state, setState] = useState<CameraState>(initialState);
 
   // Frame Storage Hook
@@ -145,13 +152,17 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
 
   const sessionIdRef = useRef<string | undefined>(props?.sessionId);
 
+  // Stable ref cho onError - tránh tạo lại socket khi parent truyền callback mới
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+
   // Keep sessionIdRef in sync with props
   useEffect(() => {
     sessionIdRef.current = props?.sessionId;
   }, [props?.sessionId]);
 
   // Stable ref cho enabledDetections - tránh closure issues trong startMonitoring
-  const enabledDetectionsRef = useRef<Set<CheatingDetection['type']>>(new Set(['FACE_NOT_DETECTED', 'MULTIPLE_FACES', 'MOBILE_PHONE_DETECTED', 'CAMERA_TAMPERED', 'LOOKING_AWAY', 'tab_switch']));
+  const enabledDetectionsRef = useRef<Set<CheatingDetection['type']>>(new Set(['FACE_NOT_DETECTED', 'MULTIPLE_FACES', 'MOBILE_PHONE_DETECTED', 'CAMERA_TAMPERED', 'LOOKING_AWAY', 'GAZE_AWAY', 'tab_switch']));
 
   // Sync enabledDetectionsRef với state
   useEffect(() => {
@@ -517,6 +528,13 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
     const WS_VIOLATION_COOLDOWN_MS = 3000;
 
     const handleProctoringAlert = (data: any) => {
+      // Phòng thi là room chung cho mọi sinh viên + giám thị, nên phải lọc theo
+      // session của chính mình, tránh báo nhầm vi phạm của sinh viên khác.
+      if (data.sessionId && sessionIdRef.current && data.sessionId !== sessionIdRef.current) {
+        console.log('[AICameraMonitor] ⏳ Bỏ qua alert của session khác:', data.sessionId);
+        return;
+      }
+
       const now = Date.now();
       if (now - lastWsViolationTime < WS_VIOLATION_COOLDOWN_MS) {
         console.log('[AICameraMonitor] ⏳ WS alert bị skip do cooldown:', data.eventType);
@@ -526,19 +544,28 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
 
       console.log('[AICameraMonitor] 🚨 Nhận proctoring_alert từ WebSocket:', data);
 
-      // Map backend event to CheatingDetection format
-      const severity = data.eventData
-        ? (typeof data.eventData === 'string'
-            ? JSON.parse(data.eventData).severity
-            : data.eventData.severity) || 'medium'
-        : 'medium';
+      // Backend luôn ghi severity (uppercase) trong eventData JSON.
+      let severity: ViolationSeverity = 'medium';
+      let metadata: Record<string, unknown> | undefined;
+      try {
+        const parsed =
+          typeof data.eventData === 'string'
+            ? JSON.parse(data.eventData)
+            : data.eventData;
+        severity = normalizeSeverity(parsed?.severity);
+        metadata = parsed;
+      } catch (error) {
+        console.warn('[AICameraMonitor] Không parse được eventData:', error);
+      }
 
+      const eventType = data.eventType || 'SUSPICIOUS_BEHAVIOR';
       const detection: CheatingDetection = {
-        type: data.eventType || 'UNKNOWN',
-        severity: severity.toLowerCase(),
+        type: eventType,
+        severity,
         confidence: 95,
-        timestamp: data.createdAt || now,
-        description: getViolationDescription(data.eventType),
+        timestamp: data.createdAt || data.timestamp || now,
+        description: describeViolation(eventType, metadata),
+        metadata,
       };
 
       setState(prev => ({
@@ -559,13 +586,17 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
       }
       if (!data.events || data.events.length === 0) return;
 
-      const newDetections = data.events.map(e => ({
-        type: e.event_type || e.type || 'UNKNOWN',
-        severity: (e.severity || 'medium').toLowerCase(),
-        confidence: 95,
-        timestamp: Date.now(),
-        description: getViolationDescription(e.event_type || e.type),
-      }));
+      const newDetections: CheatingDetection[] = data.events.map(e => {
+        const eventType = e.event_type || e.type || 'SUSPICIOUS_BEHAVIOR';
+        return {
+          type: eventType,
+          severity: normalizeSeverity(e.severity ?? severityForEventType(eventType)),
+          confidence: e.confidence ?? 95,
+          timestamp: Date.now(),
+          description: describeViolation(eventType, e.metadata),
+          metadata: e.metadata,
+        };
+      });
 
       const now = Date.now();
       const last = state.detections[state.detections.length - 1];
@@ -583,19 +614,6 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
       }
     };
 
-    const getViolationDescription = (eventType?: string): string => {
-      switch (eventType) {
-        case 'FACE_NOT_DETECTED': return 'Không phát hiện khuôn mặt';
-        case 'MULTIPLE_FACES': return 'Nhiều người trong khung hình';
-        case 'MOBILE_PHONE_DETECTED': return 'Phát hiện điện thoại';
-        case 'CAMERA_TAMPERED': return 'Camera bị can thiệp che';
-        case 'LOOKING_AWAY': return 'Học sinh nhìn ra ngoài';
-        case 'TALKING': return 'Phát hiện nói chuyện';
-        case 'tab_switch': return 'Chuyển tab hoặc cửa sổ';
-        default: return 'Phát hiện vi phạm giám sát';
-      }
-    };
-
     const handleFrameProcessed = (data: { sessionId?: string; success?: boolean; timestamp?: number }) => {
       if (data.sessionId !== sessionIdRef.current) return;
       const processingTime = data.timestamp ? Date.now() - data.timestamp : 0;
@@ -606,7 +624,9 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
     const handleFrameError = (data: { sessionId?: string; error?: string }) => {
       if (data.sessionId !== sessionIdRef.current) return;
       console.error('[AICameraMonitor] Frame error:', data.error);
-      updateState({ isAnalyzing: false, error: `AI processing error: ${data.error}` });
+      const message = data.error || 'Không xác định';
+      updateState({ isAnalyzing: false, error: `AI processing error: ${message}` });
+      onErrorRef.current?.(message);
     };
 
     const handleConnect = () => {
@@ -686,7 +706,7 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
 
       // Tắt reconnect TRƯỚC khi disconnect — ngăn Socket.IO tự reconnect khi exam kết thúc
       socket.io.opts.reconnection = false;
-      socket.io.disconnect();
+      socket.disconnect();
       if (socketRef.current === socket) {
         socketRef.current = null;
       }

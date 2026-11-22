@@ -2,7 +2,8 @@
 
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
-import { DashboardData, DashboardStats, DashboardUserGrowthData, CourseCategoryData, RecentActivity, TopPerformer, SystemHealth } from '@/foundation/types'
+import { DashboardData, DashboardStats, DashboardUserGrowthData, CourseCategoryData, RecentActivity, TopPerformer } from '@/foundation/types'
+import { SystemHealth } from '@/foundation/types/dashboard'
 
 // Export Dashboard Stats to Excel
 export const exportDashboardStatsToExcel = (stats: DashboardStats, filename = 'dashboard-stats.xlsx') => {

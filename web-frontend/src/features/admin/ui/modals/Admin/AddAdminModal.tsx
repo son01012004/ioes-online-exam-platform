@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { X, Save, User, Mail, Lock, Shield, Settings, UserCheck, Phone, Building2 } from 'lucide-react'
+import { X, Save, User, Mail, Shield, Settings, UserCheck, Phone, Building2 } from 'lucide-react'
 import Modal from '@/features/admin/ui/common/Modal'
 import { AdminForm, AdminRole, AdminStatus, AdminPermission } from '@/types/admin'
 import styles from '@/pages/admin/AdminPage/AdminPage.module.css'

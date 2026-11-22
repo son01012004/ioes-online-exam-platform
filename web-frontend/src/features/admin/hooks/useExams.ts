@@ -24,6 +24,8 @@ function mapBackendStatusToFrontend(backendStatus: string): FrontendExamStatus {
 			return 'published';
 		case 'SCHEDULED': // Keep for backward compatibility
 			return 'published';
+		case 'OPEN': // Đề đã mở cho sinh viên thi
+			return 'published';
 		case 'ACTIVE':
 			return 'ongoing';
 		case 'COMPLETED':
@@ -124,7 +126,7 @@ export default function useExams() {
 		type: 'all'
 	})
 	const [currentPage, setCurrentPage] = useState(1)
-	const [itemsPerPage] = useState(10)
+	const [itemsPerPage, setItemsPerPage] = useState(10)
 	const [sortKey, setSortKey] = useState<string>('createdAt')
 	const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
 	const [loading, setLoading] = useState(false)
@@ -571,6 +573,7 @@ export default function useExams() {
 		totalPages,
 		totalItems: sortedExams.length,
 		itemsPerPage,
+		setItemsPerPage,
 		sortKey,
 		sortOrder,
 		handleSort,

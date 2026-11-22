@@ -62,6 +62,7 @@ export default function CopyrightDocumentsList({
     id: number;
     title: string;
     mimeType?: string;
+    cloudinaryUrl?: string | null;
   } | null>(null);
 
   // Load documents when component mounts or dependencies change
@@ -241,7 +242,8 @@ export default function CopyrightDocumentsList({
     setViewingDocument({
       id: document.id,
       title: document.title,
-      mimeType: mimeType
+      mimeType: mimeType,
+      cloudinaryUrl: document.cloudinaryUrl ?? null
     });
     setViewerOpen(true);
   };
@@ -552,7 +554,7 @@ export default function CopyrightDocumentsList({
           documentId={viewingDocument.id}
           documentTitle={viewingDocument.title}
           mimeType={viewingDocument.mimeType}
-          cloudinaryUrl={viewingDocument.cloudinaryUrl}
+          cloudinaryUrl={viewingDocument.cloudinaryUrl ?? undefined}
         />
       )}
     </div>

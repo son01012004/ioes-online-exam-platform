@@ -29,7 +29,7 @@ class ExamService {
       duration,
       totalQuestions: quiz.questions?.length || 0,
       totalPoints,
-      category: quiz.subject || quiz.category || 'General',
+      category: quiz.subject || 'General',
       difficulty: quiz.difficulty || 'medium',
       isProctored: quiz.isProctored || false,
       instructions: quiz.instructions || defaultInstructions,
@@ -75,13 +75,11 @@ class ExamService {
       question: questionText,
       options: question.options?.map(opt => ({
         id: opt.id,
-        text: opt.content || opt.optionText
+        text: opt.content || opt.optionText || ''
       })) || [],
       correctAnswer: question.options?.findIndex(opt => opt.isCorrect) || 0,
       points: question.points || 10,
-      explanation: question.explanation,
-      code: undefined,
-      timeLimit: undefined
+      explanation: question.explanation
     };
   }
 
@@ -129,7 +127,7 @@ class ExamService {
     }
   }
 
-  async saveAnswer(sessionId: string, questionId: number, answer: any): Promise<void> {
+  async saveAnswer(sessionId: string, questionId: string, answer: number | string | string[]): Promise<void> {
     try {
       const cachedAnswers = JSON.parse(localStorage.getItem(`exam_${sessionId}`) || '{}');
       cachedAnswers[questionId] = answer;
@@ -185,6 +183,7 @@ class ExamService {
       : 0;
 
     return {
+      submissionId: result.submissionId,
       examId: result.examId,
       sessionId,
       score: result.score || 0,
@@ -196,6 +195,12 @@ class ExamService {
       passed: result.passed,
       percentile: result.percentile || undefined,
       quizTitle: result.examTitle,
+      isProctored: result.isProctored,
+      isBlocked: result.isBlocked,
+      autoFailReason: result.autoFailReason,
+      sessionStatus: result.sessionStatus,
+      violationCount: result.violationCount,
+      violations: result.violations,
       questions: result.questionResults
     };
   }

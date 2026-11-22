@@ -3,6 +3,7 @@
 const db = require('../models');
 const gradingService = require('./grading.service');
 const proctoringIntegrationService = require('./proctoring.integration');
+const examBlockchainService = require('./examBlockchain.service');
 
 // ==========================================
 // 1. IMPORT KAFKA PRODUCER ĐỂ GỬI THÔNG BÁO
@@ -35,15 +36,14 @@ async function calculateAndStoreRanking(quizId, submissionId, studentId, score) 
       ? Math.round((submissionsWithLowerScore / (totalSubmissions - 1)) * 100)
       : 100;
 
-    await db.QuizRanking.upsert({
-      quizId,
-      studentId,
-      submissionId,
-      score,
-      percentile,
-      rank,
-      totalSubmissions
+    // Bảng quiz_rankings có UNIQUE (quiz_id, student_id) nên không dùng upsert
+    // (Sequelize sẽ ON CONFLICT (id) và gặp lỗi duplicate key).
+    const [ranking] = await db.QuizRanking.findOrCreate({
+      where: { quizId, studentId },
+      defaults: { submissionId, percentile, rank, totalSubmissions },
     });
+
+    await ranking.update({ submissionId, percentile, rank, totalSubmissions });
   } catch (error) {
     console.error('Error calculating ranking:', error);
   }
@@ -185,23 +185,24 @@ async function submitQuiz(submissionId, answers, authHeader) {
   }
 
   // --- Tim proctoring session truoc khi cap nhat submission ---
-  let proctoringSessionId = null;
+  // Doc thang tu DB (exam_db) de khong phu thuoc trang thai in-memory cua proctoring-service
+  // (sau khi restart service, danh sach session "active" se bi mat).
+  let proctoringSession = null;
   try {
-    const activeSessions = await proctoringIntegrationService.getActiveSessions(authHeader || undefined);
-    const sessions = Array.isArray(activeSessions) ? activeSessions : (activeSessions?.data || []);
-
-    const matchingSession = sessions.find(s => {
-      return String(s.examId || s.exam_id || '') === String(submission.quizId)
-        && String(s.userId || s.user_id || '') === String(submission.studentId)
-        && (String(s.status).toLowerCase() === 'in_progress');
+    proctoringSession = await db.ExamSession.findOne({
+      where: {
+        examId: submission.quizId,
+        userId: submission.studentId
+      },
+      order: [['startTime', 'DESC']],
     });
-
-    if (matchingSession) {
-      proctoringSessionId = matchingSession.id || matchingSession.sessionId;
-    }
   } catch (error) {
-    console.warn('[QUIZ SERVICE] Khong the lay danh sach proctoring sessions (non-critical):', error.message || error);
+    console.warn('[QUIZ SERVICE] Khong the tim proctoring session (non-critical):', error.message || error);
   }
+
+  const proctoringSessionId = proctoringSession?.id || null;
+  // Session da bi he thong tu dong cap -> bai thi khong duoc cong diem.
+  const isAutoBlocked = Boolean(proctoringSession?.isAutoClosed);
 
   // --- Luu chi tiet cau tra vao bang answers (exam_db) ---
   // Xoa cau tra loi cu (phong resubmit)
@@ -213,7 +214,7 @@ async function submitQuiz(submissionId, answers, authHeader) {
   const answerRecords = answers.map(answer => ({
     submissionId: submission.id,
     questionId: answer.questionId,
-    selectedAnswer: answer.selectedOptionId || answer.selectedAnswer, 
+    selectedAnswer: answer.selectedOptionId || answer.selectedAnswer,
     score: null,
     isCorrect: null,
   }));
@@ -234,17 +235,32 @@ async function submitQuiz(submissionId, answers, authHeader) {
 
   // --- Cham diem tu dong ---
   const gradingResult = await gradingService.autoGrade(submissionId);
-  const finalScore = gradingResult.score;
+  const finalScore = isAutoBlocked ? 0 : gradingResult.score;
 
   await db.QuizSubmission.update(
     {
-      correctAnswers: gradingResult.correctAnswers,
-      wrongAnswers: gradingResult.wrongAnswers,
+      correctAnswers: isAutoBlocked ? 0 : gradingResult.correctAnswers,
+      wrongAnswers: isAutoBlocked ? gradingResult.totalQuestions : gradingResult.wrongAnswers,
       totalQuestions: gradingResult.totalQuestions,
       score: finalScore
     },
     { where: { id: submissionId } }
   );
+
+  if (isAutoBlocked) {
+    console.warn(`[QUIZ SERVICE] Submission ${submissionId} bi truong diem vi phien giam sat da bi auto-close`);
+  }
+
+  // --- Lay quiz title de luu vao leaderboard (phai lay TRUOC khi dung) ---
+  let quizTitle = 'Unknown Quiz';
+  let passScore = 70;
+  try {
+    const quiz = await db.Quiz.findByPk(submission.quizId, { attributes: ['title', 'passScore'] });
+    if (quiz) {
+      quizTitle = quiz.title || quizTitle;
+      passScore = quiz.passScore || passScore;
+    }
+  } catch (e) { /* ignore */ }
 
   // --- Tinh ranking (non-blocking) ---
   try {
@@ -259,17 +275,6 @@ async function submitQuiz(submissionId, answers, authHeader) {
   } catch (error) {
     console.error('Lỗi luu ket qua vao leaderboard:', error.message);
   }
-
-  // Lay quiz title de luu vao leaderboard
-  let quizTitle = 'Unknown Quiz';
-  let passScore = 70;
-  try {
-    const quiz = await db.Quiz.findByPk(submission.quizId, { attributes: ['title', 'passScore'] });
-    if (quiz) {
-      quizTitle = quiz.title || quizTitle;
-      passScore = quiz.passScore || passScore;
-    }
-  } catch (e) { /* ignore */ }
 
   if (finalScore >= passScore) {
     try {
@@ -286,19 +291,60 @@ async function submitQuiz(submissionId, answers, authHeader) {
 
   // --- Hoan tat proctoring session (non-blocking) ---
   if (proctoringSessionId) {
+    //exam_sessions do proctoring-service so huu: chi lui day, khong ghi truc tiep.
+    // completeMonitoringSession se gan submissionId va chuyen status sang COMPLETED.
     try {
-      await proctoringIntegrationService.completeMonitoringSession(proctoringSessionId, authHeader || undefined);
+      await proctoringIntegrationService.completeMonitoringSession(proctoringSessionId, authHeader || undefined, submission.id);
     } catch (error) {
       console.warn('Khong the hoan tat phien giam sat (non-critical):', error.message || error);
     }
+  }
+
+  // --- Ghi bang chung ket qua bai thi len blockchain (non-blocking) ---
+  // Sau khi cham diem xong: tinh SHA-256 ho so bai thi, day giao dich len
+  // Smart Contract ExamRecord va luu TxHash vao exam_blockchain_records.
+  // Fail o day khong lam fail viec nop bai cua sinh vien.
+  let blockchainRecord = null;
+  try {
+    const violations = await getProctoringViolationsForSubmission(submission);
+    blockchainRecord = await examBlockchainService.recordExamResultOnChain({
+      submission,
+      examTitle: quizTitle,
+      score: finalScore,
+      maxScore: 100,
+      timeSpent: submission.timeSpentSeconds || 0,
+      isBlocked: isAutoBlocked,
+      violations,
+    });
+  } catch (error) {
+    console.warn('Khong the ghi ket qua bai thi len blockchain (non-critical):', error.message || error);
   }
 
   return {
     submissionId,
     score: finalScore,
     scoreRaw: finalScore,
-    message: "Nop bai va cham diem thanh cong!",
+    isBlocked: isAutoBlocked,
+    blockchainTxHash: blockchainRecord?.txHash || null,
+    blockchainStatus: blockchainRecord?.status || null,
+    message: isAutoBlocked
+      ? "Bai thi da bi dung do vi pham. Diem tren bi triu 0."
+      : "Nop bai va cham diem thanh cong!",
   };
+}
+
+/**
+ * Lay danh sach vi pham cua mot submission (dung de ghi len blockchain).
+ * Tai dung lai getProctoringInfo de khong viet lai logic doc proctoring_events.
+ */
+async function getProctoringViolationsForSubmission(submission) {
+  try {
+    const proctoring = await getProctoringInfo(submission);
+    return proctoring.violations || [];
+  } catch (error) {
+    console.warn('Khong the tai danh sach vi pham de ghi blockchain:', error.message || error);
+    return [];
+  }
 }
 
 /**
@@ -363,7 +409,6 @@ async function getStudentSubmissions(studentId) {
     where: { studentId },
     order: [['id', 'DESC']],
   });
-  return submissions;
 }
 
 /**
@@ -406,6 +451,78 @@ async function getSubmissionStatus(submissionId, userId) {
 }
 
 /**
+ * Lay thong tin giam sat cua mot submission:
+ * - phien giam sat (exam_sessions)
+ * - danh sach su kien vi pham (proctoring_events)
+ * Dung cho trang ket qua de hien thi "gian lan" / "bi cam".
+ */
+async function getProctoringInfo(submission) {
+  const empty = {
+    isProctored: false,
+    isBlocked: false,
+    autoFailReason: null,
+    sessionStatus: null,
+    violations: [],
+  };
+
+  try {
+    let session = null;
+
+    // Uu tien session da link truc tiep voi submission
+    session = await db.ExamSession.findOne({
+      where: { submissionId: submission.id },
+      order: [['startTime', 'DESC']],
+    });
+
+    // Fallback: tim session theo exam + student (truong hop submit xong truoc khi link)
+    if (!session) {
+      session = await db.ExamSession.findOne({
+        where: { examId: submission.quizId, userId: submission.studentId },
+        order: [['startTime', 'DESC']],
+      });
+    }
+
+    if (!session) {
+      return empty;
+    }
+
+    const events = await db.ProctoringEvent.findAll({
+      where: { sessionId: session.id },
+      order: [['timestamp', 'ASC']],
+    });
+
+    const violations = events.map((event) => {
+      let data = {};
+      try {
+        data = typeof event.eventData === 'string' ? JSON.parse(event.eventData) : (event.eventData || {});
+      } catch {
+        data = {};
+      }
+
+      return {
+        eventType: event.eventType,
+        severity: String(data.severity || 'MEDIUM').toUpperCase(),
+        description: data.description || null,
+        confidence: data.confidence ?? null,
+        timestamp: event.timestamp,
+        screenshotPath: data.mediaCapturePath || null,
+      };
+    });
+
+    return {
+      isProctored: true,
+      isBlocked: Boolean(session.isAutoClosed) || session.status === 'TERMINATED',
+      autoFailReason: session.autoFailReason || null,
+      sessionStatus: session.status,
+      violations,
+    };
+  } catch (error) {
+    console.warn('[QUIZ SERVICE] Khong the tai thong tin giam sat:', error.message || error);
+    return empty;
+  }
+}
+
+/**
  * Lay ket qua chi tiet cua mot submission.
  * userId tu JWT (UUID) -> so sanh voi studentId trong exam_db (UUID).
  */
@@ -437,7 +554,11 @@ async function getSubmissionResult(submissionId, userId) {
 
   const totalQuestions = submission.totalQuestions || submission.quiz.questions.length;
   const score = submission.score || 0;
-  const passed = score >= (submission.quiz.passScore || 70);
+
+  // --- Thong tin giam sat: vi pham (gian lan) va trang thai bi cam ---
+  const proctoring = await getProctoringInfo(submission);
+
+  const passed = proctoring.isBlocked ? false : score >= (submission.quiz.passScore || 70);
 
   const questionResults = submission.quiz.questions.map(question => {
     const studentAnswer = submission.answersDetail.find(a => a.questionId === question.id);
@@ -531,7 +652,48 @@ async function getSubmissionResult(submissionId, userId) {
     percentile: submission.ranking?.percentile || null,
     rank: submission.ranking?.rank || null,
     totalSubmissions: submission.ranking?.totalSubmissions || null,
+    isProctored: proctoring.isProctored,
+    isBlocked: proctoring.isBlocked,
+    autoFailReason: proctoring.autoFailReason,
+    sessionStatus: proctoring.sessionStatus,
+    violationCount: proctoring.violations.length,
+    violations: proctoring.violations,
+    blockchain: await getBlockchainInfo(submission),
   };
+}
+
+/**
+ * Thong tin bang chung on-chain cua bai thi (khong nem loi neu blockchain off).
+ */
+async function getBlockchainInfo(submission) {
+  try {
+    const record = await examBlockchainService.findRecord(submission.id);
+    if (!record) {
+      return {
+        status: examBlockchainService.STATUS_NOT_RECORDED,
+        txHash: null,
+        resultHash: null,
+        chainResultHash: null,
+        studentAddress: null,
+        blockNumber: null,
+        recordedAt: null,
+      };
+    }
+
+    return {
+      status: record.status,
+      txHash: record.txHash,
+      resultHash: record.resultHash,
+      chainResultHash: record.chainResultHash,
+      studentAddress: record.studentAddress,
+      blockNumber: record.blockNumber ? Number(record.blockNumber) : null,
+      recordedAt: record.recordedAt,
+      errorMessage: record.errorMessage,
+    };
+  } catch (error) {
+    console.warn('Khong the tai thong tin blockchain:', error.message || error);
+    return null;
+  }
 }
 
 /**
@@ -654,5 +816,7 @@ module.exports = {
   getStudentSubmissions,
   getSubmissionStatus,
   getSubmissionResult,
+  getProctoringInfo,
+  getBlockchainInfo,
   syncQuizFromCourseService
 };

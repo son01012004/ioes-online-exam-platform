@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/foundation/store/hooks'
 import AuthForm from '@/shared/ui/molecules/AuthForm/AuthForm'
@@ -51,7 +51,6 @@ export default function RegisterPage(): JSX.Element {
 			validateOnBlur: true
 		}
 	)
-
 
 	// Clear error when component mounts
 	useEffect(() => {

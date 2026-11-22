@@ -5,6 +5,10 @@
  * Uses shared proctoringHttpClient from foundation/api.
  */
 import { proctoringHttpClient as proctoringClient, fetchWithRetry, type FetchOptions } from '@/foundation/api/proctoringClient'
+import {
+	type ViolationEventType,
+	type ViolationSeverity,
+} from '@/foundation/constants/proctoring'
 
 export interface FrameAnalysisRequest {
 	image: string
@@ -14,8 +18,8 @@ export interface FrameAnalysisRequest {
 }
 
 export interface Detection {
-	type: 'FACE_NOT_DETECTED' | 'MULTIPLE_FACES' | 'MOBILE_PHONE_DETECTED' | 'CAMERA_TAMPERED' | 'LOOKING_AWAY' | 'tab_switch'
-	severity: 'low' | 'medium' | 'high' | 'critical'
+	type: ViolationEventType
+	severity: ViolationSeverity
 	confidence: number
 	timestamp: number
 	description: string
@@ -30,7 +34,7 @@ export interface ProctoringEvent {
 	id: string
 	sessionId: string
 	eventType: string
-	severity: 'low' | 'medium' | 'high'
+	severity: ViolationSeverity
 	timestamp: string
 	metadata?: any
 	isReviewed?: boolean
@@ -38,9 +42,9 @@ export interface ProctoringEvent {
 
 export interface MediaCapture {
 	id: string
-	eventId: string
-	captureType: 'screenshot' | 'video_clip'
-	storagePath: string
+	sessionId: string
+	captureType: 'SCREENSHOT' | 'WEBCAM_FRAME' | 'AUDIO_CLIP' | 'VIDEO_CLIP'
+	captureUrl: string
 	createdAt: string
 }
 
@@ -50,7 +54,8 @@ export interface ProctoringSession {
 	examId: string
 	startTime: string
 	endTime?: string
-	status: 'in_progress' | 'completed' | 'terminated'
+	// Trạng thái session lấy từ exam_sessions (exam_db)
+	status: 'ACTIVE' | 'COMPLETED' | 'TERMINATED' | 'ABANDONED' | 'in_progress' | 'completed' | 'terminated'
 	maxSeverityLevel?: string
 	highSeverityViolationCount: number
 	events?: ProctoringEvent[]
@@ -117,11 +122,7 @@ const getSessionWithDetails = async (
 
 		const events = await getEventsBySession(sessionId)
 
-		const mediaCaptures: MediaCapture[] = []
-		for (const event of events) {
-			const media = await getMediaByEventId(event.id)
-			mediaCaptures.push(...media)
-		}
+		const mediaCaptures: MediaCapture[] = await getMediaBySession(sessionId)
 
 		return {
 			...session,
@@ -202,12 +203,12 @@ const reviewEvent = async (
 	}
 }
 
-const getMediaByEventId = async (
-	eventId: string
+const getMediaBySession = async (
+	sessionId: string
 ): Promise<MediaCapture[]> => {
 	try {
 		const response = await proctoringClient.get<MediaCapture[]>(
-			`/events/${eventId}/media`
+			`/sessions/${sessionId}/media`
 		)
 		return response.data
 	} catch (error: any) {
@@ -236,7 +237,7 @@ const proctoringApi = {
 	sendWarning,
 	getEventsBySession,
 	reviewEvent,
-	getMediaByEventId,
+	getMediaBySession,
 	getMediaUrl,
 }
 
@@ -250,7 +251,7 @@ export {
 	sendWarning,
 	getEventsBySession,
 	reviewEvent,
-	getMediaByEventId,
+	getMediaBySession,
 	getMediaUrl,
 }
 

@@ -86,7 +86,7 @@ export const QuestionReviewCard: React.FC<QuestionReviewCardProps> = ({
       </div>
 
       <div className={styles.content}>
-        <h4 className={styles.questionText}>{question.question || question.content}</h4>
+        <h4 className={styles.questionText}>{question.question}</h4>
 
         {question.type === 'multiple-choice' && question.options && (
           <>

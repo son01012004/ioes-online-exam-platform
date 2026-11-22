@@ -60,6 +60,7 @@ export default function CopyrightUploadModal({
     success: boolean;
     documentHash?: string;
     transactionHash?: string;
+    message?: string;
     error?: string;
   } | null>(null);
 

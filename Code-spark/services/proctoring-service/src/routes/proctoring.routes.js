@@ -29,8 +29,8 @@ router.post('/sessions/:sessionId/warning', authenticateToken, proctoringControl
 // Route: Danh dau su kien da review
 router.patch('/events/:eventId/review', authenticateToken, proctoringController.reviewEvent);
 
-// Route: Lay media (screenshot/video) cua mot su kien
-router.get('/events/:eventId/media', authenticateToken, proctoringController.getMediaByEventId);
+// Route: Lay media (screenshot/video) cua mot phien thi
+router.get('/sessions/:sessionId/media', authenticateToken, proctoringController.getMediaBySession);
 
 // Route: Phan tich frame camera bang AI
 router.post('/analyze-frame', proctoringController.analyzeFrame);

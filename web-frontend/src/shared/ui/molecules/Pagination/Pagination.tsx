@@ -24,7 +24,7 @@ export default function Pagination({
   };
 
   const generatePageNumbers = () => {
-    const pages = [];
+    const pages: (number | '...')[] = [];
     const maxVisiblePages = 5;
     
     if (totalPages <= maxVisiblePages) {

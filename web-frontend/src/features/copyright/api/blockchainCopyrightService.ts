@@ -1,4 +1,11 @@
 import { ethers } from 'ethers';
+import type {
+  DocumentMetadata,
+  DocumentCopyright,
+  CopyrightStats,
+} from '@/foundation/types/copyright';
+
+export type { DocumentMetadata, DocumentCopyright, CopyrightStats };
 
 const COPYRIGHT_REGISTRY_ABI = [
   "function registerDocument(bytes32 documentHash, ,string title, string description, string category, string fileExtension, uint256 fileSize, string ipfsHash, string[] tags) external payable",
@@ -19,44 +26,6 @@ const COPYRIGHT_REGISTRY_ABI = [
   "event DocumentVerified(bytes32 indexed documentHash, address indexed verifier, uint256 timestamp)",
   "event DocumentUpdated(bytes32 indexed documentHash, address indexed owner, string field, uint256 timestamp)"
 ];
-
-export interface DocumentMetadata {
-  title: string;
-  description: string;
-  category: 'thesis' | 'research' | 'paper' | 'report' | 'presentation' | 'other';
-  fileExtension: string;
-  fileSize: number;
-  tags: string[];
-  ipfsHash?: string;
-  authorName?: string;
-  institution?: string;
-  keywords?: string[];
-  abstract?: string;
-}
-
-export interface DocumentCopyright {
-  documentHash: string;
-  owner: string;
-  title: string;
-  description: string;
-  category: string;
-  fileExtension: string;
-  fileSize: number;
-  timestamp: number;
-  isVerified: boolean;
-  isActive: boolean;
-  ipfsHash: string;
-  tags: string[];
-  cloudinaryUrl?: string | null;
-  mimeType?: string | null;
-}
-
-export interface CopyrightStats {
-  totalDocuments: number;
-  totalVerified: number;
-  totalOwners: number;
-  contractBalance: string;
-}
 
 export interface RegistrationResult {
   success: boolean;

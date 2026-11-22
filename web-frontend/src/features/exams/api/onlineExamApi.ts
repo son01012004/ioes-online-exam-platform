@@ -149,6 +149,19 @@ export const getQuizResult = async (
 	percentile?: number | null
 	rank?: number | null
 	totalSubmissions?: number | null
+	isProctored?: boolean
+	isBlocked?: boolean
+	autoFailReason?: string | null
+	sessionStatus?: string | null
+	violationCount?: number
+	violations?: Array<{
+		eventType: string
+		severity: string
+		description?: string | null
+		confidence?: number | null
+		timestamp: string
+		screenshotPath?: string | null
+	}>
 	questionResults?: any[]
 }> => {
 	const response = await onlineExamClient.get(

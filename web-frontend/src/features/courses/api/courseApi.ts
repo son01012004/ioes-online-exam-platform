@@ -2,7 +2,10 @@
 // Uses foundation/courseClient for all requests.
 
 import { courseClient } from '@/foundation/api'
-import type { NormalizedError } from '@/foundation/api'
+import type { CourseVisibility } from '@/foundation/types/course'
+
+// Dùng chung định nghĩa CourseVisibility với foundation để tránh trùng tên khi re-export
+export type { CourseVisibility } from '@/foundation/types/course'
 
 // courseClient already configured with:
 //   baseURL: VITE_API_BASE_URL/course/api/v1
@@ -35,8 +38,6 @@ export interface Lesson {
   videoUrl?: string;
   contentUrl?: string;
 }
-
-export type CourseVisibility = 'draft' | 'published' | 'archived' | 'suspended' | 'private';
 
 export interface Course {
   id: string;

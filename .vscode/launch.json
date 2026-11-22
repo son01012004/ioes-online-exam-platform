@@ -67,16 +67,6 @@
         },
         {
             "type": "java",
-            "name": "Spring Boot-UserServiceApplication<user-service>",
-            "request": "launch",
-            "cwd": "${workspaceFolder}",
-            "mainClass": "com.dao.user_service.UserServiceApplication",
-            "projectName": "user-service",
-            "args": "",
-            "envFile": "${workspaceFolder}/.env"
-        },
-        {
-            "type": "java",
             "name": "Spring Boot-ProfileServiceApplication<profile-service>",
             "request": "launch",
             "cwd": "${workspaceFolder}",

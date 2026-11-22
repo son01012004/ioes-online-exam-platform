@@ -19,9 +19,8 @@ const app = express();
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
+// API Gateway forward /api/proctoring/** (không strip prefix) vào đây.
 app.use('/api/proctoring', proctoringRoutes);
-app.use('/api/v1/proctoring', proctoringRoutes);
-app.use('/proctoring', proctoringRoutes);
 
 app.get('/', (req, res) => {
   res.json({ status: 'Proctoring Service is running' });

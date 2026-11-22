@@ -4,7 +4,32 @@ const db = require('../db/connection');
 const rankingService = require('../services/rankingService');
 const { optionalVerifyToken, AppException, ApiResponse } = require('common-node-library');
 
-router.get('/', optionalVerifyToken, async (req, res, next) => {
+// optionalVerifyToken là HOF: phải gọi với secretKey để tạo middleware,
+// nếu truyền trực tiếp thì next() không bao giờ được gọi và request bị treo.
+const optionalAuth = optionalVerifyToken(process.env.JWT_SECRET);
+
+// Frontend hiển thị quốc gia theo mã ISO 3166-1 alpha-2 (US, VN, ...),
+// nên chuẩn hoá mã alpha-3 về alpha-2 trước khi lưu.
+const COUNTRY_ALPHA3_TO_ALPHA2 = {
+  USA: 'US', VNM: 'VN', CHN: 'CN', KOR: 'KR', DEU: 'DE', GBR: 'GB',
+  FRA: 'FR', ESP: 'ES', ITA: 'IT', JPN: 'JP', IND: 'IN', BRA: 'BR',
+  CAN: 'CA', AUS: 'AU', SGP: 'SG', NLD: 'NL', CHE: 'CH', AUT: 'AT',
+  BEL: 'BE', POL: 'PL', CZE: 'CZ', HUN: 'HU', PRT: 'PT', GRC: 'GR',
+  ROU: 'RO', BGR: 'BG', HRV: 'HR', SVK: 'SK', SVN: 'SI', EST: 'EE',
+  LTU: 'LT', IRL: 'IE', ISL: 'IS', LUX: 'LU', MLT: 'MT', CYP: 'CY',
+  BLR: 'BY', RUS: 'RU', LVA: 'LV', CHL: 'CL', ARG: 'AR', MEX: 'MX',
+  THA: 'TH', MYS: 'MY', IDN: 'ID', PHL: 'PH', PAK: 'PK', BGD: 'BD',
+};
+
+const normalizeCountry = (countryCode) => {
+  const upper = String(countryCode || 'US').toUpperCase();
+  if (upper.length === 3) {
+    return COUNTRY_ALPHA3_TO_ALPHA2[upper] || 'US';
+  }
+  return upper.slice(0, 2) || 'US';
+};
+
+router.get('/', optionalAuth, async (req, res, next) => {
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
@@ -58,7 +83,7 @@ router.get('/', optionalVerifyToken, async (req, res, next) => {
   }
 });
 
-router.get('/top', optionalVerifyToken, async (req, res, next) => {
+router.get('/top', optionalAuth, async (req, res, next) => {
   try {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
 
@@ -79,7 +104,7 @@ router.get('/top', optionalVerifyToken, async (req, res, next) => {
   }
 });
 
-router.get('/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
     const result = await db.query(
@@ -111,7 +136,7 @@ router.post('/submit', async (req, res, next) => {
     }
 
     const algScores = typeof algorithmScores === 'object' ? algorithmScores : {};
-    const country = (countryCode || 'USA').toUpperCase();
+    const country = normalizeCountry(countryCode);
 
     const existing = await db.query(
       'SELECT * FROM leaderboard_entries WHERE user_id = $1',

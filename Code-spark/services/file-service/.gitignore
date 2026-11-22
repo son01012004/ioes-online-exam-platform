@@ -122,3 +122,6 @@ hs_err_pid*
 
 # Ignore all .docx files
 *.docx
+
+# Runtime temp uploads
+temp-uploads/

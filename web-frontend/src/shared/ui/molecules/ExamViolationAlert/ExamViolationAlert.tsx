@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { AlertTriangle, X, Clock, Shield, Eye, Users, MousePointer, Activity, Smartphone } from 'lucide-react';
+import { AlertTriangle, X, Clock, Shield, Eye, Users, MousePointer, Activity, Smartphone, ScanEye } from 'lucide-react';
 import { CheatingDetection } from '@/features/proctoring/hooks';
+import { VIOLATION_LABELS, shouldAutoStop } from '@/foundation/constants/proctoring';
 
 interface ExamViolationAlertProps {
   violation: CheatingDetection | null;
@@ -58,21 +59,14 @@ const getDetectionIcon = (type: CheatingDetection['type']) => {
     case 'MOBILE_PHONE_DETECTED': return <Smartphone {...props} />;
     case 'CAMERA_TAMPERED': return <AlertTriangle {...props} />;
     case 'LOOKING_AWAY': return <Eye {...props} />;
+    case 'GAZE_AWAY': return <ScanEye {...props} />;
     case 'tab_switch': return <MousePointer {...props} />;
     default: return <Activity {...props} />;
   }
 };
 
 const getDetectionTitle = (type: CheatingDetection['type']) => {
-  switch (type) {
-    case 'FACE_NOT_DETECTED': return 'Không phát hiện khuôn mặt';
-    case 'MULTIPLE_FACES': return 'Nhiều người trong khung hình';
-    case 'MOBILE_PHONE_DETECTED': return 'Phát hiện điện thoại';
-    case 'CAMERA_TAMPERED': return 'Camera bị can thiệp';
-    case 'LOOKING_AWAY': return 'Nhìn ra ngoài';
-    case 'tab_switch': return 'Chuyển tab hoặc cửa sổ';
-    default: return 'Hành vi bất thường';
-  }
+  return VIOLATION_LABELS[type] || 'Hành vi bất thường';
 };
 
 export const ExamViolationAlert: React.FC<ExamViolationAlertProps> = ({
@@ -128,7 +122,8 @@ export const ExamViolationAlert: React.FC<ExamViolationAlertProps> = ({
 
   const severityColor = getSeverityColor(violation.severity);
   const severityRGB = getSeverityRGB(violation.severity);
-  const isCritical = violation.severity === 'critical' || violation.severity === 'high';
+  // Mức HIGH/CRITICAL mới cho phép tự dừng bài thi (khớp backend AUTO_STOP_SEVERITIES).
+  const isCritical = shouldAutoStop(violation.severity);
   const progressPercent = (timeRemaining / 15) * 100;
 
   return (

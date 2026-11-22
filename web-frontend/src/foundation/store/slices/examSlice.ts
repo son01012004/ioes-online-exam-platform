@@ -1,9 +1,11 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
 import { examService } from '@/features/exams/api';
 import type { ExamDetails, ExamQuestion, ExamAnswer, ExamSubmission, ExamResult, ExamSession } from '@/foundation/types';
 
 // State types
-export type ExamStatus = 'idle' | 'loading' | 'pre-check' | 'active' | 'submitting' | 'finished' | 'error'
+// Trạng thái runtime của phiên thi (khác với ExamStatus domain của bài thi)
+export type ExamSessionStatus = 'idle' | 'loading' | 'pre-check' | 'active' | 'submitting' | 'finished' | 'error'
 
 export interface ExamState {
 	// Exam details
@@ -21,7 +23,7 @@ export interface ExamState {
 	startTime: number | null
 
 	// UI state
-	status: ExamStatus
+	status: ExamSessionStatus
 	error: string | null
 
 	// Camera state
@@ -30,7 +32,7 @@ export interface ExamState {
 
 	// Navigation
 	visitedQuestions: number[]
-	flaggedQuestions: number[]
+	flaggedQuestions: string[]
 }
 
 const initialState: ExamState = {
@@ -60,8 +62,8 @@ interface StartExamSessionArgs {
 }
 
 interface SaveAnswerArgs {
-	questionId: number
-	answer: number | string // Union type for different answer types
+	questionId: string
+	answer: number | string | string[] // Union type for different answer types
 }
 
 // Async thunks with strict typing
@@ -98,7 +100,7 @@ export const startExamSession = createAsyncThunk<
 );
 
 export const saveAnswer = createAsyncThunk<
-	{ questionId: number; answer: number | string; timeSpent: number }, // Return type
+	{ questionId: string; answer: number | string | string[]; timeSpent: number }, // Return type
 	SaveAnswerArgs, // Argument type
 	{ rejectValue: string; state: { exam: ExamState } }
 >(
@@ -201,7 +203,7 @@ const examSlice = createSlice({
     },
     
     // Answer management
-    updateAnswer: (state, action: PayloadAction<{ questionId: number; answer: any }>) => {
+    updateAnswer: (state, action: PayloadAction<{ questionId: string; answer: string }>) => {
       const { questionId, answer } = action.payload;
       const existingAnswer = state.answers[questionId];
       
@@ -235,7 +237,7 @@ const examSlice = createSlice({
     },
     
     // Question flagging
-    toggleQuestionFlag: (state, action: PayloadAction<number>) => {
+    toggleQuestionFlag: (state, action: PayloadAction<string>) => {
       const questionId = action.payload;
       const index = state.flaggedQuestions.indexOf(questionId);
       if (index > -1) {

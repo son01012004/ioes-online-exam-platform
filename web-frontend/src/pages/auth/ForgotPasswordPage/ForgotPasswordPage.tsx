@@ -29,10 +29,10 @@ export default function ForgotPasswordPage(): JSX.Element {
 		e.preventDefault()
 		
 		// Validate form
-		const emailError = validateEmail(formData.email)
-		
-		if (emailError) {
-			setErrors({ email: emailError })
+		const emailValidation = validateEmail(formData.email)
+
+		if (!emailValidation.isValid) {
+			setErrors({ email: emailValidation.error ?? 'Email không hợp lệ' })
 			return
 		}
 

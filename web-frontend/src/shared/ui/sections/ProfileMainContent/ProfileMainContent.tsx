@@ -1,19 +1,14 @@
 import React from 'react';
 import ProfileCompletionBanner from '../../atoms/ProfileCompletionBanner';
 import InfoCard from '../../atoms/InfoCard';
-import { UserProfile, InfoCardData, ProfileCompletion } from '../../../../types/profile';
-import styles from './ProfilePage.module.css';
-import { 
-  Award, 
-  FolderOpen, 
+import { UserProfile, InfoCardData, ProfileCompletion } from '@/foundation/types/profile';
+import {
+  Award,
+  FolderOpen,
   Trophy,
   Link,
-  Star,
   ExternalLink,
-  Calendar,
-  MapPin,
-  Users,
-  Target
+  Calendar
 } from 'lucide-react';
 
 interface ProfileMainContentProps {

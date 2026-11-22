@@ -10,6 +10,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 /**
  * Patches the database schema after Hibernate has finished initialization.
  * Uses LOWEST precedence to run last among ApplicationRunners.
@@ -29,6 +31,7 @@ import org.springframework.stereotype.Component;
  *   <li>question_tags.id = NULL -> gen_random_uuid()</li>
  *   <li>quiz_submissions.is_final = NULL -> false</li>
  *   <li>quiz_rankings.student_id / quiz_submissions.student_id type conversion to uuid</li>
+ *   <li>exams_status_check recreated to allow all Exam.ExamStatus values</li>
  * </ul>
  */
 @Component
@@ -68,28 +71,41 @@ public class DatabaseSchemaPatchRunner implements ApplicationRunner {
         patchNullableBoolean("exams", "randomize_option_order",
                 "UPDATE exams SET randomize_option_order = false WHERE randomize_option_order IS NULL");
 
-        // Fix legacy PUBLISHED status -> OPEN (entity enum no longer has PUBLISHED)
-        patchExamStatusLegacy();
+        // Đồng bộ check constraint của cột status với enum Exam.ExamStatus
+        patchExamStatusConstraint();
 
         log.info("Exams table patch done.");
     }
 
     /**
-     * Maps old PUBLISHED status to OPEN since the Exam.ExamStatus enum
-     * was updated to remove PUBLISHED in favor of OPEN.
+     * Check constraint exams_status_check được tạo từ schema cũ nên chỉ cho phép
+     * DRAFT/SCHEDULED/OPEN/CLOSED/CANCELLED, trong khi enum Exam.ExamStatus còn có
+     * PUBLISHED/ACTIVE/COMPLETED/ENDED. Tái tạo constraint để hỗ trợ đủ các giá trị.
      */
-    private void patchExamStatusLegacy() {
+    private void patchExamStatusConstraint() {
         try {
-            String countSql = "SELECT COUNT(*) FROM exams WHERE status = 'PUBLISHED'";
-            Integer count = jdbcTemplate.queryForObject(countSql, Integer.class);
-            if (count != null && count > 0) {
-                log.info("  Updating {} legacy 'PUBLISHED' exam statuses to 'OPEN'");
-                jdbcTemplate.execute("UPDATE exams SET status = 'OPEN' WHERE status = 'PUBLISHED'");
-            } else {
-                log.debug("  No legacy 'PUBLISHED' exam statuses found");
+            String querySql = "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+                    + "WHERE conname = 'exams_status_check' AND conrelid = 'exams'::regclass";
+            List<String> definitions = jdbcTemplate.queryForList(querySql, String.class);
+
+            if (definitions.isEmpty()) {
+                log.debug("  Constraint exams_status_check does not exist, skipping");
+                return;
             }
+
+            String definition = definitions.get(0);
+            if (definition.contains("PUBLISHED")) {
+                log.debug("  Constraint exams_status_check already allows PUBLISHED");
+                return;
+            }
+
+            jdbcTemplate.execute("ALTER TABLE exams DROP CONSTRAINT exams_status_check");
+            jdbcTemplate.execute("ALTER TABLE exams ADD CONSTRAINT exams_status_check CHECK ("
+                    + "status IN ('DRAFT','PUBLISHED','SCHEDULED','ACTIVE','COMPLETED',"
+                    + "'CANCELLED','ENDED','OPEN','CLOSED'))");
+            log.info("  Recreated exams_status_check to allow all Exam.ExamStatus values");
         } catch (DataAccessException ex) {
-            log.debug("  Could not patch exam status: {}", ex.getMessage());
+            log.debug("  Could not patch exams_status_check: {}", ex.getMessage());
         }
     }
 

@@ -8,7 +8,7 @@ import {
 	TransactionStatus,
 	RewardType
 } from '@/foundation/types'
-import adminTokenRewardApi, { getAdminStats, getAllTransactions, getTopUsers, getRulePerformance } from '@/features/rewards/api'
+import { getAdminStats, getAllTransactions, getTopUsers, getRulePerformance } from '@/features/rewards/api'
 // Import adapter để convert giữa backend và frontend
 import { 
 	mapBackendRewardsToTransactions, 

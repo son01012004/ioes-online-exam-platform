@@ -30,12 +30,12 @@ public class UserController {
 
     @GetMapping("/profile")
     public ResponseEntity<ApiResponse<UserDto>> getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        User user = userService.findByUsername(username)
-                .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
-        UserDto userDto = userService.findUserById(user.getId());
-        return ResponseEntity.ok(ApiResponse.success("User profile retrieved successfully", userDto));
+        return ResponseEntity.ok(ApiResponse.success("User profile retrieved successfully", resolveCurrentUser()));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserDto>> getCurrentUserMe() {
+        return ResponseEntity.ok(ApiResponse.success("User profile retrieved successfully", resolveCurrentUser()));
     }
 
     @PutMapping("/profile")
@@ -43,12 +43,25 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserDto>> updateCurrentUser(
             @Valid @RequestBody UpdateUserRequest request
     ) {
+        UserDto updatedUser = userService.updateUser(resolveCurrentUser().getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", updatedUser));
+    }
+
+    @PutMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<UserDto>> updateCurrentUserMe(
+            @Valid @RequestBody UpdateUserRequest request
+    ) {
+        UserDto updatedUser = userService.updateUser(resolveCurrentUser().getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("User updated successfully", updatedUser));
+    }
+
+    private UserDto resolveCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         User user = userService.findByUsername(username)
                 .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
-        UserDto updatedUser = userService.updateUser(user.getId(), request);
-        return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", updatedUser));
+        return userService.findUserById(user.getId());
     }
 
     @GetMapping("/{id}")

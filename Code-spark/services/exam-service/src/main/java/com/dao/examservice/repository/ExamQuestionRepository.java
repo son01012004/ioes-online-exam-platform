@@ -1,6 +1,7 @@
 package com.dao.examservice.repository;
 
 import com.dao.examservice.entity.ExamQuestion;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,7 +16,10 @@ public interface ExamQuestionRepository extends JpaRepository<ExamQuestion, UUID
     /**
      * Find all questions for a specific exam, ordered by displayOrder.
      * Used to retrieve exam questions for display/taking the exam.
+     * Eagerly fetches the linked question: controllers map entities to DTOs
+     * after the service transaction has closed (open-in-view disabled).
      */
+    @EntityGraph(attributePaths = {"question"})
     @Query("SELECT eq FROM ExamQuestion eq WHERE eq.exam.id = :examId ORDER BY eq.displayOrder")
     List<ExamQuestion> findByExamIdOrderByDisplayOrder(@Param("examId") UUID examId);
 

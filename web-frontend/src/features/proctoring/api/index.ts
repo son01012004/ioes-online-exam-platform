@@ -15,7 +15,7 @@ export {
   sendWarning,
   getEventsBySession,
   reviewEvent,
-  getMediaByEventId,
+  getMediaBySession,
   getMediaUrl,
 } from './proctoringApi';
 

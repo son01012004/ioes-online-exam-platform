@@ -9,7 +9,7 @@ import {
 	CertificateStats,
 } from '@/foundation/types'
 import { copyrightService } from '@/features/copyright/api/copyrightService'
-import type { Document } from '@/foundation/types/copyright'
+import type { Document, DocumentCategory } from '@/foundation/types/copyright'
 
 // Map backend Document to CertificateTemplate
 function mapDocumentToTemplate(doc: Document): CertificateTemplate {
@@ -94,7 +94,7 @@ function mapDocumentToCertificate(doc: Document): IssuedCertificate {
 }
 
 function mapDocCategoryToCert(
-	cat: 'academic' | 'research' | 'textbook' | 'thesis' | 'article' | 'presentation'
+	cat: DocumentCategory
 ): CertificateTemplate['category'] {
 	const map: Record<string, CertificateTemplate['category']> = {
 		thesis: 'academic_achievement',
@@ -102,7 +102,12 @@ function mapDocCategoryToCert(
 		textbook: 'technical_skills',
 		academic: 'academic_achievement',
 		article: 'professional_development',
+		paper: 'professional_development',
+		report: 'professional_development',
 		presentation: 'soft_skills',
+		coursework: 'technical_skills',
+		assignment: 'technical_skills',
+		other: 'other',
 	}
 	return map[cat] ?? 'other'
 }

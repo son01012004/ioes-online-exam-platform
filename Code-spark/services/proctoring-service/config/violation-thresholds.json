@@ -1,0 +1,105 @@
+{
+  "$comment": "Nguong vi pham AI proctoring - nguon su that nhat. Ca Python AI service va Node proctoring-service deu doc file nay. Doc them README.md trong file cho mo ta tung nguong.",
+
+  "severity": {
+    "$comment": "Thu tu dac biet duoc dem vao nguong vi pham de tu dong khoa bai thi (xem countedSeverities).",
+    "levels": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+    "countedSeverities": ["MEDIUM", "HIGH", "CRITICAL"],
+    "highSeverities": ["HIGH", "CRITICAL"],
+    "default": "MEDIUM"
+  },
+
+  "eventTypes": {
+    "$comment": "Severity mac dinh cho tung loai vi pham + mo ta tieng Viet cho frontend. 'savable' = duoc luu vao proctoring_events. 'severe' = gui canh bao Kafka cho giam thi.",
+    "FACE_NOT_DETECTED": {
+      "severity": "HIGH",
+      "savable": true,
+      "severe": true,
+      "description": "Khong phat hien duoc khuon mat cua thi sinh"
+    },
+    "MULTIPLE_FACES": {
+      "severity": "HIGH",
+      "savable": true,
+      "severe": true,
+      "description": "Phat hien nhieu nguoi xuat hien trong khung hinh"
+    },
+    "MOBILE_PHONE_DETECTED": {
+      "severity": "CRITICAL",
+      "savable": true,
+      "severe": true,
+      "description": "Phat hien dien thoai di dong trong khung hinh"
+    },
+    "CAMERA_TAMPERED": {
+      "severity": "MEDIUM",
+      "savable": true,
+      "severe": false,
+      "description": "Camera bi che khuat hoac can thiep"
+    },
+    "LOOKING_AWAY": {
+      "severity": "MEDIUM",
+      "savable": true,
+      "severe": false,
+      "description": "Thi sinh dang nhin ra ngoai khung hinh"
+    },
+    "GAZE_AWAY": {
+      "severity": "MEDIUM",
+      "savable": true,
+      "severe": false,
+      "description": "Thi sinh dang liiec mat khoi man hinh chinh"
+    },
+    "TALKING": {
+      "severity": "MEDIUM",
+      "savable": true,
+      "severe": false,
+      "description": "Phat hien thi sinh noi chuyen trong khi thi"
+    },
+    "SUSPICIOUS_BEHAVIOR": {
+      "severity": "MEDIUM",
+      "savable": false,
+      "severe": false,
+      "description": "Phat hien hanh vi bat thuong"
+    },
+    "ADMIN_WARNING": {
+      "severity": "MEDIUM",
+      "savable": true,
+      "severe": false,
+      "description": "Giam thi gui canh bao"
+    }
+  },
+
+  "detection": {
+    "$comment": "Nguong phat hien trong AI service (Python).",
+    "pitchDown": 20.0,
+    "yawSide": 25.0,
+    "occlusionDark": 40,
+    "occlusionUniform": 10,
+    "yoloConfidence": 0.4,
+    "personCountThreshold": 1
+  },
+
+  "gaze": {
+    "$comment": "Gaze tracking bang iris landmarks (MediaPipe FaceMesh refine_landmarks). gazeRatio = 0..1, 0.5 la nhin thang chinh. Deviations la do lech cho phep truocc khi coi la vi pham.",
+    "enabled": true,
+    "irisLandmarkStart": 468,
+    "irisLandmarkEnd": 477,
+    "horizontalTolerance": 0.12,
+    "verticalTolerance": 0.12,
+    "severity": {
+      "low": "LOW",
+      "medium": "MEDIUM",
+      "high": "HIGH"
+    },
+    "severityByDeviation": {
+      "$comment": "deviation = max(|ratioX-0.5|, |ratioY-0.5|).",
+      "mediumDeviation": 0.18,
+      "highDeviation": 0.28
+    }
+  },
+
+  "autoAction": {
+    "$comment": "Tu dong xu ly theo muc do nghiem trong. Frontend dung cac nguong nay de quyet dinh canh bao hay khoa bai thi ngay.",
+    "warnSeverities": ["MEDIUM", "HIGH", "CRITICAL"],
+    "autoStopSeverities": ["HIGH", "CRITICAL"],
+    "autoStopViolationCount": 3
+  }
+}

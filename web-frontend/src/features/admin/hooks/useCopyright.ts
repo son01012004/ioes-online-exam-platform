@@ -102,8 +102,8 @@ export interface AdminFilters {
   status?: string[];
   category?: string[];
   dateRange?: {
-    from: string;
-    to: string;
+    start?: string;
+    end?: string;
   };
   search?: string;
   verified?: boolean;

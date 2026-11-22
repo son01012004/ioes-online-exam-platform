@@ -76,6 +76,9 @@ public class SecurityConfig {
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                 .requestMatchers(INTERNAL_ENDPOINTS).permitAll()
                 .requestMatchers(ADMIN_ENDPOINTS).hasRole("ADMIN")
+                // '/me' là alias của '/profile' — chỉ người đã đăng nhập mới dùng được
+                .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/users/me").authenticated()
                 // Allow fetching user info for inter-service calls during local development
                 .requestMatchers(HttpMethod.GET, "/api/v1/users/**").permitAll()
                 // Allow authenticated users to change their own password
@@ -83,8 +86,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/users/profile").authenticated()
                 // Other user endpoints (create/update/delete) restricted to ADMIN/MANAGER
                 .requestMatchers("/api/v1/users/**").hasAnyRole("ADMIN", "MANAGER")
-                // Adjusted '/me' endpoint under v1 prefix
-                .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated()
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider)

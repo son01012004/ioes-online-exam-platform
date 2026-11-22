@@ -2,12 +2,14 @@ import React from 'react'
 
 interface BadgeProps {
 	children: React.ReactNode
-	variant?: 'primary' | 'accent' | 'success' | 'warning' | 'error'
+	variant?: 'primary' | 'accent' | 'success' | 'warning' | 'error' | 'danger' | 'info' | 'secondary'
 	size?: 'sm' | 'md' | 'lg'
+	style?: React.CSSProperties
+	className?: string
 }
 
-export default function Badge({ children, variant = 'primary', size = 'md' }: BadgeProps): JSX.Element {
-	const getVariantStyles = () => {
+export default function Badge({ children, variant = 'primary', size = 'md', style, className }: BadgeProps): JSX.Element {
+	const getVariantStyles = (): React.CSSProperties => {
 		switch (variant) {
 			case 'primary':
 				return {
@@ -15,10 +17,6 @@ export default function Badge({ children, variant = 'primary', size = 'md' }: Ba
 					color: 'var(--primary-foreground)'
 				}
 			case 'accent':
-				return {
-					background: 'var(--accent)',
-					color: 'var(--accent-foreground)'
-				}
 			case 'success':
 				return {
 					background: 'var(--accent)',
@@ -30,9 +28,20 @@ export default function Badge({ children, variant = 'primary', size = 'md' }: Ba
 					color: 'var(--destructive-foreground)'
 				}
 			case 'error':
+			case 'danger':
 				return {
 					background: 'var(--destructive)',
 					color: 'var(--destructive-foreground)'
+				}
+			case 'info':
+				return {
+					background: 'var(--muted)',
+					color: 'var(--foreground)'
+				}
+			case 'secondary':
+				return {
+					background: 'var(--secondary)',
+					color: 'var(--secondary-foreground)'
 				}
 			default:
 				return {
@@ -42,7 +51,7 @@ export default function Badge({ children, variant = 'primary', size = 'md' }: Ba
 		}
 	}
 
-	const getSizeStyles = () => {
+	const getSizeStyles = (): React.CSSProperties => {
 		switch (size) {
 			case 'sm':
 				return {
@@ -71,15 +80,19 @@ export default function Badge({ children, variant = 'primary', size = 'md' }: Ba
 	const sizeStyles = getSizeStyles()
 
 	return (
-		<span style={{ 
-			...variantStyles,
-			...sizeStyles,
-			fontWeight: 600, 
-			borderRadius: '9999px',
-			display: 'inline-flex',
-			alignItems: 'center',
-			gap: '4px'
-		}}>
+		<span
+			className={className}
+			style={{
+				...variantStyles,
+				...sizeStyles,
+				fontWeight: 600,
+				borderRadius: '9999px',
+				display: 'inline-flex',
+				alignItems: 'center',
+				gap: '4px',
+				...style
+			}}
+		>
 			{children}
 		</span>
 	)

@@ -1,6 +1,6 @@
 import React from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
-import { FileText, BookOpen, Clock, Hash, Target, User, Settings, CheckCircle, XCircle } from 'lucide-react'
+import { FileText, Target, User, Settings, CheckCircle, XCircle } from 'lucide-react'
 
 interface ViewExamModalProps {
 	isOpen: boolean

@@ -1,5 +1,5 @@
 // file: src/models/examSession.model.js
-// exam_db: exam_sessions table — shared with exam-service (Java)
+// exam_db: exam_sessions table — proctoring-service là CHỦ SỞ HỮU (ghi + sync schema).
 // ERD: exam_sessions(id uuid PK, organization_id uuid,
 //         user_id uuid, exam_id uuid FK,
 //         submission_id uuid, start_time, end_time,

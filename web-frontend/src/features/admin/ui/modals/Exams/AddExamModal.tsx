@@ -1,7 +1,7 @@
 import React, { useRef } from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
 import Button from '@/features/admin/ui/common/primitives/Button'
-import { FileText, Clock, Hash, Settings, CheckSquare } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import { toast } from '@/foundation/contexts/ToastContext'
 
 interface AddExamModalProps {

@@ -21,22 +21,22 @@ public class YubicoCredentialRepository implements CredentialRepository {
 
     @Override
     public Set<PublicKeyCredentialDescriptor> getCredentialIdsForUsername(String username) {
-        return credentialRepository.findByUsername(username).stream()
+        return credentialRepository.findByUsernameOrEmail(username).stream()
                 .map(cred -> PublicKeyCredentialDescriptor.builder().id(new ByteArray(cred.getCredentialId())).build())
                 .collect(Collectors.toSet());
     }
 
     @Override
     public Optional<ByteArray> getUserHandleForUsername(String username) {
-        return credentialRepository.findFirstByUsernameOrderByCreatedAtDesc(username)
-                .map(cred -> new ByteArray(cred.getUsername().getBytes()));
+        return credentialRepository.findByUsernameOrEmail(username).stream()
+                .findFirst()
+                .map(this::userHandleOf);
     }
 
     @Override
     public Optional<String> getUsernameForUserHandle(ByteArray userHandle) {
-        // This implementation assumes the user handle is the username.
-        // In a real-world scenario, you might have a separate mapping.
-        return Optional.of(new String(userHandle.getBytes()));
+        return credentialRepository.findByUserHandle(userHandle.getBytes())
+                .map(WebAuthnCredential::getUsername);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class YubicoCredentialRepository implements CredentialRepository {
         return credentialRepository.findByCredentialId(credentialId.getBytes())
                 .map(cred -> RegisteredCredential.builder()
                         .credentialId(new ByteArray(cred.getCredentialId()))
-                        .userHandle(new ByteArray(cred.getUsername().getBytes()))
+                        .userHandle(userHandleOf(cred))
                         .publicKeyCose(new ByteArray(cred.getPublicKey()))
                         .signatureCount(cred.getCounter())
                         .build());
@@ -55,10 +55,22 @@ public class YubicoCredentialRepository implements CredentialRepository {
         return credentialRepository.findByCredentialId(credentialId.getBytes()).stream()
                 .map(cred -> RegisteredCredential.builder()
                         .credentialId(new ByteArray(cred.getCredentialId()))
-                        .userHandle(new ByteArray(cred.getUsername().getBytes()))
+                        .userHandle(userHandleOf(cred))
                         .publicKeyCose(new ByteArray(cred.getPublicKey()))
                         .signatureCount(cred.getCounter())
                         .build())
                 .collect(Collectors.toSet());
+    }
+
+    /**
+     * User handle đã dùng khi đăng ký khoá bảo mật. Phải khớp với user.id mà
+     * authenticator lưu lại, nếu không Yubico sẽ báo "user handle does not own credential".
+     */
+    private ByteArray userHandleOf(WebAuthnCredential cred) {
+        byte[] handle = cred.getUserHandle();
+        if (handle != null && handle.length > 0) {
+            return new ByteArray(handle);
+        }
+        return new ByteArray(cred.getUsername().getBytes());
     }
 }

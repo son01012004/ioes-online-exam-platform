@@ -172,7 +172,7 @@ export const useExamDetails = () => {
               question: questionText || `Câu hỏi ${index + 1}`,
               options,
               correctAnswer: correctAnswerIndex,
-              points: q.maxPoints || 10,
+              points: q.earnedPoints ?? q.maxPoints ?? 10,
               yourAnswer: yourAnswerIndex,
               isCorrect: q.isCorrect || false,
               explanation: q.explanation || 'Không có giải thích'

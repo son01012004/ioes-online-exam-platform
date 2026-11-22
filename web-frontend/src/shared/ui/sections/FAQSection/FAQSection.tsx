@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FAQItem as FAQItemType } from '../../../../types/certificationDetail';
+import { FAQItem as FAQItemType } from '@/foundation/types/certificationDetail';
 import FAQItem from '../../molecules/FAQItem';
 import styles from './FAQSection.module.css';
 

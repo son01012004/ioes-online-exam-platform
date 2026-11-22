@@ -24,12 +24,28 @@ export interface Document {
 	disputes: DisputeRecord[]
 }
 
+export type CopyrightLicense =
+	| 'copyright'
+	| 'cc-by'
+	| 'cc-by-sa'
+	| 'cc-by-nc'
+	| 'public-domain'
+
 export interface DocumentMetadata {
-	category: 'academic' | 'research' | 'textbook' | 'thesis' | 'article' | 'presentation'
-	keywords: string[]
-	language: string
-	version: string
-	license: 'copyright' | 'cc-by' | 'cc-by-sa' | 'cc-by-nc' | 'public-domain'
+	title: string
+	description: string
+	category: DocumentCategory
+	fileExtension: string
+	fileSize: number
+	tags: string[]
+	ipfsHash?: string
+	authorName?: string
+	institution?: string
+	keywords?: string[]
+	abstract?: string
+	language?: string
+	version?: string
+	license?: CopyrightLicense
 	originalSource?: string
 	references?: string[]
 	doi?: string
@@ -64,14 +80,9 @@ export interface DisputeRecord {
 
 export interface CopyrightStats {
 	totalDocuments: number
-	registeredToday: number
-	pendingVerification: number
-	verifiedDocuments: number
-	disputedDocuments: number
-	totalHashSize: number
-	blockchainTransactions: number
-	averageGasUsed: number
-	successRate: number
+	totalVerified: number
+	totalOwners: number
+	contractBalance: string
 }
 
 export interface DocumentForm {
@@ -244,8 +255,24 @@ export const COPYRIGHT_CATEGORY_LABELS: CopyrightCategoryLabel = {
 	other: 'Khác',
 } as const
 
+export interface CopyrightDoc {
+	id: number
+	documentHash: string
+	title: string
+	description: string
+	owner: string
+	timestamp: number
+	category: DocumentCategory
+	tags: string[]
+	fileExtension: string
+	mimeType?: string | null
+	fileSize: number
+	isVerified: boolean
+	cloudinaryUrl?: string | null
+}
+
 export interface DocumentCopyright {
-	id: string
+	id?: string
 	documentHash: string
 	owner: string
 	title: string

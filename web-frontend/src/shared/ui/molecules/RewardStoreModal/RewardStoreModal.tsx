@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Gift, ShoppingCart, Loader2, CheckCircle, AlertCircle, Search } from 'lucide-react'
+import { X, Gift, Loader2, CheckCircle, AlertCircle, Search } from 'lucide-react'
 import { type GiftItem, getAvailableGifts } from '@/features/rewards/api'
 import { getBalance, spendTokens } from '@/features/rewards/api'
 

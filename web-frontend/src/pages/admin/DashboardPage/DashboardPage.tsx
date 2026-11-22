@@ -15,10 +15,7 @@ import {
 	Clock,
 } from 'lucide-react'
 import { useDashboard } from '@/features/admin/hooks'
-import { StatCardsGrid } from '@/features/admin/ui/dashboard'
-import { UserGrowthChart } from '@/features/admin/ui/dashboard'
-import { CourseCategoryChart } from '@/features/admin/ui/dashboard'
-import { RecentActivityFeed } from '@/features/admin/ui/dashboard'
+import { StatCardsGrid, UserGrowthChart, CourseCategoryChart, RecentActivityFeed } from '@/features/admin/ui/dashboard'
 import {
 	DashboardSettingsModal,
 	DashboardFiltersModal,

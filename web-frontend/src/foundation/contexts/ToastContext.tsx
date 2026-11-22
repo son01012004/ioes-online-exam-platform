@@ -1,5 +1,5 @@
-import { createContext, useContext, ReactNode } from 'react'
-import { toast, Toaster, ToastOptions } from 'sonner'
+import { createContext, useContext, CSSProperties, ReactNode } from 'react'
+import { toast, Toaster } from 'sonner'
 
 type ToastMethod = typeof toast
 
@@ -34,8 +34,8 @@ export function ToastProvider({ children }: ToastProviderProps): JSX.Element {
             background: 'var(--card)',
             color: 'var(--foreground)',
             border: '1px solid var(--border)',
-          },
-        } as ToastOptions['style']}
+          } as CSSProperties,
+        }}
       />
     </ToastContext.Provider>
   )

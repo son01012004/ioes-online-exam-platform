@@ -1,6 +1,6 @@
 import React from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
-import { Settings, RefreshCw, Save, Network, Shield, CheckCircle, Database, Zap, Clock, Percent } from 'lucide-react'
+import { RefreshCw, Save, Network, Shield, Zap, Clock, Percent } from 'lucide-react'
 
 interface SettingsModalProps {
 	isOpen: boolean

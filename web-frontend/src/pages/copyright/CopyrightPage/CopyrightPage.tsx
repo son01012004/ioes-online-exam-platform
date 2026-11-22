@@ -33,7 +33,7 @@ import {
 import CopyrightUploadModal from '@/shared/ui/molecules/CopyrightUploadModal';
 import CopyrightDocumentsList from '@/shared/ui/molecules/CopyrightDocumentsList';
 import { useCopyright } from '@/features/copyright/hooks';
-import { DocumentCopyright, CopyrightStats } from '@/foundation/types/copyright';
+import { CopyrightDoc, CopyrightStats } from '@/foundation/types/copyright';
 import styles from './CopyrightPage.module.css';
 
 export default function CopyrightPage(): JSX.Element {
@@ -48,7 +48,7 @@ export default function CopyrightPage(): JSX.Element {
   } = useCopyright();
 
   const [showUploadModal, setShowUploadModal] = useState(false);
-  const [selectedDocument, setSelectedDocument] = useState<DocumentCopyright | null>(null);
+  const [selectedDocument, setSelectedDocument] = useState<CopyrightDoc | null>(null);
   const [stats, setStats] = useState<CopyrightStats | null>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
@@ -135,7 +135,7 @@ export default function CopyrightPage(): JSX.Element {
     }
   }, [getStatistics]);
 
-  const handleDocumentSelect = (document: DocumentCopyright) => {
+  const handleDocumentSelect = (document: CopyrightDoc) => {
     setSelectedDocument(document);
   };
 

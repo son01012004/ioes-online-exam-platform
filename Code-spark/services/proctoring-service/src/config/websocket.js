@@ -2,6 +2,7 @@
 const { Server } = require('socket.io');
 const config = require('./index');
 const proctoringService = require('../services/proctoring.service');
+const frameQueue = require('../services/frameQueue');
 const { compressImage, getAdaptiveCompressionSettings } = require('../utils/imageCompression');
 
 let io;
@@ -126,20 +127,20 @@ function initializeWebSocket(httpServer) {
       try {
         // Chap nhan ca 'image' (base64 string) va 'frameBuffer' (backward compat)
         const frameBuffer = frameData.image || frameData.frameBuffer;
-        const { sessionId, timestamp, networkInfo } = frameData;
+        const { sessionId, timestamp } = frameData;
 
         if (!sessionId) {
           console.error("[WS] Thieu sessionId khi nhan stream_frame_for_ai");
           return;
         }
 
-        if (frameBuffer) {
-          const frameSizeKB = (Buffer.byteLength(frameBuffer, 'base64') / 1024).toFixed(1);
-          console.log(`[WS >>> AI] Nhan frame tu ${socket.data.userId}, session=${sessionId}, size=${frameSizeKB}KB`);
-        } else {
+        if (!frameBuffer) {
           console.warn(`[WS >>> AI] Nhan frame NULL tu ${socket.data.userId}, session=${sessionId}`);
           return;
         }
+
+        const frameSizeKB = (Buffer.byteLength(frameBuffer, 'base64') / 1024).toFixed(1);
+        console.log(`[WS >>> AI] Nhan frame tu ${socket.data.userId}, session=${sessionId}, size=${frameSizeKB}KB`);
 
         // Cap nhat lastActivityTime de socket khong bi timeout
         proctoringService.recordSessionActivity({
@@ -149,18 +150,20 @@ function initializeWebSocket(httpServer) {
         });
         socket.data.lastActivityTime = Date.now(); // Update heartbeat timestamp
 
-        console.log(`[WS >>>] Calling handleProctoringData for session=${sessionId}...`);
-        // Forward to AI processing
-        await proctoringService.handleProctoringData(sessionId, socket.data.userId, frameBuffer);
-        console.log(`[WS >>>] handleProctoringData completed for session=${sessionId}`);
-
-        // Emit frame_processed de frontend biet (cho UI feedback)
-        socket.emit('frame_processed', {
+        // Day frame vao hang doi — handler tra ve ngay, khong block event loop.
+        // Inference AI chay o background voi moi session 1 frame/lan.
+        const accepted = frameQueue.enqueue(sessionId, {
           sessionId,
+          studentId: socket.data.userId,
+          examId: socket.data.examId,
+          frameBuffer,
           timestamp: timestamp || Date.now(),
-          success: true
+          socket,
         });
 
+        if (!accepted) {
+          console.log(`[WS >>> AI] Frame bi drop (hang doi day) cho session=${sessionId}`);
+        }
       } catch (error) {
         console.error('[WebSocket] Error stream_frame_for_ai:', error);
         socket.emit('frame_error', {
@@ -178,7 +181,7 @@ function initializeWebSocket(httpServer) {
           ...frameData,
           image: frameData.image || frameData.frameBuffer
         };
-        const { image, sessionId, timestamp, networkInfo } = adaptedData;
+        const { image, sessionId, timestamp } = adaptedData;
 
         if (!sessionId) return;
 
@@ -189,12 +192,14 @@ function initializeWebSocket(httpServer) {
           studentId: socket.data.userId
         });
 
-        await proctoringService.handleProctoringData(sessionId, socket.data.userId, image);
-
-        socket.emit('frame_processed', {
+        // Day vao hang doi nhu stream_frame_for_ai de khong block event loop.
+        frameQueue.enqueue(sessionId, {
           sessionId,
+          studentId: socket.data.userId,
+          examId: socket.data.examId,
+          frameBuffer: image,
           timestamp: timestamp || Date.now(),
-          success: true
+          socket,
         });
       } catch (error) {
         console.error('[WebSocket] Error student_frame_for_ai:', error);
@@ -382,6 +387,42 @@ function initializeWebSocket(httpServer) {
 
   console.log('[Socket.IO] Server đã khởi tạo và sẵn sàng nhận kết nối.');
 }
+
+// ============================================================
+// XỬ LÝ FRAME NỀN (KHÔNG CHẶN EVENT LOOP)
+// ============================================================
+// Frame từ socket handler được đẩy vào frameQueue; listener này xử lý
+// tuần tự theo từng session và không bao giờ chặn event loop chính.
+frameQueue.on('process', async (payload) => {
+  const { sessionId, studentId, examId, frameBuffer, timestamp, socket } = payload;
+
+  try {
+    console.log(`[FrameQueue >>>] Phan tich frame, session=${sessionId}, student=${studentId}`);
+    await proctoringService.handleProctoringData(sessionId, studentId, frameBuffer, { examId });
+    console.log(`[FrameQueue >>>] Hoan tat frame, session=${sessionId}`);
+
+    // Emit frame_processed de frontend biet (cho UI feedback)
+    if (socket && socket.connected) {
+      socket.emit('frame_processed', {
+        sessionId,
+        timestamp,
+        success: true
+      });
+    }
+  } catch (error) {
+    console.error('[FrameQueue] Loi khi xu ly frame:', error);
+    if (socket && socket.connected) {
+      socket.emit('frame_error', {
+        sessionId,
+        error: error.message
+      });
+    }
+  }
+});
+
+frameQueue.on('dropped', ({ sessionId, reason }) => {
+  console.log(`[FrameQueue] Drop frame cho session=${sessionId}, ly do=${reason}`);
+});
 
 module.exports = {
   initializeWebSocket,

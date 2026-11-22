@@ -24,6 +24,24 @@ function getHttpClient() {
 }
 
 /**
+ * Lay phan base cua AI service URL (khong kem path) de tranh duplicate path.
+ */
+function getAiBaseUrl() {
+  const aiUrl = config.ai?.url || 'http://127.0.0.1:8000';
+  try {
+    const parsed = new URL(aiUrl);
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch {
+    // If URL parse fails, strip any trailing path manually
+    const slashIdx = aiUrl.indexOf('/', aiUrl.indexOf('://') + 3);
+    if (slashIdx !== -1) {
+      return aiUrl.substring(0, slashIdx);
+    }
+    return aiUrl;
+  }
+}
+
+/**
  * Phan tich 1 frame bang AI service qua HTTP.
  * Su dung endpoint: POST /analyze_frame
  */
@@ -32,19 +50,7 @@ async function analyzeFrame(imageBuffer, sessionId, studentId, examId) {
     return { events: [], error: 'empty_buffer' };
   }
 
-  const aiUrl = config.ai?.url || 'http://127.0.0.1:8000';
-  // Parse URL to get base (without path) to avoid duplicate path like /analyze_frame/analyze_frame
-  let aiBaseUrl = aiUrl;
-  try {
-    const parsed = new URL(aiUrl);
-    aiBaseUrl = `${parsed.protocol}//${parsed.host}`;
-  } catch {
-    // If URL parse fails, strip any trailing path manually
-    const slashIdx = aiUrl.indexOf('/', aiUrl.indexOf('://') + 3);
-    if (slashIdx !== -1) {
-      aiBaseUrl = aiUrl.substring(0, slashIdx);
-    }
-  }
+  const aiBaseUrl = getAiBaseUrl();
 
   // Trich xuat base64 payload
   let base64String = imageBuffer;
@@ -117,7 +123,8 @@ async function analyzeFrame(imageBuffer, sessionId, studentId, examId) {
 
 /**
  * Phan tich nhieu frames cung luc (batch) qua HTTP.
- * Su dung endpoint: POST /analyze_frame (gui tung frame mot, nhan ket qua tuong ung)
+ * Gui 1 request chứa nhiều frame tới endpoint /analyze_batch — server xử lý
+ * trong executor nên không block event loop của proctoring-service.
  */
 async function analyzeBatchFrames(frames) {
   if (!Array.isArray(frames) || frames.length === 0) {
@@ -125,46 +132,59 @@ async function analyzeBatchFrames(frames) {
   }
 
   console.log(`[AI HTTP] Processing batch of ${frames.length} frames...`);
-  const aiUrl = config.ai?.url || 'http://127.0.0.1:8000';
+  const aiBaseUrl = getAiBaseUrl();
 
-  const results = await Promise.allSettled(
-    frames.map(async (frame, index) => {
-      const frameId = frame.id || `batch_${index}_${Date.now()}`;
-      try {
-        const result = await analyzeFrame(
-          frame.image || frame.buffer || frame.frameBuffer,
-          frameId,
-          frame.studentId,
-          frame.examId
-        );
-        return { ...result, frameId, index };
-      } catch (err) {
-        return { events: [], error: err.message, frameId, index };
-      }
-    })
-  );
+  const payload = {
+    frames: frames.map((frame, index) => ({
+      id: frame.id || `batch_${index}_${Date.now()}`,
+      image: frame.image || frame.buffer || frame.frameBuffer,
+      studentId: frame.studentId,
+      examId: frame.examId,
+    })),
+  };
 
-  return results.map((r, i) => {
-    if (r.status === 'fulfilled') return r.value;
-    return { events: [], error: r.reason?.message || 'unknown_error', index: i };
-  });
+  try {
+    const startTime = Date.now();
+    const http = getHttpClient();
+    const response = await http.post(`${aiBaseUrl}/analyze_batch`, payload, {
+      timeout: 120000,
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    const elapsedMs = Date.now() - startTime;
+    const data = response.data;
+    console.log(`[AI HTTP] Batch response in ${elapsedMs}ms`);
+
+    const results = Array.isArray(data) ? data : (data.results || []);
+
+    return results.map((result, index) => ({
+      events: result.events || [],
+      error: result.error || undefined,
+      frameId: result.id || `batch_${index}`,
+      index,
+      stats: { total_ms: elapsedMs, mode: 'http_batch' },
+    }));
+  } catch (error) {
+    const errorMessage = error.response
+      ? `HTTP ${error.response.status}: ${JSON.stringify(error.response.data)}`
+      : error.message;
+    console.error(`[AI HTTP] Error analyzing batch:`, errorMessage);
+    return frames.map((frame, index) => ({
+      events: [],
+      error: errorMessage,
+      frameId: frame.id || `batch_${index}`,
+      index,
+    }));
+  }
 }
 
 /**
  * Check AI service health qua HTTP
  */
 async function checkHealth() {
-  const aiUrl = config.ai?.url || 'http://127.0.0.1:8000';
-  let aiBaseUrl = aiUrl;
-  try {
-    const parsed = new URL(aiUrl);
-    aiBaseUrl = `${parsed.protocol}//${parsed.host}`;
-  } catch {
-    const slashIdx = aiUrl.indexOf('/', aiUrl.indexOf('://') + 3);
-    if (slashIdx !== -1) {
-      aiBaseUrl = aiUrl.substring(0, slashIdx);
-    }
-  }
+  const aiBaseUrl = getAiBaseUrl();
   try {
     const http = getHttpClient();
     const response = await http.get(`${aiBaseUrl}/health`, { timeout: 5000 });
@@ -176,29 +196,8 @@ async function checkHealth() {
   }
 }
 
-/**
- * Dong ket noi - khong can thiet voi HTTP, nhung giu interface
- */
-function closeConnection() {
-  if (httpAgent) {
-    httpAgent.destroy();
-    httpAgent = null;
-  }
-  console.log('[AI HTTP] Connection closed');
-}
-
-/**
- * Khoi tao - khong can thiet voi HTTP, nhung giu interface
- */
-function initAISocket() {
-  // HTTP khong can khoi tao persistent connection
-  return true;
-}
-
 module.exports = {
   analyzeFrame,
   analyzeBatchFrames,
-  closeConnection,
-  initAISocket,
   checkHealth,
 };

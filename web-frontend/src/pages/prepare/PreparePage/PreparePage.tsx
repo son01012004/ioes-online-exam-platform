@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Book, Code, FileText, Video, CheckCircle, Clock, TrendingUp, Star, Play, Lock, ChevronRight, Search, Filter } from 'lucide-react'
+import { Book, Code, FileText, Video, Clock, TrendingUp, Star, Play, Lock, ChevronRight, Search } from 'lucide-react'
 import styles from './PreparePage.module.css'
 
 interface Course {

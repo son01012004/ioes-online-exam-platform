@@ -42,7 +42,7 @@ export function useExamTaking(examId: string) {
   }, [dispatch, examId]);
 
   const answer = useCallback(
-    (questionId: number, answerValue: number | string | string[]) => {
+    (questionId: string, answerValue: number | string | string[]) => {
       dispatch(saveAnswer({ questionId, answer: answerValue }));
     },
     [dispatch]
@@ -64,7 +64,7 @@ export function useExamTaking(examId: string) {
   );
 
   const flag = useCallback(
-    (questionId: number) => {
+    (questionId: string) => {
       dispatch(toggleQuestionFlag(questionId));
     },
     [dispatch]

@@ -6,3 +6,6 @@ node_modules/
 
 # Build artifacts
 src/contracts/build/
+
+# Compiled Solidity artifacts (sinh ra bang "node scripts/build-contract.js")
+artifacts/

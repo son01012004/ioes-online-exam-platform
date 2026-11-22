@@ -3,6 +3,7 @@ const router = express.Router();
 const organizationController = require('../controllers/organization.controller');
 const recruitmentController = require('../controllers/recruitment.controller');
 const { authenticateToken } = require('../middleware/auth.js');
+const upload = require('../middleware/upload.middleware.js');
 
 // Middleware to validate ID parameter (hỗ trợ cả BIGINT và UUID)
 const validateId = (req, res, next) => {
@@ -122,6 +123,7 @@ router.post(
   '/recruitment/tests/:testId/questions/upload',
   authenticateToken,
   validateId,
+  upload.single('questionsFile'),
   recruitmentController.addQuestionsFromFile
 );
 

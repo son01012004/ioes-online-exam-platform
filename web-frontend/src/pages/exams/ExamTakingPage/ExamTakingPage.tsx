@@ -8,12 +8,12 @@ import { ExamStatusDisplay } from '@/shared/ui/molecules/ExamStatusDisplay';
 import { AICameraMonitor } from '@/shared/ui/molecules/AICameraMonitor';
 import { ExamViolationAlert } from '@/shared/ui/molecules/ExamViolationAlert';
 import { useExamSession } from '@/features/exams/hooks';
-import { useAICameraMonitor, CheatingDetection } from '@/features/proctoring/hooks';
+import { CheatingDetection } from '@/features/proctoring/hooks';
 import styles from './ExamTakingPage.module.css';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/foundation/store';
 
-export default function ExamTakingPage(): JSX.Element {
+export default function ExamTakingPage(): JSX.Element | null {
   const [violations, setViolations] = useState<CheatingDetection[]>([]);
   const [cameraMetrics, setCameraMetrics] = useState<any>(null);
   const [isCameraAutoStarted, setIsCameraAutoStarted] = useState(false);
@@ -23,6 +23,7 @@ export default function ExamTakingPage(): JSX.Element {
   const [examStoppedReason, setExamStoppedReason] = useState<string>('');
   const [isExamSubmitted, setIsExamSubmitted] = useState(false); // Flag để báo cho camera monitor biết exam đã submit
   const [connectionLost, setConnectionLost] = useState(false); // Trạng thái mất kết nối WebSocket
+  const [proctoringError, setProctoringError] = useState<string | null>(null); // Lỗi hệ thống giám sát (vd: AI service không chạy)
 
   const authUser = useSelector((state: RootState) => state.auth.user);
 
@@ -97,12 +98,22 @@ export default function ExamTakingPage(): JSX.Element {
     alert(`Cảnh báo từ giám thị:\n\n${data.message}`);
   }, []);
 
-  // Handle exam terminated by admin
-  const handleExamTerminated = useCallback((data: { reason?: string; terminatedBy?: string | null }) => {
+  // Submit exam using backend API
+  const handleSubmitExamWithBackend = useCallback(async () => {
+    // Set flag to stop camera monitoring before submitting
+    setIsExamSubmitted(true);
+    // Call original submit handler which uses backend API
+    handleSubmitExam();
+  }, [currentExam, answers, totalQuestions, handleSubmitExam]);
+
+  // Handle exam terminated by admin / auto-block do vi pham
+  const handleExamTerminated = useCallback((data: { reason?: string; terminatedBy?: string | null; isAutoClosed?: boolean }) => {
     setExamStopped(true);
     setExamStoppedReason(data.reason || 'Phiên thi đã bị dừng bởi giám thị');
     setShowViolationAlert(false);
-  }, []);
+    // Tự động nộp bài để hệ thống ghi nhận kết quả (điểm 0 nếu bị cấm) rồi chuyển tới trang kết quả
+    handleSubmitExamWithBackend();
+  }, [handleSubmitExamWithBackend]);
 
   // Handle WebSocket connection lost
   const handleConnectionLost = useCallback(() => {
@@ -116,18 +127,16 @@ export default function ExamTakingPage(): JSX.Element {
     setConnectionLost(false);
   }, []);
 
+  // Handle lỗi hệ thống giám sát (AI service chết, ...) — hiện banner cho sinh viên
+  const handleProctoringError = useCallback((message: string) => {
+    console.error('[ExamTakingPage] Lỗi giám sát:', message);
+    setProctoringError(message);
+  }, []);
+
   // Handle camera metrics update
   const handleMetricsUpdate = useCallback((metrics: any) => {
     setCameraMetrics(metrics);
   }, []);
-
-  // Submit exam using backend API
-  const handleSubmitExamWithBackend = useCallback(async () => {
-    // Set flag to stop camera monitoring before submitting
-    setIsExamSubmitted(true);
-    // Call original submit handler which uses backend API
-    handleSubmitExam();
-  }, [currentExam, answers, totalQuestions, handleSubmitExam]);
 
   // Loading state
   if (status === 'loading') {
@@ -206,7 +215,8 @@ export default function ExamTakingPage(): JSX.Element {
             isLocked={examStopped || isExamSubmitted}
           />
           
-              {/* AI Camera Monitor - Hidden but functional */}
+              {/* AI Camera Monitor — không hiển thị UI trong sidebar, nhưng vẫn hoạt động:
+                  gửi frame mỗi 3s lên proctoring-service để phân tích vi phạm. */}
               {currentExam && session && authUser && (
                 <div className={styles.aiCameraMonitorHidden}>
                   <AICameraMonitor
@@ -219,6 +229,7 @@ export default function ExamTakingPage(): JSX.Element {
                     onExamTerminated={handleExamTerminated}
                     onConnectionLost={handleConnectionLost}
                     onConnectionRestored={handleConnectionRestored}
+                    onError={handleProctoringError}
                     className={styles.aiCameraMonitor}
                     shouldStop={examStopped || isExamSubmitted}
                   />
@@ -236,6 +247,17 @@ export default function ExamTakingPage(): JSX.Element {
         onConfirm={handleSubmitExamWithBackend}
         onCancel={() => setShowSubmitModal(false)}
       />
+
+      {/* Proctoring Error Banner - AI service lỗi / không phản hồi */}
+      {proctoringError && !examStopped && !isExamSubmitted && (
+        <div className={styles.proctoringErrorBanner} role="alert">
+          <span className={styles.proctoringErrorIcon}>⚠️</span>
+          <div>
+            <strong className={styles.proctoringErrorTitle}>Hệ thống giám sát đang gặp sự cố</strong>
+            <span className={styles.proctoringErrorMessage}>{proctoringError}</span>
+          </div>
+        </div>
+      )}
 
       {/* Violation Alert */}
       <ExamViolationAlert

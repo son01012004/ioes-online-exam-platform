@@ -8,7 +8,8 @@
  * - Adding request metadata (timestamps, IDs)
  */
 
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
+import axios from 'axios'
+import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { getAccessToken, clearTokens } from './client'
 
 /**
@@ -44,7 +45,7 @@ export const requestInterceptorError = (
 /**
  * Response success interceptor
  */
-export const responseInterceptor = <T>(response: axios.AxiosResponse<T>): axios.AxiosResponse<T> => {
+export const responseInterceptor = <T>(response: AxiosResponse<T>): AxiosResponse<T> => {
 	// Log successful responses in development
 	if (import.meta.env.DEV) {
 		console.debug(`[API] ${response.config.method?.toUpperCase()} ${response.config.url} → ${response.status}`)

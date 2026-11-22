@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { X, Gift, ShoppingCart, Loader2, CheckCircle, AlertCircle, Search, ArrowLeft } from 'lucide-react'
+import { Gift, Loader2, CheckCircle, AlertCircle, Search, ArrowLeft } from 'lucide-react'
 import { useAppSelector } from '@/foundation/store/hooks'
 import { useRewardStore } from '@/features/rewards/hooks'
 import { spendTokens } from '@/features/rewards/api'

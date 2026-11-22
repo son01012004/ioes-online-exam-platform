@@ -100,9 +100,9 @@ export default function UserCoursesPage(): JSX.Element {
 		setError(null)
 		try {
 			const res = await courseApi.getAllCourses(currentPage, PAGE_SIZE)
-			setCourses(res.data.content ?? [])
-			setTotalPages(res.data.totalPages ?? 0)
-			setTotalElements(res.data.totalElements ?? 0)
+			setCourses(res.data?.content ?? [])
+			setTotalPages(res.data?.totalPages ?? 0)
+			setTotalElements(res.data?.totalElements ?? 0)
 		} catch (err: any) {
 			setError(err?.message || 'Không thể tải danh sách khóa học')
 		} finally {

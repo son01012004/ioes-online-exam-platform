@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, {  } from 'react';
 import { FAQItem as FAQItemType } from '@/types/certificationDetail';
 import styles from './FAQItem.module.css';
 

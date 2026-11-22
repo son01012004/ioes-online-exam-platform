@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Camera, AlertTriangle, RefreshCw, Loader } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Loader } from 'lucide-react';
 import { useCamera } from '@/features/proctoring/hooks';
 import { cameraManager } from '@/features/proctoring/api/cameraManager';
 

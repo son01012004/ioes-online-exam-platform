@@ -466,7 +466,7 @@ class QuizServiceImpl implements QuizService {
             QuizAdminResponse payload = quizMapper.toQuizAdminResponse(quiz);
 
             // Gửi sang Node.js
-            String examServiceUrl = "http://localhost:9004/api/api/instructor/quizzes/sync";
+            String examServiceUrl = "http://localhost:9004/api/instructor/quizzes/sync";
             restTemplate.postForEntity(examServiceUrl, payload, String.class);
             log.info("Successfully synced FULL quiz {} (with questions) to Node.js", quiz.getId());
         } catch (Exception e) {

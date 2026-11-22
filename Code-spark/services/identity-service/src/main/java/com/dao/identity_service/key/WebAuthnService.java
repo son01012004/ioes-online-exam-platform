@@ -37,6 +37,8 @@ public class WebAuthnService {
         }
         AssertionRequest assertionRequest = relyingParty.startAssertion(StartAssertionOptions.builder()
             .username(username)
+            // PREFERRED: cho phép khoá bảo mật không có PIN cũng đăng nhập được
+            .userVerification(UserVerificationRequirement.PREFERRED)
             .build());
         assertionRequests.put(username, assertionRequest);
         return assertionRequest;
@@ -46,10 +48,26 @@ public class WebAuthnService {
     public WebAuthnAuthenticationResult finishAuthentication(String responseJson) {
         try {
             var response = PublicKeyCredential.parseAssertionResponseJson(responseJson);
-            ByteArray userHandle = response.getResponse().getUserHandle().orElseThrow();
-            String username = new String(userHandle.getBytes(), java.nio.charset.StandardCharsets.UTF_8);
 
-            AssertionRequest assertionRequest = assertionRequests.get(username);
+            // userHandle do browser trả về là id của user đã đăng ký, không phải username,
+            // nên tìm challenge đang chờ theo credential id trước, sau đó mới fallback theo username.
+            AssertionRequest assertionRequest = assertionRequests.values().stream()
+                    .filter(req -> req.getPublicKeyCredentialRequestOptions().getAllowCredentials()
+                            .map(list -> list.stream()
+                                    .anyMatch(desc -> desc.getId().equals(response.getId())))
+                            .orElse(false))
+                    .findFirst()
+                    .orElse(null);
+
+            String username = null;
+            if (assertionRequest == null) {
+                ByteArray userHandle = response.getResponse().getUserHandle().orElse(null);
+                if (userHandle != null) {
+                    username = new String(userHandle.getBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                    assertionRequest = assertionRequests.get(username);
+                }
+            }
+
             if (assertionRequest == null) {
                 throw new AppException("No authentication challenge found for user.", HttpStatus.BAD_REQUEST);
             }
@@ -68,10 +86,13 @@ public class WebAuthnService {
                     cred.setLastUsedAt(java.time.Instant.now());
                     credentialRepository.save(cred);
                 }
-                assertionRequests.remove(username);
-                return new WebAuthnAuthenticationResult(true, username, Base64.getUrlEncoder().encodeToString(credId));
+                String authenticatedUser = result.getUsername() != null ? result.getUsername() : username;
+                final AssertionRequest pendingRequest = assertionRequest;
+                assertionRequests.values().removeIf(req -> req == pendingRequest);
+                return new WebAuthnAuthenticationResult(true, authenticatedUser, Base64.getUrlEncoder().encodeToString(credId));
             } else {
-                assertionRequests.remove(username);
+                final AssertionRequest pendingRequest = assertionRequest;
+                assertionRequests.values().removeIf(req -> req == pendingRequest);
                 return new WebAuthnAuthenticationResult(false, null, null);
             }
         } catch (AppException e) {
@@ -91,6 +112,12 @@ public class WebAuthnService {
                         .name(username)
                         .displayName(displayName != null ? displayName : username)
                         .id(new ByteArray(user.getId().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                        .build())
+                .authenticatorSelection(AuthenticatorSelectionCriteria.builder()
+                        // Không ép authenticatorAttachment: 'platform' vì trình duyệt trên Linux
+                        // không có platform authenticator, chỉ dùng được khoá bảo mật USB.
+                        .residentKey(ResidentKeyRequirement.PREFERRED)
+                        .userVerification(UserVerificationRequirement.PREFERRED)
                         .build())
                 .build();
         PublicKeyCredentialCreationOptions creationOptions = relyingParty.startRegistration(options);

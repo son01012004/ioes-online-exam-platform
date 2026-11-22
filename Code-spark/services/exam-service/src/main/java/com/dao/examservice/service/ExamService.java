@@ -481,7 +481,13 @@ public class ExamService {
         }
 
         // Save exam result to leaderboard for stats tracking
-        saveExamResultToLeaderboard(userId, examId, exam.getTitle(), score, exam.getMaxScore(), null);
+        Integer maxScore = exam.getExamQuestions() == null ? null
+                : exam.getExamQuestions().stream()
+                        .map(ExamQuestion::getScore)
+                        .filter(java.util.Objects::nonNull)
+                        .mapToInt(Integer::intValue)
+                        .sum();
+        saveExamResultToLeaderboard(userId, examId, exam.getTitle(), score, maxScore, null);
     }
 
     private void grantXpToLeaderboard(UUID userId, int amount, String source, String description) {

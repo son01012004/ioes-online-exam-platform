@@ -68,8 +68,8 @@ export interface SecurityAlert {
 	id: string
 	timestamp: string
 	module: string
-	type: AlertType
-	severity: AlertSeverity
+	type: SecurityAlertType
+	severity: SecurityAlertSeverity
 	title: string
 	description: string
 	resolved: boolean

@@ -114,7 +114,7 @@ async function getActiveSessions(authHeader) {
   }
 }
 
-async function completeMonitoringSession(sessionId, authHeader) {
+async function completeMonitoringSession(sessionId, authHeader, submissionId) {
   if (!sessionId) {
     console.warn('[PROCTORING INTEGRATION] Thiếu sessionId khi gọi completeMonitoringSession');
     return;
@@ -124,11 +124,11 @@ async function completeMonitoringSession(sessionId, authHeader) {
     const proctoringUrl = buildEndpoint(`/api/proctoring/sessions/${sessionId}/complete`);
     const resolvedAuthHeader = resolveAuthHeader(authHeader);
 
-    console.log('[PROCTORING INTEGRATION] Gọi complete session:', { proctoringUrl, sessionId });
+    console.log('[PROCTORING INTEGRATION] Gọi complete session:', { proctoringUrl, sessionId, submissionId });
 
     await axios.post(
       proctoringUrl,
-      {},
+      { submissionId: submissionId || null },
       {
         httpAgent,
         httpsAgent,

@@ -111,9 +111,9 @@ export const changePassword = async (request: ChangePasswordRequest): Promise<vo
  * Get current user profile.
  * GET /identity/api/v1/users/profile
  */
-export const getUserProfile = async (): Promise<AuthResponse['data']['user']> => {
+export const getUserProfile = async (): Promise<NonNullable<AuthResponse['data']>['user']> => {
 	try {
-		const response = await identityClient.get<{ success: boolean; data?: AuthResponse['data']['user'] }>(
+		const response = await identityClient.get<{ success: boolean; data?: NonNullable<AuthResponse['data']>['user'] }>(
 			'/users/profile'
 		)
 		if (response.data?.success && response.data?.data) {

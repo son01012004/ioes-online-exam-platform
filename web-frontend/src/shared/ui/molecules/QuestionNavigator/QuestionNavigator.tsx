@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react';
+import React, { memo } from 'react';
 import { Flag } from 'lucide-react';
 import styles from './QuestionNavigator.module.css';
 import { ExamQuestion } from '@/foundation/types';
@@ -8,7 +8,7 @@ interface QuestionNavigatorProps {
   currentQuestionIndex: number;
   answers: Record<string, any>;
   visitedQuestions: readonly number[];
-  flaggedQuestions: readonly number[];
+  flaggedQuestions: readonly string[];
   onGoToQuestion: (index: number) => void;
 }
 

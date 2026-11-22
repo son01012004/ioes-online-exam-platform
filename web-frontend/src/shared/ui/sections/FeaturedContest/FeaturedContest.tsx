@@ -1,5 +1,5 @@
 import React from 'react';
-import { FeaturedContest as FeaturedContestType } from '../../../../types/contest';
+import { FeaturedContest as FeaturedContestType } from '@/foundation/types/contest';
 import styles from './FeaturedContest.module.css';
 
 interface FeaturedContestProps {

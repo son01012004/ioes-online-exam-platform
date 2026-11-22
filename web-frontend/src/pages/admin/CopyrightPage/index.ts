@@ -1,1 +1,0 @@
-export { CopyrightPage } from './CopyrightPage'

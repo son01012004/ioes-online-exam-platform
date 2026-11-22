@@ -51,6 +51,13 @@ export interface ExamCreationRequest {
 	totalQuestions?: number
 	createdBy: string
 	tags?: string[]
+	examType?: string
+	difficulty?: number
+	examStatus?: 'DRAFT' | 'PUBLISHED' | 'SCHEDULED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED' | 'ENDED' | 'OPEN' | 'CLOSED'
+	randomizeQuestionOrder?: boolean
+	randomizeOptionOrder?: boolean
+	showCorrectAnswers?: boolean
+	partialScoringEnabled?: boolean
 }
 
 export interface ExamConfigRequest {

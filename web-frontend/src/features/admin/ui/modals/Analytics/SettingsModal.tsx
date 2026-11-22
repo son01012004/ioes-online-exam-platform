@@ -1,5 +1,5 @@
 import React from 'react'
-import { Save, RefreshCw, Settings, BarChart3, Eye, AlertTriangle, Lightbulb, Zap, Grid3X3, Info } from 'lucide-react'
+import { Save, RefreshCw, BarChart3, Eye } from 'lucide-react'
 import Modal from '@/features/admin/ui/common/Modal'
 
 interface SettingsModalProps {

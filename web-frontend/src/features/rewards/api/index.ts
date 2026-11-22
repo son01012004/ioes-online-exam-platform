@@ -45,12 +45,19 @@ export type {
 	BalanceResponse,
 	HistoryResponse,
 	Transaction,
-	GiftItem,
 	RewardRequest,
 	RedeemGiftRequest,
 	CourseUnlockRequest,
 	TokenTransaction,
 } from './tokenApi';
+
+// From tokenRewardApi - types not covered by tokenApi
+export type {
+	GiftItem,
+	WithdrawTokenRequest,
+	WithdrawResponse,
+	LinkedWalletResponse,
+} from './tokenRewardApi';
 
 // From leaderboardApi - leaderboard ranking functions
 export {

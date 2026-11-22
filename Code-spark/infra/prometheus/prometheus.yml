@@ -59,17 +59,6 @@ scrape_configs:
           jvm_heap_max: '1024m'
           jvm_gc: 'ZGC'
 
-  - job_name: 'user-service'
-    metrics_path: '/actuator/prometheus'
-    scrape_interval: 15s
-    static_configs:
-      - targets: ['user-service:9001']
-        labels:
-          application: 'User Service'
-          tier: 'core'
-          jvm_heap_max: '512m'
-          jvm_gc: 'ZGC'
-
   - job_name: 'profile-service'
     metrics_path: '/actuator/prometheus'
     scrape_interval: 15s
@@ -167,7 +156,6 @@ scrape_configs:
       - targets: [
           'api-gateway:8080',
           'identity-service:9000',
-          'user-service:9001',
           'profile-service:9002',
           'course-service:9004',
           'exam-service:9005',

@@ -9,7 +9,7 @@ const userRoutes = require('./src/routes/user.routes');
 const rewardRoutes = require('./src/routes/reward.routes');
 const walletRoutes = require('./src/routes/wallet.routes');
 const giftRoutes = require('./src/routes/gift.routes');
-const tokenRoutes = require('./src/routes/token.routes');
+const tokenRoutes = require('./src/routes/tokenRoutes');
 const blockchainRoutes = require('./src/routes/blockchain.routes');
 
 const app = express();

@@ -34,12 +34,14 @@ export interface LeaderboardApiEntry {
 
 export interface LeaderboardApiResponse {
 	success: boolean
-	data: LeaderboardApiEntry[]
-	pagination: {
-		page: number
-		limit: number
-		total: number
-		totalPages: number
+	data: {
+		data: LeaderboardApiEntry[]
+		pagination: {
+			page: number
+			limit: number
+			total: number
+			totalPages: number
+		}
 	}
 }
 
@@ -99,7 +101,13 @@ const transformEntry = (entry: LeaderboardApiEntry, index: number): LeaderboardE
 		country: countryInfo.country,
 		countryName: countryInfo.countryName,
 		score: Number(entry.total_score),
-		algorithms: entry.algorithms ?? {},
+		algorithms: {
+			o1: Number(entry.algorithms?.o1 ?? 0),
+			ologN: Number(entry.algorithms?.ologN ?? 0),
+			oN: Number(entry.algorithms?.oN ?? 0),
+			oN2: Number(entry.algorithms?.oN2 ?? 0),
+			o2N: Number(entry.algorithms?.o2N ?? 0),
+		},
 		contests: {
 			totalContests: entry.contests_participated ?? 0,
 			completedContests: entry.contests_completed ?? 0,
@@ -141,7 +149,9 @@ export interface FetchLeaderboardParams {
 	page?: number
 	limit?: number
 	sortBy?: 'rank' | 'score' | 'username' | 'contests'
+	sortOrder?: 'asc' | 'desc'
 	country?: CountryCode
+	hackerName?: string
 }
 
 /**
@@ -152,12 +162,16 @@ export const fetchLeaderboard = async ({
 	page = 1,
 	limit = 20,
 	sortBy = 'rank',
+	sortOrder,
 	country,
+	hackerName,
 }: FetchLeaderboardParams): Promise<LeaderboardData> => {
 	try {
 		const params: Record<string, string | number> = { page, limit }
 		if (country) params.country = country
 		if (sortBy) params.sortBy = sortBy
+		if (sortOrder) params.sortOrder = sortOrder
+		if (hackerName) params.hackerName = hackerName
 
 		const response = await leaderboardClient.get<LeaderboardApiResponse>(
 			LEADERBOARD_ENDPOINTS.LIST,
@@ -169,7 +183,7 @@ export const fetchLeaderboard = async ({
 			throw new Error('Invalid response from leaderboard service')
 		}
 
-		const nested = apiData.data as { data: LeaderboardApiEntry[]; pagination: LeaderboardApiResponse['pagination'] }
+		const nested = apiData.data
 		if (!Array.isArray(nested.data)) {
 			throw new Error('Invalid response from leaderboard service')
 		}

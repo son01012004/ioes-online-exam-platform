@@ -4,7 +4,8 @@
 // Quan hệ chuẩn từ exam-service (Java):
 //   exam_sessions → proctoring_events (1:N)
 //   exam_sessions → media_captures (1:N)
-//   proctoring_events → media_captures (1:N) - tùy chọn
+// media_captures không có khóa event_id — ảnh chụp liên kết với sự kiện qua
+// metadata.mediaCapturePath của proctoring_events.
 
 const { Sequelize, DataTypes } = require('sequelize');
 const config = require('../config/');
@@ -47,15 +48,9 @@ MediaCapture.belongsTo(ExamSession, {
   as: 'examSession'
 });
 
-// 3. ProctoringEvent → MediaCapture (1:N) - tùy chọn
-ProctoringEvent.hasMany(MediaCapture, {
-  foreignKey: 'eventId',
-  as: 'captures'
-});
-MediaCapture.belongsTo(ProctoringEvent, {
-  foreignKey: 'eventId',
-  as: 'proctoringEvent'
-});
+// media_captures khong co khoa event_id trong schema exam_db (khớp entity
+// MediaCapture cua exam-service), nen khong tao quan he voi proctoring_events.
+// Anh chup duoc lien ket sang su kien qua metadata.mediaCapturePath cua event.
 
 const db = {
   sequelize,

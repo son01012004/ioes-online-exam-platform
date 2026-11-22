@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAppSelector } from '@/foundation/store/hooks';
+import { buildAuthenticatorSelection, detectPlatformAuthenticator } from '@/shared/utils/webauthn';
 
 function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
     const bytes = new Uint8Array(buffer);
@@ -53,7 +54,17 @@ const WebAuthnRegistration: React.FC = () => {
             const apiResponse = await response.json();
             const options = apiResponse.data || apiResponse;
 
-            const publicKeyCredentialCreationOptions = {
+            if (!window.PublicKeyCredential) {
+                throw new Error('Trình duyệt này không hỗ trợ WebAuthn. Hãy dùng Chrome/Edge phiên bản mới.');
+            }
+
+            // Máy có authenticator tích hợp (Windows Hello, Touch ID, khoá sinh trắc học của máy)
+            // hay không: nếu có thì yêu cầu trình duyệt dùng đúng thiết bị đó, nếu không thì
+            // để trình duyệt tự chọn (khoá bảo mật USB FIDO2).
+            const platformSupport = await detectPlatformAuthenticator();
+            const authenticatorSelection = buildAuthenticatorSelection(platformSupport);
+
+            const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions = {
                 challenge: base64UrlToArrayBuffer(options.challenge),
                 rp: options.rp,
                 user: {
@@ -62,14 +73,13 @@ const WebAuthnRegistration: React.FC = () => {
                     displayName: options.user.displayName
                 },
                 pubKeyCredParams: options.pubKeyCredParams,
-                authenticatorSelection: {
-                    authenticatorAttachment: 'platform' as AuthenticatorAttachment,
-                    residentKey: 'required' as ResidentKeyRequirement,
-                    requireResidentKey: true,
-                    userVerification: 'required' as UserVerificationRequirement
-                },
-                attestation: options.attestation,
-                timeout: options.timeout
+                excludeCredentials: (options.excludeCredentials || []).map((cred: { id: string; type?: PublicKeyCredentialType }) => ({
+                    id: base64UrlToArrayBuffer(cred.id),
+                    type: cred.type || 'public-key'
+                })),
+                authenticatorSelection,
+                attestation: options.attestation || 'none',
+                timeout: options.timeout || 60000
             };
 
             const credential = await navigator.credentials.create({
@@ -112,7 +122,13 @@ const WebAuthnRegistration: React.FC = () => {
 
         } catch (error: any) {
             console.error('WebAuthn registration error:', error);
-            alert('An error occurred during WebAuthn registration: ' + error.message);
+            const hint = error?.name === 'NotAllowedError'
+                ? 'Trình duyệt không tìm thấy khoá bảo mật nào được phép, hoặc bạn đã đóng hộp thoại. '
+                    + 'Yêu cầu: mở app tại http://localhost:4173 (localhost hoặc https), '
+                    + 'rồi bấm lại nút đăng ký để dùng khoá bảo mật của máy (Windows Hello / Touch ID) '
+                    + 'hoặc cắm khoá bảo mật USB FIDO2 (ví dụ YubiKey).'
+                : '';
+            alert('An error occurred during WebAuthn registration: ' + (hint || error.message));
         } finally {
             setWebAuthnLoading(false);
         }

@@ -44,7 +44,7 @@ db.Sequelize = Sequelize;
 // Wrap trong try-catch để tránh crash nếu models chưa tồn tại
 try {
   // Kiểm tra các models cần thiết đã được load
-  const requiredModels = ['Quiz', 'Question', 'ExamQuestion', 'QuestionOption', 'QuizSubmission', 'Answer', 'QuizRanking'];
+  const requiredModels = ['Quiz', 'Question', 'ExamQuestion', 'QuestionOption', 'QuizSubmission', 'Answer', 'QuizRanking', 'ExamSession', 'ProctoringEvent'];
   const missingModels = requiredModels.filter(modelName => !db[modelName]);
   
   if (missingModels.length > 0) {
@@ -144,6 +144,29 @@ try {
       as: 'ranking'
     });
     db.QuizRanking.belongsTo(db.QuizSubmission, {
+      foreignKey: 'submissionId'
+    });
+  }
+
+  // Proctoring: một ExamSession có nhiều ProctoringEvent
+  if (db.ExamSession && db.ProctoringEvent) {
+    db.ExamSession.hasMany(db.ProctoringEvent, {
+      foreignKey: 'sessionId',
+      as: 'events'
+    });
+    db.ProctoringEvent.belongsTo(db.ExamSession, {
+      foreignKey: 'sessionId',
+      as: 'session'
+    });
+  }
+
+  // Proctoring: một QuizSubmission có tối đa một ExamSession (liên kết khi nộp bài)
+  if (db.QuizSubmission && db.ExamSession) {
+    db.QuizSubmission.hasOne(db.ExamSession, {
+      foreignKey: 'submissionId',
+      as: 'proctoringSession'
+    });
+    db.ExamSession.belongsTo(db.QuizSubmission, {
       foreignKey: 'submissionId'
     });
   }

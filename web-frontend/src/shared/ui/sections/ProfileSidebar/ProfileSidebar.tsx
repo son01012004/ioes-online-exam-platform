@@ -1,16 +1,12 @@
 import React from 'react';
 import ProfileHeader from '../../molecules/ProfileHeader';
 import InfoCard from '../../atoms/InfoCard';
-import { UserProfile, InfoCardData } from '../../../../types/profile';
+import { UserProfile, InfoCardData } from '@/foundation/types/profile';
 import styles from './ProfilePage.module.css';
-import { 
-  Briefcase, 
-  GraduationCap, 
-  Code, 
-  Award, 
-  FolderOpen, 
-  Trophy,
-  Link,
+import {
+  Briefcase,
+  GraduationCap,
+  Code,
   Download,
   Upload
 } from 'lucide-react';
@@ -35,12 +31,7 @@ export default function ProfileSidebar({
   onEditWorkExperience,
   onEditEducation,
   onEditSkills,
-  onEditCertifications,
-  onEditProjects,
-  onEditAchievements,
-  onEditSocialLinks,
-  onUploadCV,
-  onDownloadCV
+  onUploadCV
 }: ProfileSidebarProps): JSX.Element {
   
   const formatDate = (dateString: string) => {
@@ -67,7 +58,7 @@ export default function ProfileSidebar({
     icon: <Briefcase style={{ width: '20px', height: '20px' }} />,
     content: (
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {profile.workExperience.map((exp, index) => (
+        {profile.workExperience.map((exp) => (
           <div key={exp.id} className={styles.contentCard}>
             <div style={{
               display: 'flex',

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Edit2, Trash2, Eye, Copy, Play, Upload, Archive } from 'lucide-react'
+import { Edit2, Trash2, Eye, Copy, Upload, Archive } from 'lucide-react'
 import { Exam } from '@/types/exam'
 
 interface ExamActionsProps {

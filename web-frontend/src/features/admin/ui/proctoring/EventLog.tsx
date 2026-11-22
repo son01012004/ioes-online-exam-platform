@@ -3,7 +3,7 @@ import { Violation } from '@/foundation/types/proctoring'
 import Badge from '@/features/admin/ui/common/Badge'
 import { formatDistanceToNow } from 'date-fns'
 import { vi } from 'date-fns/locale'
-import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle } from 'lucide-react'
 import '@/features/admin/ui/common/styles/table.css'
 
 interface EventLogProps {

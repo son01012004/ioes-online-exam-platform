@@ -1,20 +1,20 @@
-import React, { useState } from 'react'
-import { Plus, Download, Shuffle, FileSpreadsheet } from 'lucide-react'
+import React, { useRef, useState } from 'react'
+import { Plus, Download, Shuffle, FileSpreadsheet, Upload } from 'lucide-react'
 import { useExams } from '@/features/admin/hooks'
 import { SearchBar } from '@/features/admin/ui/common'
 import Pagination from '@/shared/ui/molecules/Pagination'
-import { ExamTable } from '@/features/admin/ui/exams'
-import { RandomExamModal, GenerateQuestionsModal } from '@/features/admin/ui/exams'
+import { ExamTable, RandomExamModal, GenerateQuestionsModal } from '@/features/admin/ui/exams'
 import {
 	AddExamModal,
 	EditExamModal,
+	ImportExamModal,
 	ImportQuestionsModal,
 	DeleteExamModal,
 	ViewExamModal
 } from '@/features/admin/ui/modals'
 import { Exam, RandomExamConfig } from '@/foundation/types'
-import { exportExamsToExcel } from '@/features/exams/utils'
-import { importQuestionsFromExcel } from '@/features/admin/api/examApi'
+import { exportExamsToExcel, importExamsFromExcel, downloadExamTemplate } from '@/features/exams/utils'
+import { importQuestionsFromExcel, createExam, generateExamQuestions } from '@/features/admin/api/examApi'
 import { toast } from '@/foundation/contexts/ToastContext'
 import '@/features/admin/ui/common/styles/common.css'
 import '@/features/admin/ui/common/styles/FormStyles.css'
@@ -30,6 +30,7 @@ export default function ExamsPage(): JSX.Element {
 		totalPages,
 		totalItems,
 		itemsPerPage,
+		setItemsPerPage,
 		sortKey,
 		sortOrder,
 		handleSort,
@@ -44,7 +45,7 @@ export default function ExamsPage(): JSX.Element {
 		unpublishExam, 
 		examTypes,
 		examDifficulties,
-		examStatuses
+		loadExams
 	} = useExams()
 
 	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
@@ -57,6 +58,11 @@ export default function ExamsPage(): JSX.Element {
 	const [isEditModalOpen, setIsEditModalOpen] = useState(false)
 	const [examToEdit, setExamToEdit] = useState<Exam | null>(null)
 	const [isImportQuestionsModalOpen, setIsImportQuestionsModalOpen] = useState(false)
+	const [isImportExamModalOpen, setIsImportExamModalOpen] = useState(false)
+	const [importExamFile, setImportExamFile] = useState<File | null>(null)
+	const [importExamPreview, setImportExamPreview] = useState<Partial<Exam>[]>([])
+	const [isImportingExams, setIsImportingExams] = useState(false)
+	const examFileInputRef = useRef<HTMLInputElement>(null)
 
 	// Xử lý xem chi tiết
 	const handleView = (exam: Exam) => {
@@ -175,6 +181,87 @@ export default function ExamsPage(): JSX.Element {
 		return await importQuestionsFromExcel(file, subject, tags)
 	}
 
+	// Chọn file Excel chứa danh sách đề thi -> parse và mở modal xem trước
+	const handleSelectExamFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const file = event.target.files?.[0]
+		event.target.value = ''
+		if (!file) return
+
+		try {
+			const parsed = await importExamsFromExcel(file)
+			setImportExamFile(file)
+			setImportExamPreview(parsed)
+			setIsImportExamModalOpen(true)
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : 'Không đọc được file Excel')
+		}
+	}
+
+	// Tạo đề thi từ dữ liệu đã xem trước, kèm sinh câu hỏi từ ngân hàng câu hỏi theo môn học
+	const confirmImportExams = async () => {
+		setIsImportingExams(true)
+		const userId = localStorage.getItem('userId') || '00000000-0000-0000-0000-000000000000'
+		const orgId = localStorage.getItem('orgId') || '00000000-0000-0000-0000-000000000000'
+
+		let created = 0
+		const failed: string[] = []
+		const warnings: string[] = []
+
+		for (const item of importExamPreview) {
+			try {
+				const newExam = await createExam({
+					orgId,
+					title: item.title || 'Đề thi import',
+					description: item.description || '',
+					durationMinutes: item.duration || 30,
+					passScore: Math.min(Math.max(item.passingScore || 50, 0), 100),
+					maxAttempts: item.maxAttempts || 3,
+					totalQuestions: item.totalQuestions || 0,
+					createdBy: userId,
+					examType: item.type || 'quiz',
+					difficulty: item.difficulty === 'easy' ? 3 : item.difficulty === 'hard' ? 8 : 5,
+					examStatus: item.status === 'published' ? 'PUBLISHED' : 'DRAFT',
+					randomizeQuestionOrder: item.shuffleQuestions !== false,
+					randomizeOptionOrder: item.shuffleQuestions !== false,
+					showCorrectAnswers: item.allowReview !== false,
+					partialScoringEnabled: false,
+					tags: item.subject ? [item.subject] : []
+				})
+				created++
+
+				// Gán câu hỏi ngẫu nhiên từ ngân hàng câu hỏi theo môn học (tag)
+				if (item.subject && item.totalQuestions) {
+					try {
+						await generateExamQuestions(newExam.id, {
+							count: item.totalQuestions,
+							tags: [item.subject]
+						})
+					} catch {
+						warnings.push(
+							`"${item.title}" đã tạo nhưng chưa gán được câu hỏi (môn "${item.subject}" chưa có câu hỏi trong ngân hàng)`
+						)
+					}
+				}
+			} catch (error) {
+				failed.push(`${item.title}: ${error instanceof Error ? error.message : 'lỗi không xác định'}`)
+			}
+		}
+
+		setIsImportingExams(false)
+		setIsImportExamModalOpen(false)
+		setImportExamPreview([])
+		setImportExamFile(null)
+		await loadExams()
+
+		if (failed.length > 0) {
+			toast.error(`Đã nhập ${created} đề thi, ${failed.length} đề lỗi: ${failed[0]}`)
+		} else if (warnings.length > 0) {
+			toast.warning(`Đã nhập ${created} đề thi. ${warnings[0]}`)
+		} else {
+			toast.success(`Đã nhập ${created} đề thi thành công`)
+		}
+	}
+
 	// Helper functions moved to modal components
 
 	return (
@@ -205,7 +292,23 @@ export default function ExamsPage(): JSX.Element {
 				/>
 
 			<div style={{ display: 'flex', gap: '12px' }}>
-				<button 
+				<input
+					ref={examFileInputRef}
+					type="file"
+					accept=".xlsx,.xls"
+					style={{ display: 'none' }}
+					onChange={handleSelectExamFile}
+				/>
+				<button
+					className="btn btn-secondary"
+					onClick={() => examFileInputRef.current?.click()}
+					disabled={isImportingExams}
+					title="Nhập đề thi từ file Excel (môn học phải đã có câu hỏi trong ngân hàng câu hỏi)"
+				>
+					<Upload size={18} />
+					{isImportingExams ? 'Đang nhập...' : 'Nhập đề thi'}
+				</button>
+				<button
 					className="btn btn-secondary"
 					onClick={() => setIsImportQuestionsModalOpen(true)}
 					title="Import câu hỏi từ file Excel vào ngân hàng câu hỏi"
@@ -342,6 +445,10 @@ export default function ExamsPage(): JSX.Element {
 					onPageChange={setCurrentPage}
 					totalItems={totalItems}
 					itemsPerPage={itemsPerPage}
+					onItemsPerPageChange={(size) => {
+						setItemsPerPage(size)
+						setCurrentPage(1)
+					}}
 				/>
 			)}
 
@@ -393,6 +500,20 @@ export default function ExamsPage(): JSX.Element {
 				isOpen={isImportQuestionsModalOpen}
 				onClose={() => setIsImportQuestionsModalOpen(false)}
 				onImport={handleImportQuestions}
+			/>
+
+			{/* Import Exams Modal */}
+			<ImportExamModal
+				isOpen={isImportExamModalOpen}
+				onClose={() => {
+					setIsImportExamModalOpen(false)
+					setImportExamPreview([])
+					setImportExamFile(null)
+				}}
+				onConfirmImport={confirmImportExams}
+				onDownloadTemplate={downloadExamTemplate}
+				importFile={importExamFile}
+				importPreview={importExamPreview}
 			/>
 
 			{/* Delete Modal */}

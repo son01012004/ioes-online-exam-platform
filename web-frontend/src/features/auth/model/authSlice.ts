@@ -1,6 +1,8 @@
 // Auth slice - re-exported from foundation/store/slices
 // This keeps the actual slice in foundation while allowing feature-level imports
 
+import type { AuthState } from '@/foundation/store/slices/authSlice';
+
 export {
   loginUser,
   registerUser,

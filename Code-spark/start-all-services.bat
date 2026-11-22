@@ -75,9 +75,6 @@ REM Start Java Microservices
 start /b cmd /c "cd services\identity-service ^&^& mvn spring-boot:run"
 echo [OK] Identity Service started on port 9000
 
-start /b cmd /c "cd services\user-service ^&^& mvn spring-boot:run"
-echo [OK] User Service started on port 9010
-
 start /b cmd /c "cd services\profile-service ^&^& mvn spring-boot:run"
 echo [OK] Profile Service started on port 9002
 

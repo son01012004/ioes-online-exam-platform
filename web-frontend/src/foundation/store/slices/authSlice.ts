@@ -1,14 +1,22 @@
-import { createSlice, PayloadAction, createAsyncThunk } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 import { login, register } from '@/features/auth/api'
-import { User, LoginCredentials } from '@/data/mocks/auth/mockAuthService'
-import type { RegisterCredentials } from '@/features/auth/api'
+import type { LoginCredentials, RegisterCredentials } from '@/features/auth/api'
 
 export type UserRole = 'admin' | 'user' | null
+
+export interface AuthUser {
+	id: string
+	email: string
+	name: string
+	role: 'admin' | 'user'
+	avatar?: string
+}
 
 export type AuthState = {
 	loggedIn: boolean
 	role: UserRole
-	user: User | null
+	user: AuthUser | null
 	loading: boolean
 	error: string | null
 }
@@ -35,16 +43,18 @@ export const loginUser = createAsyncThunk(
 			const response = await login(credentials)
 			if (response.success && response.data && response.data.user) {
 				const backendUser = response.data.user;
-				const user: User = {
+				const user: AuthUser = {
 					id: backendUser.id.toString(),
 					email: backendUser.email,
 					name: `${backendUser.firstName} ${backendUser.lastName}`.trim(),
-					role: backendUser.roles[0]?.toLowerCase() as 'admin' | 'user',
+					role: (backendUser.roles?.[0]?.toLowerCase() as 'admin' | 'user') ?? 'user',
 					avatar: backendUser.avatarUrl
 				};
 
 				localStorage.setItem('accessToken', response.data.accessToken);
-				localStorage.setItem('refreshToken', response.data.refreshToken);
+				if (response.data.refreshToken) {
+					localStorage.setItem('refreshToken', response.data.refreshToken);
+				}
 				localStorage.setItem('user', JSON.stringify(user));
 
 				return user
@@ -65,7 +75,7 @@ export const registerUser = createAsyncThunk(
 			
 			if (response.success) {
 				// Return the credentials for success case even if no user data
-				return response.user || { email: credentials.email, username: credentials.username }
+				return response.data?.user ?? { email: credentials.email, username: credentials.username }
 			} else {
 				return rejectWithValue(response.message || 'Registration failed')
 			}
@@ -121,7 +131,7 @@ const authSlice = createSlice({
 				state.loading = true
 				state.error = null
 			})
-			.addCase(loginUser.fulfilled, (state, action: PayloadAction<User>) => {
+			.addCase(loginUser.fulfilled, (state, action: PayloadAction<AuthUser>) => {
 				state.loading = false
 				state.loggedIn = true
 				state.user = action.payload
@@ -150,7 +160,7 @@ const authSlice = createSlice({
 				state.error = action.payload as string
 			})
 			// Check auth
-			.addCase(checkAuth.fulfilled, (state, action: PayloadAction<User>) => {
+			.addCase(checkAuth.fulfilled, (state, action: PayloadAction<AuthUser>) => {
 				state.loggedIn = true
 				state.user = action.payload
 				state.role = action.payload.role

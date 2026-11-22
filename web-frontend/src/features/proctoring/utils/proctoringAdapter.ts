@@ -75,6 +75,7 @@ function mapEventTypeToViolationType(eventType: string): ViolationType {
     'MULTIPLE_FACES': 'multiple_faces',
     'FACE_NOT_VISIBLE': 'face_not_visible',
     'LOOKING_AWAY': 'looking_away',
+    'GAZE_AWAY': 'looking_away',
     'AUDIO_DETECTED': 'audio_detected',
     'TALKING': 'suspicious_audio',
     'TAB_SWITCH': 'tab_switch',
@@ -100,6 +101,7 @@ function generateViolationDescription(eventType: string, metadata?: any): string
     'MULTIPLE_FACES': 'Phát hiện nhiều khuôn mặt trong khung hình',
     'FACE_NOT_VISIBLE': 'Khuôn mặt không rõ ràng',
     'LOOKING_AWAY': 'Thí sinh nhìn ra khỏi màn hình',
+    'GAZE_AWAY': 'Thí sinh liếc mắt khỏi màn hình chính',
     'AUDIO_DETECTED': 'Phát hiện âm thanh bất thường',
     'TALKING': 'Phát hiện thí sinh đang nói',
     'TAB_SWITCH': 'Thí sinh chuyển tab trình duyệt',
@@ -153,14 +155,15 @@ export function backendEventToViolation(event: BackendProctoringEvent | ApiProct
   
   // Extract evidence URL from metadata
   let evidenceUrl = backendAny.metadata?.evidenceUrl || backendAny.metadata?.evidence_url
-  
-  // If storagePath exists, convert to full URL if getMediaUrlFn provided
-  if (!evidenceUrl && backendAny.metadata?.storagePath && getMediaUrlFn) {
-    evidenceUrl = getMediaUrlFn(backendAny.metadata.storagePath)
-  } else if (!evidenceUrl && backendAny.metadata?.storagePath) {
+
+  // Backend luu duong dan anh chup trong metadata.mediaCapturePath
+  const capturePath = backendAny.metadata?.mediaCapturePath || backendAny.metadata?.storagePath
+  if (!evidenceUrl && capturePath && getMediaUrlFn) {
+    evidenceUrl = getMediaUrlFn(capturePath)
+  } else if (!evidenceUrl && capturePath) {
     // Fallback: construct URL via API Gateway
     const gatewayUrl = import.meta.env.VITE_API_BASE_URL || ''
-    evidenceUrl = `${gatewayUrl}/api/proctoring${backendAny.metadata.storagePath}`
+    evidenceUrl = `${gatewayUrl}/api/proctoring${capturePath}`
   }
   
   return {
@@ -283,7 +286,7 @@ export function mapBackendSessionsToProctoringSessions(
   eventsMap?: Record<string, (BackendProctoringEvent | ApiProctoringEvent)[]>
 ): ProctoringSession[] {
   return sessions.map(session => {
-    const sessionEvents = eventsMap?.[session.id] || session.events || []
+    const sessionEvents = eventsMap?.[session.id] || getProctoringField<(BackendProctoringEvent | ApiProctoringEvent)[]>(session, 'events', [])
     return backendSessionToProctoringSession(session, sessionEvents)
   })
 }
@@ -294,5 +297,5 @@ export function mapBackendSessionsToProctoringSessions(
 export function mapBackendEventsToViolations(
   events: (BackendProctoringEvent | ApiProctoringEvent)[]
 ): Violation[] {
-  return events.map(backendEventToViolation)
+  return events.map(event => backendEventToViolation(event))
 }

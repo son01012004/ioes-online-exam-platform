@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react'
-import { Plus, Download, Upload, FileDown } from 'lucide-react'
+import { Plus, Download, Upload } from 'lucide-react'
 import { SearchBar } from '@/features/admin/ui/common'
 import Pagination from '@/shared/ui/molecules/Pagination'
 import { UserTable } from '@/features/admin/ui/users'
@@ -22,6 +22,7 @@ export default function UsersPage(): JSX.Element {
 		totalPages,
 		totalItems,
 		itemsPerPage,
+		setItemsPerPage,
 		sortKey,
 		sortOrder,
 		handleSort,
@@ -308,6 +309,10 @@ export default function UsersPage(): JSX.Element {
 					onPageChange={setCurrentPage}
 					totalItems={totalItems}
 					itemsPerPage={itemsPerPage}
+					onItemsPerPageChange={(size) => {
+						setItemsPerPage(size)
+						setCurrentPage(1)
+					}}
 				/>
 			)}
 

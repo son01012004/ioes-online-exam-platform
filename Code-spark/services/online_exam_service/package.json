@@ -12,7 +12,13 @@
     "test:db": "node scripts/test-shared-db.js",
     "test:sync": "node scripts/test-e2e-sync.js",
     "check:proctoring": "node scripts/check-active-sessions.js",
-    "env:template": "node scripts/generate-env-template.js"
+    "env:template": "node scripts/generate-env-template.js",
+    "contract:build": "node scripts/build-contract.js",
+    "contract:verify-abi": "node scripts/verify-abi.js",
+    "contract:deploy": "node scripts/deploy-contract.js",
+    "db:migrate:blockchain": "node scripts/migrate-blockchain-records.js",
+    "test:blockchain": "node scripts/e2e-blockchain-test.js",
+    "test:blockchain:api": "node scripts/e2e-api-blockchain-test.js"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +28,7 @@
     "common-node-library": "file:../common-node",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
+    "ethers": "^6.15.0",
     "express": "^5.1.0",
     "joi": "^18.0.1",
     "jsonwebtoken": "^9.0.2",
@@ -32,6 +39,7 @@
     "socket.io": "^4.7.5"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.10",
+    "solc": "^0.8.20"
   }
 }

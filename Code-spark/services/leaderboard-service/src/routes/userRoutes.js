@@ -3,13 +3,17 @@ const router = express.Router();
 const db = require('../db/connection');
 const { optionalVerifyToken, AppException, ApiResponse } = require('common-node-library');
 
+// optionalVerifyToken là HOF: phải gọi với secretKey để tạo middleware,
+// nếu truyền trực tiếp thì next() không bao giờ được gọi và request bị treo.
+const optionalAuth = optionalVerifyToken(process.env.JWT_SECRET);
+
 const XP_PER_LEVEL = 1000;
 
 // ========================
 // USER PROGRESS APIs
 // ========================
 
-router.get('/progress/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/progress/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -40,7 +44,7 @@ router.get('/progress/:userId', optionalVerifyToken, async (req, res, next) => {
   }
 });
 
-router.post('/progress/:userId/xp', optionalVerifyToken, async (req, res, next) => {
+router.post('/progress/:userId/xp', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
     const { amount, source, description } = req.body;
@@ -113,7 +117,7 @@ router.post('/progress/:userId/xp', optionalVerifyToken, async (req, res, next) 
 // USER STATS APIs
 // ========================
 
-router.get('/stats/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/stats/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -165,7 +169,7 @@ router.get('/stats/:userId', optionalVerifyToken, async (req, res, next) => {
 // CERTIFICATE APIs
 // ========================
 
-router.get('/certificates/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/certificates/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -187,7 +191,7 @@ router.get('/certificates/:userId', optionalVerifyToken, async (req, res, next) 
   }
 });
 
-router.post('/certificates/:userId', optionalVerifyToken, async (req, res, next) => {
+router.post('/certificates/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
     const { certificateName, certificateUrl, expiresAt } = req.body;
@@ -214,7 +218,7 @@ router.post('/certificates/:userId', optionalVerifyToken, async (req, res, next)
 // EXAM STATS APIs
 // ========================
 
-router.get('/exams/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/exams/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -237,7 +241,7 @@ router.get('/exams/:userId', optionalVerifyToken, async (req, res, next) => {
   }
 });
 
-router.post('/exams/:userId', optionalVerifyToken, async (req, res, next) => {
+router.post('/exams/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
     const { examId, examName, score, maxScore, durationMinutes } = req.body;
@@ -269,7 +273,7 @@ router.post('/exams/:userId', optionalVerifyToken, async (req, res, next) => {
 // WEEKLY ACTIVITY APIs
 // ========================
 
-router.get('/activity/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/activity/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -317,7 +321,7 @@ router.get('/activity/:userId', optionalVerifyToken, async (req, res, next) => {
   }
 });
 
-router.post('/activity/:userId', optionalVerifyToken, async (req, res, next) => {
+router.post('/activity/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
     const { xpEarned, activitiesCompleted, lessonMinutes, quizScore } = req.body;
@@ -380,7 +384,7 @@ router.post('/activity/:userId', optionalVerifyToken, async (req, res, next) => 
 // USER PROFILE APIs
 // ========================
 
-router.get('/profile/:userId', optionalVerifyToken, async (req, res, next) => {
+router.get('/profile/:userId', optionalAuth, async (req, res, next) => {
   try {
     const { userId } = req.params;
 

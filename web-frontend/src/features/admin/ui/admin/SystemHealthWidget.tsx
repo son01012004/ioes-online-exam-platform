@@ -1,5 +1,5 @@
 import React from 'react'
-import { SystemHealth, ServiceHealth, DatabaseHealth, HealthStatus } from '@/types/admin'
+import { SystemHealth, HealthStatus } from '@/types/admin'
 import {
 	Server,
 	Database,

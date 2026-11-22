@@ -22,17 +22,13 @@ public class DataInitializer {
 
     private final PermissionRepository permissionRepository;
     private final RoleRepository roleRepository;
+    private final RolePermissionRepository rolePermissionRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Bean
     CommandLineRunner initData() {
         return args -> {
-            if (roleRepository.count() > 0) {
-                log.info("Data already initialized, skipping...");
-                return;
-            }
-
             log.info("Initializing default data with comprehensive microservices permissions...");
 
             // ==========================================
@@ -197,20 +193,21 @@ public class DataInitializer {
     }
 
     private Role createRoleWithPermissions(String name, String description, Set<Permission> permissions) {
-        return roleRepository.findByName(name).orElseGet(() -> {
-            Role role = Role.builder()
-                    .name(name)
-                    .description(description)
-                    .build();
-            permissions.forEach(perm -> {
-                RolePermission rp = RolePermission.builder()
+        Role role = roleRepository.findByName(name).orElseGet(() -> roleRepository.save(Role.builder()
+                .name(name)
+                .description(description)
+                .build()));
+
+        // Role đã tồn tại vẫn phải được gán đủ quyền mới (permission có thể được thêm sau này).
+        for (Permission perm : permissions) {
+            if (!rolePermissionRepository.existsByRoleIdAndPermissionId(role.getId(), perm.getId())) {
+                rolePermissionRepository.save(RolePermission.builder()
                         .role(role)
                         .permission(perm)
-                        .build();
-                role.getRolePermissions().add(rp);
-            });
-            return roleRepository.save(role);
-        });
+                        .build());
+            }
+        }
+        return role;
     }
 
     private User createUser(String username, String email, String password, String firstName, String lastName,

@@ -126,24 +126,27 @@ function getStatusLabel(status: UserStatus): string {
 	return labels[status] || status
 }
 
-function parseRole(roleString: string): UserRole | undefined {
+function parseRole(roleString?: string): UserRole | undefined {
+	if (!roleString) return undefined
 	const normalized = roleString.toLowerCase().trim()
-	
+
 	if (normalized.includes('admin') || normalized.includes('quản trị')) return 'admin'
 	if (normalized.includes('teacher') || normalized.includes('giảng viên')) return 'teacher'
 	if (normalized.includes('student') || normalized.includes('học viên')) return 'student'
 	if (normalized.includes('user') || normalized.includes('người dùng')) return 'user'
-	
+
 	return 'user'
 }
 
-function parseStatus(statusString: string): UserStatus | undefined {
+function parseStatus(statusString?: string): UserStatus | undefined {
+	if (!statusString) return undefined
 	const normalized = statusString.toLowerCase().trim()
-	
-	if (normalized.includes('active') || normalized.includes('hoạt động')) return 'active'
+
+	// Phải kiểm tra 'inactive' trước 'active' vì 'inactive' chứa chuỗi 'active'.
 	if (normalized.includes('inactive') || normalized.includes('không hoạt động')) return 'inactive'
 	if (normalized.includes('suspend') || normalized.includes('khóa')) return 'suspended'
-	
+	if (normalized.includes('active') || normalized.includes('hoạt động')) return 'active'
+
 	return 'active'
 }
 

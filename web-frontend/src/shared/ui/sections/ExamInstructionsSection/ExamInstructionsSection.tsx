@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Users, Shield, AlertTriangle, FileText } from 'lucide-react';
+import { AlertTriangle, FileText } from 'lucide-react';
 
 interface ExamInstructionsSectionProps {
   exam: {

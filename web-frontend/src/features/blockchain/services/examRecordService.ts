@@ -22,6 +22,20 @@ const EXAM_RECORD_ABI = [
 // Contract address (update after deployment)
 const EXAM_RECORD_ADDRESS = import.meta.env.VITE_EXAM_RECORD_ADDRESS || '0x0000000000000000000000000000000000000000';
 
+const ZERO_ADDRESS_PATTERN = /^0x0{40}$/i;
+
+const isHexAddress = (value: string | null | undefined): value is string =>
+	!!value && /^0x[a-fA-F0-9]{40}$/.test(value);
+
+/**
+ * Contract ExamRecord da duoc cau hinh va deploy chua.
+ * Neu chua cau hinh, frontend khong duoc doc truc tiep tren chain.
+ */
+export const isExamRecordConfigured = (): boolean =>
+	isHexAddress(EXAM_RECORD_ADDRESS) && !ZERO_ADDRESS_PATTERN.test(EXAM_RECORD_ADDRESS)
+
+export { EXAM_RECORD_ADDRESS }
+
 export interface ExamSession {
   sessionId: number;
   examId: number;

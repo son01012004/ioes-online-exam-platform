@@ -2,7 +2,6 @@
 // Uses foundation/tokenClient for all requests.
 
 import { tokenClient } from '@/foundation/api'
-import type { NormalizedError } from '@/foundation/api'
 
 // tokenClient already configured with:
 //   baseURL: VITE_API_BASE_URL/api/tokens

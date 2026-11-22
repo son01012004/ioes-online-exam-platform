@@ -62,8 +62,10 @@ async function autoGrade(submissionId) {
     }
 
     // Cập nhật Answer record trong exam_db
+    // Điểm của câu = điểm tối đa của câu (question.score) nếu đúng, ngược lại 0.
+    // Phải khớp với maxPoints ở getSubmissionResult (question.score) để hiển thị đúng.
     record.isCorrect = isCorrect;
-    record.score = isCorrect ? 1 : 0;
+    record.score = isCorrect ? (question.score || 1) : 0;
     await record.save();
 
     if (isCorrect) {

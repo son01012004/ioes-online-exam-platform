@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Star, Info, X } from 'lucide-react'
+import { Info, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import Badge from '@/shared/ui/atoms/Badge/Badge'
 import InterviewCard from '@/shared/ui/atoms/InterviewCard/InterviewCard'

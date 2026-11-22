@@ -32,12 +32,12 @@ const createSampleData = async (db) => {
     });
     console.log('ProctoringEvent mẫu đã được tạo:', proctoringEvent.toJSON());
 
-    // Tạo một MediaCapture liên quan đến ProctoringEvent
+    // Tạo một MediaCapture liên quan đến phiên thi
     const mediaCapture = await db.MediaCapture.create({
       sessionId: examSession.id,
-      eventId: proctoringEvent.id,
-      captureType: 'screenshot',
-      storagePath: `/captures/screenshots/${uuidv4()}.png`,
+      captureType: 'SCREENSHOT',
+      captureUrl: `/captures/screenshots/${uuidv4()}.png`,
+      timestamp: new Date(),
     });
     console.log('MediaCapture mẫu đã được tạo:', mediaCapture.toJSON());
 

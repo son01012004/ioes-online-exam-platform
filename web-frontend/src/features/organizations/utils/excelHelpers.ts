@@ -2,7 +2,8 @@
 
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
-import { Organization, OrganizationForm, OrganizationType, OrganizationStatus, OrganizationSize, SubscriptionPlan, SubscriptionStatus, VerificationStatus } from '@/foundation/types'
+import { Organization, OrganizationForm, OrganizationType, OrganizationStatus, OrganizationSize, VerificationStatus } from '@/foundation/types'
+import { SubscriptionPlan, SubscriptionStatus } from '@/foundation/types/organization'
 
 // Export Organizations to Excel
 export const exportOrganizationsToExcel = (organizations: Organization[], filename = 'organizations.xlsx') => {

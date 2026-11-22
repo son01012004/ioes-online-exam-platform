@@ -1,6 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertCircle, CheckCircle2, FilePlus2, Link2, Play, RefreshCcw, Send, Shield, Wallet, ListChecks } from 'lucide-react'
-import { useSelector } from 'react-redux'
+import { AlertCircle, CheckCircle2, FilePlus2, Link2, Play, RefreshCcw, Shield, Wallet, ListChecks } from 'lucide-react'
+
 import { useAppSelector } from '@/foundation/store/hooks'
 import multisigApi, {
 	ConfirmTransactionRequest,
@@ -10,7 +10,7 @@ import multisigApi, {
 	MultisigWallet,
 	SubmitTransactionRequest,
 } from '@/features/blockchain/api'
-import { parseOwners, formatWeiToEth } from '@/features/blockchain/utils/multisig'
+import { formatWeiToEth } from '@/features/blockchain/utils/multisig'
 import styles from './MultisigWalletPage.module.css'
 import WalletSummary from '@/features/blockchain/ui/WalletSummary'
 import TransactionForm, { TransactionFormValues } from '@/features/blockchain/ui/TransactionForm'

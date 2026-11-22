@@ -75,8 +75,9 @@ export default function LeaderboardPage(): JSX.Element {
         page: pagination.currentPage,
         limit: pagination.itemsPerPage,
         sortBy: sortConfig.column === 'score' ? 'score'
-          : sortConfig.column === 'totalEarned' ? 'totalEarned'
-          : 'totalSpent',
+          : sortConfig.column === 'hacker' ? 'username'
+          : sortConfig.column === 'rank' ? 'rank'
+          : 'contests',
         sortOrder: sortConfig.direction,
         country: filters.country,
         hackerName: filters.hackerName,
