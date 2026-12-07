@@ -39,8 +39,11 @@
 
 ### Yêu cầu hệ thống
 
-- **Node.js** >= 16.0.0
-- **npm** >= 8.0.0
+- **Node.js** >= 20.19 (khuyến nghị 22.x)
+- **npm** >= 10
+- **JDK** 21 (bắt buộc cho backend Spring Boot)
+- **Maven** >= 3.9
+- **Docker + Docker Compose** (Postgres, Kafka, RabbitMQ, Redis, Ganache)
 - **Camera** (để sử dụng tính năng giám sát)
 - **Browser**: Chrome 90+, Firefox 88+, Safari 14+
 - **MetaMask** (để sử dụng blockchain features)
@@ -49,26 +52,70 @@
 
 ```bash
 # Clone repository
-git clone https://github.com/vutong-coder/hoc_onl.git
-cd hoc_onl/web-frontend
+git clone https://github.com/son01012004/ioes-online-exam-platform.git
+cd ioes-online-exam-platform/web-frontend
 
 # Cài đặt dependencies
-npm install
+npm ci
 
 # Chạy development server
 npm run dev
 ```
 
-Mở trình duyệt và truy cập: `http://localhost:4173`
+Mở trình duyện và truy cập: `http://localhost:4173`
+
+### Cài đặt Backend (Spring Boot microservices)
+
+```bash
+# Build toàn bộ module
+cd Code-spark
+mvn -B package --file pom.xml
+
+# Khởi động stack (cần Docker đang chạy)
+bash scripts/start-all-services.sh
+
+# Dừng stack
+bash scripts/stop-all-services.sh
+```
+
+API Gateway: `http://localhost:8080` · Eureka: `http://localhost:9999` · Config Server: `http://localhost:8888`
+
+### Kiểm thử tự động
+
+```bash
+# Frontend — unit test (Vitest)
+cd web-frontend && npx vitest run --config vitest.config.unit.ts
+
+# Frontend — type-check + build
+npm run build:check
+
+# Backend — unit test (Maven, cần Postgres ở localhost:5433)
+cd Code-spark && mvn -B test --file pom.xml
+
+# Backend — build
+mvn -B package --file pom.xml
+```
+
+### Nghiệm thu E2E 4 actor
+
+Các script dưới `Code-spark/scripts/` chạy trên stack đã khởi động:
+
+```bash
+cd Code-spark
+bash scripts/verify-fixes.sh         # đăng nhập 4 actor + kiểm tra B1–B12
+bash scripts/smoke-regression.sh     # hồi quy các luồng chính
+bash scripts/verify-exam-flow.sh     # luồng thi trọn vẹn
+python3 scripts/check_rbac_matrix.py # ma trận phân quyền theo vai trò
+```
 
 ### Deploy Smart Contract
 
 ```bash
-# Di chuyển vào thư mục contracts
-cd contracts
+# Di chuyển vào thư mục contract
+cd Code-spark/services/token-reward-service
 
 # Cài đặt dependencies
-npm install
+npm ci
 
 # Tạo file .env từ template
 cp .env.example .env
@@ -167,76 +214,42 @@ ETHERSCAN_API_KEY=your_etherscan_api_key
 ## 📁 Cấu trúc dự án
 
 ```
-web-frontend/
-├── src/
-│   ├── admin/               # 🛠️ Admin Module (13 pages)
-│   │   ├── components/      # Admin components
-│   │   │   ├── common/      # Reusable components (Table, Modal, Badge...)
-│   │   │   ├── admin/       # Admin-specific components
-│   │   │   ├── analytics/   # Analytics components
-│   │   │   ├── exams/       # Exam management components
-│   │   │   ├── proctoring/  # Proctoring components
-│   │   │   ├── security/    # Security & blockchain components
-│   │   │   └── users/       # User management components
-│   │   ├── pages/           # Admin pages (13 pages)
-│   │   │   ├── DashboardPage.tsx
-│   │   │   ├── UsersPage.tsx
-│   │   │   ├── ExamsPage.tsx
-│   │   │   ├── ProctoringPage.tsx
-│   │   │   ├── SecurityPage.tsx
-│   │   │   ├── RewardPage.tsx
-│   │   │   └── ... (7 more pages)
-│   │   ├── hooks/           # Admin custom hooks
-│   │   ├── mock/            # Mock data for admin
-│   │   ├── types/           # Admin TypeScript types
-│   │   ├── styles/          # Admin-specific CSS
-│   │   └── routes/          # Admin routing
-│   ├── components/          # User Components
-│   │   ├── atoms/           # UI cơ bản (Button, Input, Card...)
-│   │   ├── molecules/       # Components kết hợp (ExamQuestion, Timer...)
-│   │   ├── sections/        # Các section lớn (Hero, Features...)
-│   │   └── layouts/         # Layout components (Header, Sidebar...)
-│   ├── pages/               # User Pages
-│   │   ├── LandingPage.tsx
-│   │   ├── LoginPage.tsx
-│   │   ├── ExamPreCheckPage.tsx
-│   │   ├── ExamTakingPage.tsx
-│   │   ├── ExamResultPage.tsx
-│   │   ├── RewardPage.tsx
-│   │   └── TokenTransferPage.tsx
-│   ├── hooks/               # Custom hooks
-│   │   ├── useCamera.ts
-│   │   ├── useExamTimer.ts
-│   │   ├── useTokenRewards.ts
-│   │   └── useMultisigWallet.ts
-│   ├── store/               # Redux store
-│   │   └── slices/
-│   │       ├── authSlice.ts
-│   │       ├── examSlice.ts
-│   │       └── walletSlice.ts
-│   ├── services/            # API services
-│   │   ├── examService.ts
-│   │   ├── monitorService.ts
-│   │   ├── blockchain/
-│   │   └── api/
-│   │       ├── tokenApi.ts
-│   │       └── mockData.ts
-│   ├── test/                # Testing setup
-│   │   ├── setup.ts
-│   │   └── test-utils.tsx
-│   ├── routes/              # Routing configuration
-│   ├── utils/               # Utilities & helpers
-│   └── assets/              # CSS & static files
-├── contracts/               # 🔗 Smart Contracts
-│   ├── LearnToken.sol       # ERC-20 Token contract
-│   ├── scripts/              # Deployment scripts
-│   │   ├── deploy.js
-│   │   ├── verify.js
-│   │   └── interact.js
-│   ├── hardhat.config.js     # Hardhat configuration
-│   └── DEPLOYMENT_GUIDE.md   # Deployment guide
-├── public/                   # Public assets
-└── dist/                     # Build output
+ioes-online-exam-platform/
+├── .github/workflows/ci.yml       # CI: backend Maven + frontend Vitest/TS build
+├── package.json                   # Monorepo scripts (gộp web-frontend)
+├── Code-spark/                    # 🖥️ Backend — Spring Boot microservices + Node services
+│   ├── pom.xml                    # Parent POM (JDK 21), modules: services/*
+│   ├── docker-compose.yml         # Postgres, Kafka, RabbitMQ, Redis, Ganache, Eureka
+│   ├── scripts/                   # start/stop-all-services.sh + bộ script nghiệm thu E2E
+│   ├── docs/                      # Tài liệu, prototype mobile-app, báo cáo nghiệm thu
+│   └── services/
+│       ├── discovery-service/     # Eureka Server            (:9999)
+│       ├── config-server/         # Spring Cloud Config      (:8888)
+│       ├── api-gateway/           # API Gateway + WebSocket  (:8080)
+│       ├── identity-service/      # Auth, RBAC, JWT, OAuth2  (:9000)
+│       ├── profile-service/       # Hồ sơ người dùng         (:9001)
+│       ├── course-service/        # Khóa học, chứng chỉ      (:9002)
+│       ├── exam-service/          # Bài thi, ngân hàng đề, blueprint  (:9005)
+│       ├── analytics-service/     # Thống kê, báo cáo nâng cao (:9009)
+│       ├── file-service/          # Upload / media           (:9036)
+│       ├── notification-service/  # WebSocket + SSE thông báo (:9004)
+│       ├── common-library/        # Shared DTO, entity, security
+│       ├── online_exam_service/   # Node — blockchain ExamRecord, shuffle Bloom
+│       ├── proctoring-service/    # Node — giám sát thi, Kafka events
+│       ├── ai-service/            # Node — AI proctoring, OpenRouter
+│       ├── token-reward-service/  # Node + Hardhat — ERC-20 LearnToken, RewardEscrow
+│       ├── multisig-service/      # Node — ví đa chữ ký
+│       └── copyright-service/     # Node — bảo vệ bản quyền
+└── web-frontend/                  # 🎨 Frontend — React 18 + TypeScript + Vite
+    ├── src/
+    │   ├── foundation/            # Nền tảng: router, store, hooks, types, theme, auth
+    │   ├── features/              # Tính năng theo domain (admin, exams, proctoring, rewards...)
+    │   ├── pages/                 # Route → component mapping
+    │   ├── shared/                # UI primitives + utils dùng chung
+    │   ├── widgets/               # NotificationWidget
+    │   └── setupTests.ts
+    ├── vitest.config.unit.ts      # Unit test config (jsdom)
+    └── vite.config.ts             # Dev proxy → API Gateway :8080
 ```
 
 ## 🎯 Luồng hoạt động hệ thống thi
@@ -499,7 +512,7 @@ web-frontend/
 - **React Testing Library** - Component testing utilities
 - **Jest DOM** - Custom matchers cho DOM testing
 - **Testing Library User Event** - User interaction simulation
-- **28 Tests Passing** - 100% pass rate
+- **24 Tests Passing** - 100% pass rate
 
 ### Development Tools
 - **ESLint** - Code linting với TypeScript rules
@@ -657,36 +670,38 @@ export default defineConfig({
 })
 ```
 
-### Test Coverage (28 Tests Passing)
-- **Button Component** (10 tests)
-  - Renders với children
-  - Handles click events
-  - Disabled state
-  - Loading state
-  - Variant styles (primary, secondary, outline)
-  - Size styles (sm, md, lg)
-  - Type attribute
-  - Custom className
-  - Memoization check
+### Test Coverage (24 Tests Passing)
 
-- **ExamNavigation Component** (9 tests)
-  - Renders all buttons
-  - Handler callbacks
-  - Button disable logic (first/last question)
-  - Button enable logic (middle question)
-  - Correct button rendering
-  - Memoization check
+4 test files, 24 test — tất cả đều pass:
 
-- **useCamera Hook** (9 tests)
-  - Initial state
-  - Start camera success
-  - Permission denied handling
-  - Camera not found handling
-  - Camera in use handling
-  - Stop camera
-  - Multiple start prevention
-  - Cleanup on unmount
-  - Media constraints
+- **`src/foundation/constants/proctoring.test.ts`** (11 tests)
+  - Phân loại mức độ vi phạm và hành động tương ứng
+  - Ngưỡng rủi ro theo tần suất vi phạm
+
+- **`src/shared/utils/webauthn.test.ts`** (6 tests)
+  - Parse/validate WebAuthn challenge và credential
+  - Xử lý base64url encoding
+
+- **`src/features/users/utils/excelHelpers.test.ts`** (3 tests)
+  - Parse và export danh sách user qua Excel
+
+- **`src/features/exams/utils/examExcelHelpers.test.ts`** (4 tests)
+  - Import bộ câu hỏi từ Excel, validate và chuẩn hóa dữ liệu
+
+### Test Utilities
+```typescript
+// src/setupTests.ts — thiết lập môi trường test (jsdom + jest-dom matchers)
+import '@testing-library/jest-dom'
+```
+
+### Running Tests
+```bash
+npx vitest run --config vitest.config.unit.ts   # Run all tests (CI)
+npm test                                          # Watch mode
+npm run test:ui                                   # Run với UI interface
+npm run test:coverage                             # Run với coverage report
+```
+
 
 ### Test Utilities
 ```typescript
@@ -718,7 +733,7 @@ npm test -- --watch       # Watch mode
 ## 🔧 Scripts
 
 ```bash
-npm run dev        # Start dev server (localhost:5173)
+npm run dev        # Start dev server (localhost:4173)
 npm run build      # Build cho production
 npm run preview    # Preview production build
 npm run lint       # Chạy ESLint
@@ -823,7 +838,7 @@ npm run test:coverage # Run tests với coverage
 - [x] Reward store với 50+ items
 - [x] Bank integration cho withdrawals
 - [x] Performance optimization với React.memo
-- [x] Testing setup với Vitest (28 tests)
+- [x] Testing setup với Vitest (24 tests)
 - [x] Smart contract deployment setup
 - [x] TypeScript strict types (413 lines)
 
@@ -895,7 +910,7 @@ npm run test:coverage # Run tests với coverage
 - **MetaMask Integration**: Wallet connection
 
 ### 🧪 Testing & Quality
-- **Vitest Setup**: 28 tests passing (100%)
+- **Vitest Setup**: 24 tests passing (100%)
 - **React Testing Library**: Component testing
 - **Mock Data**: Realistic development data
 - **TypeScript**: 413 lines strict types
@@ -917,7 +932,7 @@ npm run test:coverage # Run tests với coverage
 
 ### Code Quality
 - **TypeScript**: 100% type coverage
-- **Tests**: 28/28 passing (100%)
+- **Tests**: 24/24 passing (100%)
 - **Linter**: 0 errors
 - **Build**: Success (14.64s)
 - **Bundle Size**: 617.71 KB
@@ -926,7 +941,7 @@ npm run test:coverage # Run tests với coverage
 - **Admin Pages**: 13/13 (100%)
 - **User Features**: 8/8 (100%)
 - **Blockchain**: 4/4 modules (100%)
-- **Testing**: 28/28 tests (100%)
+- **Testing**: 24/24 tests (100%)
 - **Performance**: Optimized (75% improvement)
 
 ### Documentation
@@ -957,13 +972,13 @@ Dự án này được cấp phép theo giấy phép **MIT License** - xem file 
 
 ## 👥 Team
 
-- **Vũ Tống** - *Lead Developer* - [@vutong-coder](https://github.com/vutong-coder)
+- **son01012004** - *Maintainer* - [@son01012004](https://github.com/son01012004)
 
 ## 📞 Liên hệ & Hỗ trợ
 
-- **GitHub Issues**: [Create an issue](https://github.com/vutong-coder/hoc_onl/issues)
+- **GitHub Issues**: [Create an issue](https://github.com/son01012004/ioes-online-exam-platform/issues)
 - **Email**: support@nckh-exam.com
-- **Documentation**: [Wiki](https://github.com/vutong-coder/hoc_onl/wiki)
+- **Documentation**: [Wiki](https://github.com/son01012004/ioes-online-exam-platform/wiki)
 
 ## 🙏 Acknowledgments
 
@@ -980,7 +995,7 @@ Dự án này được cấp phép theo giấy phép **MIT License** - xem file 
 Dự án đã hoàn thiện với:
 - ✅ **13 Admin Pages** với đầy đủ tính năng
 - ✅ **Token ERC-20 System** với smart contract
-- ✅ **28 Tests Passing** (100% pass rate)
+- ✅ **24 Tests Passing** (100% pass rate)
 - ✅ **Performance Optimized** (75% improvement)
 - ✅ **TypeScript Strict** (413 lines types)
 - ✅ **Smart Contract Ready** để deploy
@@ -988,23 +1003,27 @@ Dự án đã hoàn thiện với:
 ### Quick Start
 ```bash
 # Frontend
-npm install && npm run dev
+cd web-frontend && npm ci && npm run dev
+
+# Backend
+cd Code-spark && mvn -B package --file pom.xml
+bash scripts/start-all-services.sh
 
 # Smart Contract
-cd contracts && npm install
+cd Code-spark/services/token-reward-service && npm ci
 npx hardhat run scripts/deploy.js --network sepolia
 ```
 
 ### Admin Access
 ```
-URL: http://localhost:5173/admin/dashboard
+URL: http://localhost:4173/admin/dashboard
 Role: admin (required)
 ```
 
 ### Token Features
 ```
-Reward Store: http://localhost:5173/reward
-Token Transfer: http://localhost:5173/token-transfer
+Reward Store: http://localhost:4173/reward
+Token Transfer: http://localhost:4173/token-transfer
 MetaMask: Required for blockchain features
 ```
 
