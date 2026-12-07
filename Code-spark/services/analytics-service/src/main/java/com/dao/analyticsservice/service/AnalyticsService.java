@@ -18,4 +18,11 @@ public interface AnalyticsService {
     DashboardResponse getDashboard();
     List<UserGrowthResponse> getUserGrowth(int days);
     SystemHealthResponse getSystemHealth();
+
+    // Phân tích nâng cao
+    PerformanceComparisonResponse getPerformanceComparison(UUID userId);
+    StudentSegmentsResponse getStudentSegments();
+    LearningGoalsResponse getLearningGoals(UUID userId);
+    BenchmarkResponse getBenchmark(UUID examId, int limit);
+    ExamReportResponse getExamReport(UUID examId);
 }

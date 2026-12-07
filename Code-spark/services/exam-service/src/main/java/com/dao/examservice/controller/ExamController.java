@@ -1,6 +1,7 @@
 package com.dao.examservice.controller;
 
 import com.dao.common.dto.ApiResponse;
+import com.dao.examservice.dto.request.BlueprintRequest;
 import com.dao.examservice.dto.request.ExamConfigRequest;
 import com.dao.examservice.dto.request.ExamCreationRequest;
 import com.dao.examservice.dto.request.ExamScheduleRequest;
@@ -13,6 +14,8 @@ import com.dao.examservice.dto.response.GeneratedQuestionsResponse;
 import com.dao.examservice.dto.response.QuestionResponse;
 import com.dao.examservice.dto.response.QuestionWithOptionsResponse;
 import com.dao.examservice.entity.Exam;
+import com.dao.examservice.entity.ExamBlueprint;
+import com.dao.examservice.entity.ExamBlueprintItem;
 import com.dao.examservice.entity.ExamTag;
 import com.dao.examservice.service.ExamService;
 import com.dao.examservice.service.QuestionService;
@@ -30,11 +33,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -107,7 +114,7 @@ public class ExamController {
     }
 
     @PutMapping("/{id}/status")
-    public ResponseEntity<ApiResponse<ExamResponse>> updateStatus(@PathVariable UUID id, @RequestBody ExamStatusUpdateRequest request) {
+    public ResponseEntity<ApiResponse<ExamResponse>> updateStatus(@PathVariable UUID id, @Valid @RequestBody ExamStatusUpdateRequest request) {
         log.info("Updating exam status: {} to {}", id, request.status);
         Exam exam = examService.updateStatus(id, request.status);
         return ResponseEntity.ok(ApiResponse.success("Exam status updated successfully", toResponse(exam)));
@@ -123,11 +130,71 @@ public class ExamController {
     @PostMapping("/{id}/generate-questions")
     public ResponseEntity<ApiResponse<GeneratedQuestionsResponse>> generate(@PathVariable UUID id, @RequestBody com.dao.examservice.dto.request.GenerateQuestionsRequest request) {
         log.info("Generating questions for exam: {}", id);
-        List<UUID> questionIds = examService.generateAndSaveQuestions(id, request);
+        QuestionService.BlueprintGenerationResult result = examService.generateAndSaveQuestions(id, request);
 
         GeneratedQuestionsResponse r = new GeneratedQuestionsResponse();
-        r.questionIds = new ArrayList<>(questionIds);
+        r.questionIds = new ArrayList<>(result.questionIds());
+        r.shortages = result.shortages();
         return ResponseEntity.ok(ApiResponse.success("Questions generated successfully", r));
+    }
+
+    /**
+     * Ma trận đề thi đang active của một đề — dùng cho báo cáo và UI hiển thị.
+     */
+    @GetMapping("/{id}/blueprint")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getBlueprint(@PathVariable UUID id) {
+        ExamBlueprint blueprint = questionService.getActiveBlueprint(id);
+        if (blueprint == null) {
+            return ResponseEntity.ok(ApiResponse.success("Exam chưa có ma trận đề thi", null));
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", blueprint.getId());
+        result.put("examId", id);
+        result.put("name", blueprint.getName());
+        result.put("totalQuestions", blueprint.getTotalQuestions());
+        result.put("shuffleQuestions", blueprint.getShuffleQuestions());
+        result.put("shuffleOptions", blueprint.getShuffleOptions());
+
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (ExamBlueprintItem item : blueprint.getItems()) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("cognitiveLevel", item.getCognitiveLevel().name());
+            entry.put("cognitiveLevelLabelVi", item.getCognitiveLevel().getLabelVi());
+            entry.put("difficultyMin", item.getDifficultyMin());
+            entry.put("difficultyMax", item.getDifficultyMax());
+            entry.put("questionCount", item.getQuestionCount());
+            entry.put("displayOrder", item.getDisplayOrder());
+            items.add(entry);
+        }
+        result.put("items", items);
+        return ResponseEntity.ok(ApiResponse.success("Lấy ma trận đề thi thành công", result));
+    }
+
+    /**
+     * Lưu ma trận đề thi (không sinh câu hỏi) — dùng để cấu hình trước rồi sinh sau.
+     */
+    @PutMapping("/{id}/blueprint")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> saveBlueprint(
+            @PathVariable UUID id,
+            @RequestBody BlueprintRequest request) {
+        UUID createdBy = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getName())) {
+            try {
+                createdBy = UUID.fromString(auth.getName());
+            } catch (IllegalArgumentException ignored) {
+                // username không phải UUID
+            }
+        }
+        ExamBlueprint blueprint = questionService.saveBlueprint(id, request, createdBy);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("id", blueprint.getId());
+        result.put("examId", id);
+        result.put("name", blueprint.getName());
+        result.put("totalQuestions", blueprint.getTotalQuestions());
+        return ResponseEntity.ok(ApiResponse.success("Lưu ma trận đề thi thành công", result));
     }
 
     @GetMapping("/{id}/questions")
@@ -283,6 +350,8 @@ public class ExamController {
         r.type = q.getType();
         r.content = q.getContent();
         r.difficulty = q.getDifficulty();
+        r.cognitiveLevel = q.getCognitiveLevel() == null ? null : q.getCognitiveLevel().name();
+        r.cognitiveLevelLabelVi = q.getCognitiveLevel() == null ? null : q.getCognitiveLevel().getLabelVi();
         r.explanation = q.getExplanation();
         r.score = q.getScore();
         r.text = q.getText();
@@ -297,6 +366,8 @@ public class ExamController {
         r.type = q.getType();
         r.content = q.getContent();
         r.difficulty = q.getDifficulty();
+        r.cognitiveLevel = q.getCognitiveLevel() == null ? null : q.getCognitiveLevel().name();
+        r.cognitiveLevelLabelVi = q.getCognitiveLevel() == null ? null : q.getCognitiveLevel().getLabelVi();
         r.explanation = q.getExplanation();
         r.score = q.getScore();
         r.text = q.getText();

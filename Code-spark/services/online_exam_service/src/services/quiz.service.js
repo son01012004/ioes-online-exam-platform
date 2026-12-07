@@ -4,11 +4,14 @@ const db = require('../models');
 const gradingService = require('./grading.service');
 const proctoringIntegrationService = require('./proctoring.integration');
 const examBlockchainService = require('./examBlockchain.service');
+const examShuffleService = require('./examShuffle.service');
+const { resolveCorrectAnswerIndex } = require('../utils/correctAnswer');
 
 // ==========================================
 // 1. IMPORT KAFKA PRODUCER ĐỂ GỬI THÔNG BÁO
 // ==========================================
 const notificationProducer = require('./notification.producer');
+const examPassedProducer = require('./examPassed.producer');
 const axios = require('axios');
 
 // Leaderboard service base URL
@@ -118,11 +121,47 @@ async function startQuiz(userId, quizId, authToken) {
       ],
     });
 
+    // ✨ Áp lại đúng thứ tự xáo trộn đã lưu của phiên này (nếu có) để thí sinh
+    // thấy đề giống hệt lúc bắt đầu, kể cả khi refresh.
+    const existingShuffle = await db.ExamSessionShuffle.findOne({
+      where: { submissionId: existingSubmission.id },
+    });
+    let optionOrder = {};
+    if (existingShuffle) {
+      optionOrder = existingShuffle.optionOrder || {};
+      quizWithDetails.questions = examShuffleService.applyOrder(
+        quizWithDetails.questions || [],
+        { questionOrder: existingShuffle.questionOrder || [] }
+      );
+    }
+
     const error = new Error('Ban da bat dau bai thi nay roi va chua hoan thanh.');
     error.submissionId = existingSubmission.id;
     error.quizDetails = quizWithDetails;
+    error.optionOrder = optionOrder;
     error.isConflict = true;
     throw error;
+  }
+
+  // Kiem tra gioi han so luot thi (max_attempts). Neu da nop du so luot thi
+  // thi sinh khong duoc tao phien moi.
+  const maxAttempts = quiz.maxAttempts;
+  if (maxAttempts != null && maxAttempts > 0) {
+    const submittedAttempts = await db.QuizSubmission.count({
+      where: {
+        studentId: userId,
+        quizId,
+        submittedAt: { [db.Sequelize.Op.ne]: null }
+      }
+    });
+
+    if (submittedAttempts >= maxAttempts) {
+      const error = new Error(
+        `Ban da hoan thanh bai thi nay roi va da dung so luot choi toi da (${maxAttempts}).`
+      );
+      error.isMaxAttempts = true;
+      throw error;
+    }
   }
 
   // Tao submission moi
@@ -159,9 +198,23 @@ async function startQuiz(userId, quizId, authToken) {
     ],
   });
 
+  // ✨ Xáo trộn thứ tự câu hỏi / đáp án theo từng phiên làm bài.
+  // Thứ tự đã sinh được lưu theo submissionId nên refresh bài vẫn giữ nguyên.
+  const { questions: orderedQuestions, optionOrder } = await examShuffleService.prepareSessionOrder({
+    submissionId: newSubmission.id,
+    quizId,
+    studentId: userId,
+    questions: quizWithDetails.questions || [],
+    quiz,
+  });
+
+  quizWithDetails.questions = orderedQuestions;
+  quizWithDetails.sessionOptionOrder = optionOrder;
+
   return {
     submissionId: newSubmission.id,
     quizDetails: quizWithDetails,
+    optionOrder,
   };
 }
 
@@ -286,6 +339,37 @@ async function submitQuiz(submissionId, answers, authHeader) {
       );
     } catch (error) {
       console.warn('Lỗi cong EXP leaderboard:', error.message);
+    }
+
+    // --- Phát sự kiện đỗ kỳ thi lên Kafka (non-blocking) ---
+    // profile-service consume topic exam.passed để cộng examsPassed và điểm cho profile.
+    try {
+      await examPassedProducer.sendExamPassed({
+        examId: submission.quizId.toString(),
+        userId: submission.studentId.toString(),
+        examTitle: quizTitle,
+        score: finalScore,
+      });
+    } catch (error) {
+      console.warn('Khong the gui su kien exam.passed (non-critical):', error.message || error);
+    }
+
+    // --- Thong bao cho hoc sinh biet da du (non-blocking) ---
+    try {
+      await notificationProducer.sendNotification({
+        recipientUserId: submission.studentId.toString(),
+        title: 'Chúc mừng bạn đã vượt qua bài thi',
+        content: `Bạn đã đạt ${finalScore} điểm bài thi "${quizTitle}".`,
+        type: 'SUCCESS',
+        severity: 'medium',
+        extraData: {
+          submissionId: submission.id.toString(),
+          quizId: submission.quizId.toString(),
+          score: finalScore.toString(),
+        },
+      });
+    } catch (error) {
+      console.warn('Khong the gui thong bao nop bai (non-critical):', error.message || error);
     }
   }
 
@@ -420,7 +504,7 @@ async function getSubmissionStatus(submissionId, userId) {
     include: [{
       model: db.Quiz,
       as: 'quiz',
-      attributes: ['id', 'title', 'description', 'durationMinutes', 'timeLimitMinutes']
+      attributes: ['id', 'title', 'description', 'durationMinutes']
     }]
   });
 
@@ -445,7 +529,7 @@ async function getSubmissionStatus(submissionId, userId) {
       id: submission.quiz.id,
       title: submission.quiz.title,
       description: submission.quiz.description,
-      durationMinutes: submission.quiz.durationMinutes || submission.quiz.timeLimitMinutes,
+      durationMinutes: submission.quiz.durationMinutes,
     } : null
   };
 }
@@ -575,10 +659,11 @@ async function getSubmissionResult(submissionId, userId) {
 
     // Options tu JSONB content
     if (question.content && typeof question.content === 'object' && Array.isArray(question.content.options)) {
+      const correctIndex = resolveCorrectAnswerIndex(question.content.correctAnswer, question.content.options);
       optionsArray = question.content.options.map((optText, idx) => ({
         id: `${question.id}-opt-${idx}`,
         text: optText,
-        isCorrect: idx === question.content.correctAnswer,
+        isCorrect: correctIndex >= 0 && idx === correctIndex,
       }));
     } else if (question.options && question.options.length > 0) {
       optionsArray = question.options.map(opt => ({
@@ -753,7 +838,8 @@ async function syncQuizFromCourseService(quizData) {
         optionsForSync = contentData.options;
       }
       if (contentData.correctAnswer !== undefined) {
-        correctAnswerIndex = contentData.correctAnswer;
+        // correctAnswer có thể là chỉ số số hoặc ký hiệu chữ ("A") => quy về index.
+        correctAnswerIndex = resolveCorrectAnswerIndex(contentData.correctAnswer, optionsForSync);
       }
     }
     

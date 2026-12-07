@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.Set;
@@ -31,6 +32,13 @@ public class QuestionController {
         return ResponseEntity.ok(toResponse(q));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<QuestionResponse> update(@PathVariable UUID id,
+                                                   @RequestBody QuestionCreationRequest request) {
+        Question q = questionService.update(id, request);
+        return ResponseEntity.ok(toResponse(q));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         questionService.delete(id);
@@ -41,13 +49,23 @@ public class QuestionController {
     public ResponseEntity<List<QuestionResponse>> search(
             @RequestParam(required = false) List<String> tags,
             @RequestParam(required = false) Integer minDifficulty,
-            @RequestParam(required = false) Integer maxDifficulty) {
+            @RequestParam(required = false) Integer maxDifficulty,
+            @RequestParam(required = false) String cognitiveLevel) {
         QuestionSearchRequest req = new QuestionSearchRequest();
         if (tags != null) req.tags = new java.util.HashSet<>(tags);
         req.minDifficulty = minDifficulty;
         req.maxDifficulty = maxDifficulty;
+        req.cognitiveLevel = cognitiveLevel;
         List<Question> results = questionService.search(req);
         return ResponseEntity.ok(results.stream().map(this::toResponse).collect(Collectors.toList()));
+    }
+
+    /**
+     * Thống kê mức độ nhận thức Bloom trong ngân hàng câu hỏi.
+     */
+    @GetMapping("/cognitive-levels")
+    public ResponseEntity<Map<String, Object>> cognitiveLevels() {
+        return ResponseEntity.ok(questionService.getCognitiveLevelStats());
     }
 
     @PostMapping("/generate")
@@ -73,6 +91,8 @@ public class QuestionController {
         r.type = q.getType();
         r.content = q.getContent();
         r.difficulty = q.getDifficulty();
+        r.cognitiveLevel = q.getCognitiveLevel() == null ? null : q.getCognitiveLevel().name();
+        r.cognitiveLevelLabelVi = q.getCognitiveLevel() == null ? null : q.getCognitiveLevel().getLabelVi();
         r.explanation = q.getExplanation();
         r.score = q.getScore();
         r.text = q.getText();

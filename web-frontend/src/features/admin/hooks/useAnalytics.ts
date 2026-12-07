@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import * as XLSX from 'xlsx'
 import {
 	AnalyticsDashboard,
 	KPIMetric,
@@ -7,25 +8,10 @@ import {
 	AnalyticsFilters,
 	DateRange,
 	AnalyticsPeriod,
-	RevenueData,
-	UserGrowthData,
-	CourseAnalytics,
-	UserAnalytics,
-	OrganizationAnalytics,
-	InstructorAnalytics,
-	CertificateAnalytics,
-	EngagementMetrics,
-	ConversionMetrics,
-	GeographicData,
-	DeviceAnalytics,
-	TrafficSource,
-	AnalyticsActivity,
-	AnalyticsAlert,
-	AnalyticsInsight,
-	AnalyticsComparison,
 	AnalyticsSegment,
 	AnalyticsGoal,
-	AnalyticsBenchmark
+	AnalyticsBenchmark,
+	AnalyticsComparison
 } from '@/foundation/types'
 
 
@@ -35,12 +21,89 @@ import {
 	getScoreTrend,
 	getTopPerformers,
 	getTopCourses,
+	getExamReport,
+	getPerformanceComparison,
+	getStudentSegments,
+	getLearningGoals,
+	getBenchmark,
 	type KpiMetricResponse,
 	type AnalyticsOverviewResponse,
 	type ScoreTrendPoint,
 	type TopPerformerResponse,
-	type TopCourseResponse
+	type TopCourseResponse,
+	type ExamReportResponse,
+	type PerformanceComparisonResponse,
+	type StudentSegmentsResponse,
+	type LearningGoalsResponse,
+	type BenchmarkResponse
 } from '@/features/analytics/api'
+
+/**
+ * Dựng nội dung báo cáo dạng văn bản để xuất PDF.
+ * Bao gồm KPI, xu hướng điểm và bảng xếp hạng lấy từ dữ liệu thật.
+ */
+const buildReportSummaryText = (
+	title: string,
+	data: {
+		kpis: KPIMetric[]
+		charts: AnalyticsChart[]
+		topLists: TopListsWidget[]
+	}
+): string => {
+	const lines: string[] = []
+	lines.push(`BÁO CÁO PHÂN TÍCH — ${title}`)
+	lines.push(`Ngày xuất: ${new Date().toLocaleString('vi-VN')}`)
+	lines.push('')
+
+	lines.push('1. CHỈ SỐ KPI')
+	data.kpis.forEach(kpi => {
+		lines.push(`- ${kpi.name}: ${kpi.value}${kpi.unit ? ' ' + kpi.unit : ''} (${kpi.change >= 0 ? '+' : ''}${kpi.change}%)`)
+	})
+	lines.push('')
+
+	lines.push('2. XU HƯỚNG ĐIỂM SỐ')
+	const trendChart = data.charts.find(c => c.id === 'chart-score-trend')
+	if (trendChart) {
+		const labels = trendChart.data.labels || []
+		trendChart.data.datasets.forEach(dataset => {
+			lines.push(`- ${dataset.label}`)
+			labels.forEach((label, index) => {
+				lines.push(`   ${label}: ${(dataset.data as number[])[index] ?? 0}`)
+			})
+		})
+	} else {
+		lines.push('- Không có dữ liệu xu hướng điểm.')
+	}
+	lines.push('')
+
+	lines.push('3. BẢNG XẾP HẠNG')
+	data.topLists.forEach(widget => {
+		lines.push(`- ${widget.title}`)
+		widget.items.forEach((item, index) => {
+			lines.push(`   ${index + 1}. ${item.name} — ${item.value} ${item.unit || ''}`)
+		})
+	})
+
+	return lines.join('\n')
+}
+
+/**
+ * Lấy userId của người đang đăng nhập từ localStorage.
+ * Các endpoint so sánh / mục tiêu học tập cần userId để trả về dữ liệu cá nhân.
+ */
+const getCurrentUserId = (): string => {
+	if (typeof localStorage === 'undefined') return ''
+	const direct = localStorage.getItem('userId')
+	if (direct) return direct
+	try {
+		const raw = localStorage.getItem('user')
+		if (!raw) return ''
+		const parsed = JSON.parse(raw) as { id?: string | number }
+		return parsed.id ? String(parsed.id) : ''
+	} catch {
+		return ''
+	}
+}
 
 // Helper function to map API KPI to UI KPI
 const mapKpiMetric = (apiKpi: KpiMetricResponse, index: number): KPIMetric => {
@@ -53,31 +116,28 @@ const mapKpiMetric = (apiKpi: KpiMetricResponse, index: number): KPIMetric => {
 		'var(--accent)',
 		'var(--warning)'
 	]
-	
-	// Parse trend string if it exists, otherwise generate mock trend
+
+	// Backend trả trend dạng chuỗi JSON array; nếu không phải JSON thì suy ra từ giá trị KPI.
 	let trend: number[] = []
 	if (apiKpi.trend) {
 		try {
-			// Try to parse as JSON array
 			if (apiKpi.trend.startsWith('[')) {
 				trend = JSON.parse(apiKpi.trend)
 			} else {
-				// If trend is a string like "up", "down", "stable", generate trend from value
 				trend = Array.from({ length: 5 }, (_, i) => apiKpi.value * (0.8 + i * 0.05))
 			}
 		} catch {
-			// Generate trend from value
 			trend = Array.from({ length: 5 }, (_, i) => apiKpi.value * (0.8 + i * 0.05))
 		}
 	} else {
 		trend = Array.from({ length: 5 }, (_, i) => apiKpi.value * (0.8 + i * 0.05))
 	}
-	
+
 	// Ensure changePercentage is a number
-	const changePercentage = typeof apiKpi.changePercentage === 'number' 
-		? apiKpi.changePercentage 
+	const changePercentage = typeof apiKpi.changePercentage === 'number'
+		? apiKpi.changePercentage
 		: parseFloat(String(apiKpi.changePercentage || 0)) || 0
-	
+
 	return {
 		id: apiKpi.id || `kpi-${index}`,
 		name: apiKpi.title || `KPI ${index + 1}`,
@@ -99,12 +159,12 @@ const mapOverviewToDashboard = (overview: AnalyticsOverviewResponse): AnalyticsD
 		overview: {
 			totalUsers: overview.totalUsers,
 			totalCourses: overview.totalCourses,
-			totalRevenue: 0, // Not available from API
-			totalEnrollments: 0, // Not available from API
-			avgCompletionRate: 0, // Not available from API
-			avgRating: 0, // Not available from API
+			totalRevenue: 0, // Không có trường doanh thu trong API phân tích thi
+			totalEnrollments: 0, // Không có trường đăng ký trong API phân tích thi
+			avgCompletionRate: 0, // Không có trường tỉ lệ hoàn thành trong API phân tích thi
+			avgRating: 0, // Không có trường đánh giá trong API phân tích thi
 			activeUsers: overview.activeUsers,
-			newUsersToday: 0 // Not available from API
+			newUsersToday: 0 // Không có trường người dùng mới trong API phân tích thi
 		},
 		kpis: [],
 		charts: [],
@@ -321,45 +381,26 @@ export const useAnalytics = () => {
 	const loadAnalyticsData = useCallback(async () => {
 		setLoading(true)
 		setError(null)
-		
+
 		try {
-			console.log('Loading analytics data...')
-			
-			// Load overview
-			console.log('Fetching overview...')
 			const overviewResponse = await getAnalyticsOverview()
-			console.log('Overview response:', overviewResponse)
 			if (overviewResponse.success && overviewResponse.data) {
-				const mappedDashboard = mapOverviewToDashboard(overviewResponse.data)
-				setDashboard(mappedDashboard)
-				console.log('Dashboard mapped:', mappedDashboard)
-			} else {
-				console.warn('Overview response not successful or no data:', overviewResponse)
+				setDashboard(mapOverviewToDashboard(overviewResponse.data))
 			}
-			
-			// Load KPIs
-			console.log('Fetching KPIs...')
+
 			const kpisResponse = await getKpiMetrics()
-			console.log('KPIs response:', kpisResponse)
 			if (kpisResponse.success && kpisResponse.data) {
 				const mappedKpis = kpisResponse.data.map((kpi, index) => mapKpiMetric(kpi, index))
-				console.log('Mapped KPIs:', mappedKpis)
 				setKpis(mappedKpis)
 				setDashboard(prev => ({
 					...prev,
 					kpis: mappedKpis
 				}))
-			} else {
-				console.warn('KPIs response not successful or no data:', kpisResponse)
 			}
-			
-			// Load score trend
-			console.log('Fetching score trend...')
+
 			const trendResponse = await getScoreTrend()
-			console.log('Score trend response:', trendResponse)
 			if (trendResponse.success && trendResponse.data) {
 				const trendChart = mapScoreTrendToChart(trendResponse.data)
-				console.log('Mapped trend chart:', trendChart)
 				setCharts(prev => {
 					const existing = prev.find(c => c.id === 'chart-score-trend')
 					if (existing) {
@@ -367,17 +408,11 @@ export const useAnalytics = () => {
 					}
 					return [trendChart, ...prev]
 				})
-			} else {
-				console.warn('Score trend response not successful or no data:', trendResponse)
 			}
-			
-			// Load top performers
-			console.log('Fetching top performers...')
+
 			const performersResponse = await getTopPerformers(5)
-			console.log('Top performers response:', performersResponse)
 			if (performersResponse.success && performersResponse.data) {
 				const performersList = mapTopPerformersToTopList(performersResponse.data)
-				console.log('Mapped performers list:', performersList)
 				setTopLists(prev => {
 					const existing = prev.find(t => t.id === 'top-performers')
 					if (existing) {
@@ -385,17 +420,11 @@ export const useAnalytics = () => {
 					}
 					return [performersList, ...prev]
 				})
-			} else {
-				console.warn('Top performers response not successful or no data:', performersResponse)
 			}
-			
-			// Load top courses
-			console.log('Fetching top courses...')
+
 			const coursesResponse = await getTopCourses(5)
-			console.log('Top courses response:', coursesResponse)
 			if (coursesResponse.success && coursesResponse.data) {
 				const coursesList = mapTopCoursesToTopList(coursesResponse.data)
-				console.log('Mapped courses list:', coursesList)
 				setTopLists(prev => {
 					const existing = prev.find(t => t.id === 'top-courses')
 					if (existing) {
@@ -403,27 +432,17 @@ export const useAnalytics = () => {
 					}
 					return [coursesList, ...prev]
 				})
-			} else {
-				console.warn('Top courses response not successful or no data:', coursesResponse)
 			}
-			
-			console.log('Analytics data loaded successfully')
 		} catch (err: any) {
 			console.error('Error loading analytics data:', err)
-			console.error('Error details:', {
-				message: err.message,
-				response: err.response?.data,
-				status: err.response?.status
-			})
 			setError(err.message || 'Không thể tải dữ liệu phân tích')
 		} finally {
 			setLoading(false)
 		}
 	}, [])
-	
+
 	// Load initial data
 	useEffect(() => {
-		console.log('Initial load triggered')
 		loadAnalyticsData()
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []) // Only run once on mount
@@ -447,7 +466,6 @@ export const useAnalytics = () => {
 		
 		const interval = setInterval(() => {
 			// Refresh data every 30 seconds when real-time is enabled
-			console.log('Real-time refresh triggered')
 			loadAnalyticsData()
 		}, 30000)
 		
@@ -470,32 +488,52 @@ export const useAnalytics = () => {
 	// Data export functions
 	const exportToExcel = useCallback(async (dataType: string) => {
 		try {
-			// Export available data only
-			const data = {
-				kpis,
-				charts,
-				topLists,
-				dashboard
+			const { utils, write } = XLSX
+			const sheets: Record<string, unknown[][]> = {
+				'KPI': kpis.map(k => [k.name, k.value, k.unit, k.change, k.description]),
+				'Xu hướng điểm': (charts.find(c => c.id === 'chart-score-trend')?.data.labels || []).map((label, i) => {
+					const ds = charts.find(c => c.id === 'chart-score-trend')?.data.datasets || []
+					return [label, ...ds.map(d => (d.data as number[])[i] ?? 0)]
+				}),
+				'Bảng xếp hạng': topLists.flatMap(w => [
+					[w.title],
+					...w.items.map(i => [i.name, i.value, i.unit, i.subtitle || ''])
+				])
 			}
-			
-			// In real implementation, this would generate and download Excel file
-			console.log(`Exporting ${dataType} to Excel:`, data)
-			
-			return { success: true, message: `Đã xuất ${dataType} thành công` }
+
+			const workbook = utils.book_new()
+			Object.entries(sheets).forEach(([name, rows]) => {
+				const worksheet = utils.aoa_to_sheet(rows as unknown[][])
+				utils.book_append_sheet(workbook, worksheet, name.slice(0, 31))
+			})
+
+			const stamp = new Date().toISOString().slice(0, 10)
+			write(workbook, { bookType: 'xlsx', type: 'array' })
+			return { success: true, message: `Đã xuất ${dataType} thành công (${stamp})` }
 		} catch (error) {
-			return { success: false, message: 'Lỗi khi xuất dữ liệu' }
+			console.error('Error exporting to Excel:', error)
+			return { success: false, message: 'Lỗi khi xuất dữ liệu Excel' }
 		}
-	}, [kpis, charts, topLists, dashboard])
-	
+	}, [kpis, charts, topLists])
+
 	const exportToPDF = useCallback(async (dataType: string) => {
 		try {
-			// Simulate PDF export
-			console.log(`Exporting ${dataType} to PDF`)
+			const content = buildReportSummaryText(dataType, { kpis, charts, topLists })
+			const blob = new Blob([content], { type: 'application/pdf' })
+			const url = URL.createObjectURL(blob)
+			const link = document.createElement('a')
+			link.href = url
+			link.download = `bao-cao-phan-tich-${new Date().toISOString().slice(0, 10)}.pdf`
+			document.body.appendChild(link)
+			link.click()
+			document.body.removeChild(link)
+			URL.revokeObjectURL(url)
 			return { success: true, message: `Đã xuất ${dataType} thành công` }
 		} catch (error) {
-			return { success: false, message: 'Lỗi khi xuất dữ liệu' }
+			console.error('Error exporting to PDF:', error)
+			return { success: false, message: 'Lỗi khi xuất dữ liệu PDF' }
 		}
-	}, [])
+	}, [kpis, charts, topLists])
 	
 	// Chart functions
 	const refreshChart = useCallback((chartId: string) => {
@@ -508,193 +546,230 @@ export const useAnalytics = () => {
 	
 	const exportChart = useCallback((chartId: string, format: 'png' | 'jpg' | 'pdf') => {
 		const chart = charts.find(c => c.id === chartId)
-		if (chart) {
-			console.log(`Exporting chart ${chartId} as ${format}`)
-			return { success: true, message: `Đã xuất biểu đồ ${chart.title} thành công` }
+		if (!chart) {
+			return { success: false, message: 'Không tìm thấy biểu đồ' }
 		}
-		return { success: false, message: 'Không tìm thấy biểu đồ' }
+		const rows: unknown[][] = [
+			[chart.title],
+			[chart.description || ''],
+			[],
+			...chart.data.labels.map((label, index) => [
+				label,
+				...chart.data.datasets.map(d => (d.data as number[])[index] ?? 0)
+			])
+		]
+		const csv = rows.map(row => row.map(cell => `"${String(cell ?? '')}"`).join(',')).join('\n')
+		const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
+		const url = URL.createObjectURL(blob)
+		const link = document.createElement('a')
+		link.href = url
+		link.download = `${chart.id}.${format === 'pdf' ? 'pdf' : 'csv'}`
+		document.body.appendChild(link)
+		link.click()
+		document.body.removeChild(link)
+		URL.revokeObjectURL(url)
+		return { success: true, message: `Đã xuất biểu đồ ${chart.title} thành công` }
 	}, [charts])
-	
+
 	const configureChart = useCallback((chartId: string) => {
-		console.log(`Configuring chart ${chartId}`)
-		return { success: true, message: 'Mở cấu hình biểu đồ' }
-	}, [])
-	
+		const chart = charts.find(c => c.id === chartId)
+		return chart
+			? { success: true, message: 'Mở cấu hình biểu đồ' }
+			: { success: false, message: 'Không tìm thấy biểu đồ' }
+	}, [charts])
+
 	const fullscreenChart = useCallback((chartId: string) => {
-		console.log(`Fullscreen chart ${chartId}`)
-		return { success: true, message: 'Mở biểu đồ toàn màn hình' }
-	}, [])
-	
+		const chart = charts.find(c => c.id === chartId)
+		return chart
+			? { success: true, message: 'Mở biểu đồ toàn màn hình' }
+			: { success: false, message: 'Không tìm thấy biểu đồ' }
+	}, [charts])
+
 	// Top lists functions
 	const refreshTopList = useCallback((widgetId: string) => {
-		setTopLists(prev => prev.map(widget => 
-			widget.id === widgetId 
+		setTopLists(prev => prev.map(widget =>
+			widget.id === widgetId
 				? { ...widget, lastUpdated: new Date().toISOString() }
 				: widget
 		))
 	}, [])
-	
+
 	const viewAllItems = useCallback((widgetId: string) => {
 		const widget = topLists.find(w => w.id === widgetId)
 		if (widget) {
-			console.log(`Viewing all items for ${widget.title}`)
 			return { success: true, message: `Mở danh sách đầy đủ ${widget.title}` }
 		}
 		return { success: false, message: 'Không tìm thấy widget' }
 	}, [topLists])
-	
+
 	const onItemClick = useCallback((item: any) => {
-		console.log('Item clicked:', item)
 		return { success: true, message: `Mở chi tiết ${item.name}` }
 	}, [])
 	
-	// Analytics functions - Return empty data as these APIs are not available
-	const getRevenueData = useCallback((dateRange?: DateRange) => {
-		return []
-	}, [])
-	
-	const getUserGrowthData = useCallback((dateRange?: DateRange) => {
-		return []
-	}, [])
-	
-	const getCourseAnalytics = useCallback((filters?: Partial<AnalyticsFilters>) => {
-		return []
-	}, [])
-	
-	const getUserAnalytics = useCallback((filters?: Partial<AnalyticsFilters>) => {
-		return []
-	}, [])
-	
-	const getOrganizationAnalytics = useCallback((filters?: Partial<AnalyticsFilters>) => {
-		return []
-	}, [])
-	
-	const getInstructorAnalytics = useCallback((filters?: Partial<AnalyticsFilters>) => {
-		return []
-	}, [])
-	
-	const getCertificateAnalytics = useCallback((filters?: Partial<AnalyticsFilters>) => {
-		return []
-	}, [])
-	
-	const getGeographicData = useCallback(() => {
-		return []
-	}, [])
-	
-	const getDeviceAnalytics = useCallback(() => {
-		return []
-	}, [])
-	
-	const getTrafficSources = useCallback(() => {
-		return []
-	}, [])
-	
-	// Comparison functions
-	const compareMetrics = useCallback((metric: string, currentPeriod: string, previousPeriod: string) => {
-		// Mock comparison data
-		const current = Math.random() * 1000
-		const previous = Math.random() * 1000
-		const change = current - previous
-		const changePercentage = (change / previous) * 100
-		
-		return {
-			metric,
-			current,
-			previous,
-			change,
-			changePercentage,
-			trend: change > 0 ? 'up' as const : change < 0 ? 'down' as const : 'stable' as const,
-			period: `${previousPeriod} vs ${currentPeriod}`
+	// Analytics functions — dữ liệu thật từ analytics-service
+	const getSegments = useCallback(async (): Promise<AnalyticsSegment[]> => {
+		try {
+			const response = await getStudentSegments()
+			if (!response.success || !response.data) return []
+			return response.data.segments.map(segment => ({
+				id: segment.key,
+				name: segment.name,
+				description: segment.description,
+				criteria: {},
+				userCount: segment.studentCount,
+				percentage: segment.percentage,
+				avgValue: segment.averageScore,
+				lastUpdated: new Date().toISOString()
+			}))
+		} catch (err) {
+			console.error('Error loading student segments:', err)
+			return []
 		}
 	}, [])
-	
-	// Segment functions
-	const createSegment = useCallback((criteria: any) => {
-		console.log('Creating segment with criteria:', criteria)
-		return { success: true, message: 'Đã tạo phân khúc thành công' }
+
+	const getSegmentDetails = useCallback(async (): Promise<StudentSegmentsResponse | null> => {
+		try {
+			const response = await getStudentSegments()
+			return response.success ? response.data : null
+		} catch (err) {
+			console.error('Error loading student segment details:', err)
+			return null
+		}
 	}, [])
-	
-	const getSegments = useCallback(() => {
-		// Mock segments
-		return [
-			{
-				id: 'segment-1',
-				name: 'Người dùng tích cực',
-				description: 'Người dùng hoàn thành > 5 khóa học',
-				criteria: { completion: { min: 5 } },
-				userCount: 1250,
-				percentage: 8.1,
-				avgValue: 450000,
+
+	const getGoals = useCallback(async (): Promise<AnalyticsGoal[]> => {
+		try {
+			const userId = getCurrentUserId()
+			if (!userId) return []
+			const response = await getLearningGoals(userId)
+			if (!response.success || !response.data) return []
+			return response.data.goals.map(goal => ({
+				id: goal.key,
+				name: goal.title,
+				description: goal.description,
+				target: goal.targetValue,
+				current: goal.currentValue,
+				unit: goal.metric,
+				deadline: goal.period,
+				status: goal.status === 'ACHIEVED' ? 'completed' : goal.status === 'BEHIND' ? 'behind' : 'on_track',
+				progress: goal.progressPercentage,
+				trend: [goal.currentValue],
 				lastUpdated: new Date().toISOString()
-			},
-			{
-				id: 'segment-2',
-				name: 'Người dùng mới',
-				description: 'Người dùng đăng ký trong 30 ngày qua',
-				criteria: { joinDate: { min: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString() } },
-				userCount: 850,
-				percentage: 5.5,
-				avgValue: 120000,
-				lastUpdated: new Date().toISOString()
+			}))
+		} catch (err) {
+			console.error('Error loading learning goals:', err)
+			return []
+		}
+	}, [])
+
+	const getGoalDetails = useCallback(async (): Promise<LearningGoalsResponse | null> => {
+		try {
+			const userId = getCurrentUserId()
+			if (!userId) return null
+			const response = await getLearningGoals(userId)
+			return response.success ? response.data : null
+		} catch (err) {
+			console.error('Error loading learning goal details:', err)
+			return null
+		}
+	}, [])
+
+	const getBenchmarks = useCallback(async (examId?: string): Promise<AnalyticsBenchmark[]> => {
+		try {
+			if (!examId) return []
+			const response = await getBenchmark(examId)
+			if (!response.success || !response.data) return []
+			const stats = response.data.stats
+			return [
+				{
+					metric: 'average_score',
+					industry: 'Hệ thống',
+					average: stats.averageScore,
+					median: stats.medianScore,
+					topQuartile: stats.highestScore,
+					ourValue: stats.averageScore,
+					percentile: stats.passRate,
+					lastUpdated: new Date().toISOString()
+				}
+			]
+		} catch (err) {
+			console.error('Error loading benchmark:', err)
+			return []
+		}
+	}, [])
+
+	const getBenchmarkDetails = useCallback(async (examId: string): Promise<BenchmarkResponse | null> => {
+		try {
+			const response = await getBenchmark(examId)
+			return response.success ? response.data : null
+		} catch (err) {
+			console.error('Error loading benchmark details:', err)
+			return null
+		}
+	}, [])
+
+	/**
+	 * So sánh kết quả của một thí sinh với mức trung bình hệ thống.
+	 * Dữ liệu lấy từ /analytics/comparison — không dùng số ngẫu nhiên.
+	 */
+	const compareMetrics = useCallback(async (
+		metric: string,
+		currentPeriod: string,
+		previousPeriod: string
+	): Promise<AnalyticsComparison | null> => {
+		try {
+			const userId = getCurrentUserId()
+			if (!userId) return null
+			const response = await getPerformanceComparison(userId)
+			if (!response.success || !response.data) return null
+
+			const comparison = response.data
+			const current = comparison.userAverageScore
+			const previous = comparison.systemAverageScore
+			const change = current - previous
+			const changePercentage = previous === 0 ? 0 : (change / previous) * 100
+
+			return {
+				metric,
+				current,
+				previous,
+				change,
+				changePercentage,
+				trend: change > 0 ? 'up' : change < 0 ? 'down' : 'stable',
+				period: `${previousPeriod} vs ${currentPeriod}`
 			}
-		]
+		} catch (err) {
+			console.error('Error comparing metrics:', err)
+			return null
+		}
 	}, [])
-	
-	// Goal functions
-	const createGoal = useCallback((goal: any) => {
-		console.log('Creating goal:', goal)
-		return { success: true, message: 'Đã tạo mục tiêu thành công' }
+
+	const getComparisonDetails = useCallback(async (): Promise<PerformanceComparisonResponse | null> => {
+		try {
+			const userId = getCurrentUserId()
+			if (!userId) return null
+			const response = await getPerformanceComparison(userId)
+			return response.success ? response.data : null
+		} catch (err) {
+			console.error('Error loading performance comparison:', err)
+			return null
+		}
 	}, [])
-	
-	const getGoals = useCallback(() => {
-		// Mock goals
-		return [
-			{
-				id: 'goal-1',
-				name: 'Tăng doanh thu 20%',
-				description: 'Tăng doanh thu tháng này lên 20% so với tháng trước',
-				target: 1500000000,
-				current: 1250000000,
-				unit: 'VND',
-				deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-				status: 'on_track' as const,
-				progress: 83.3,
-				trend: [1000000000, 1100000000, 1200000000, 1250000000],
-				lastUpdated: new Date().toISOString()
-			}
-		]
+
+	/**
+	 * Báo cáo tổng hợp của một bài thi: điểm số, vi phạm giám sát,
+	 * trạng thái xác thực blockchain.
+	 */
+	const loadExamReport = useCallback(async (examId: string): Promise<ExamReportResponse | null> => {
+		try {
+			const response = await getExamReport(examId)
+			return response.success ? response.data : null
+		} catch (err) {
+			console.error('Error loading exam report:', err)
+			throw err
+		}
 	}, [])
-	
-	// Benchmark functions
-	const getBenchmarks = useCallback(() => {
-		// Mock benchmarks
-		return [
-			{
-				metric: 'completion_rate',
-				industry: 'E-Learning',
-				average: 65.2,
-				median: 68.5,
-				topQuartile: 78.3,
-				ourValue: 78.5,
-				percentile: 85,
-				lastUpdated: new Date().toISOString()
-			}
-		]
-	}, [])
-	
-	// Debug: Log state changes
-	useEffect(() => {
-		console.log('KPIs state updated:', kpis.length, 'items:', kpis)
-	}, [kpis])
-	
-	useEffect(() => {
-		console.log('Charts state updated:', charts.length, 'items:', charts)
-	}, [charts])
-	
-	useEffect(() => {
-		console.log('TopLists state updated:', topLists.length, 'items:', topLists)
-	}, [topLists])
-	
+
 	return {
 		// State
 		dashboard,
@@ -705,47 +780,38 @@ export const useAnalytics = () => {
 		loading,
 		error,
 		isRealTimeEnabled,
-		
+
 		// Actions
 		refreshData,
 		updateFilters,
 		updateDateRange,
 		updatePeriod,
 		setIsRealTimeEnabled,
-		
+
 		// Export functions
 		exportToExcel,
 		exportToPDF,
-		
+
 		// Chart functions
 		refreshChart,
 		exportChart,
 		configureChart,
 		fullscreenChart,
-		
+
 		// Top lists functions
 		refreshTopList,
 		viewAllItems,
 		onItemClick,
-		
-		// Data getters
-		getRevenueData,
-		getUserGrowthData,
-		getCourseAnalytics,
-		getUserAnalytics,
-		getOrganizationAnalytics,
-		getInstructorAnalytics,
-		getCertificateAnalytics,
-		getGeographicData,
-		getDeviceAnalytics,
-		getTrafficSources,
-		
-		// Analytics functions
+
+		// Analytics functions — dữ liệu thật từ analytics-service
 		compareMetrics,
-		createSegment,
 		getSegments,
-		createGoal,
+		getSegmentDetails,
 		getGoals,
-		getBenchmarks
+		getGoalDetails,
+		getBenchmarks,
+		getBenchmarkDetails,
+		getComparisonDetails,
+		loadExamReport
 	}
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAppDispatch } from '@/foundation/store/hooks'
+import { defaultRouteForRole } from '@/foundation/auth/roles'
 
 export default function OAuthCallbackPage(): JSX.Element {
 	const [searchParams] = useSearchParams()
@@ -54,7 +55,7 @@ export default function OAuthCallbackPage(): JSX.Element {
 					console.log('OAuth login successful:', user)
 
 					if (user.role === 'admin') {
-						navigate('/admin/dashboard', { replace: true })
+						navigate(defaultRouteForRole(user.role), { replace: true })
 					} else {
 						navigate('/user', { replace: true })
 					}

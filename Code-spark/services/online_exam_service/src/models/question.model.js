@@ -32,6 +32,12 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: true,
     },
+    // Mức độ nhận thức theo thang đo Bloom (REMEMBER / UNDERSTAND / APPLY / ANALYZE)
+    cognitiveLevel: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      field: 'cognitive_level'
+    },
     explanation: {
       type: DataTypes.TEXT,
       allowNull: true,

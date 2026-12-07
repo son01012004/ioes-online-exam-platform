@@ -4,6 +4,8 @@ const cors = require('cors');
 
 const config = require('./src/config');
 const proctoringRoutes = require('./src/routes/proctoring.routes');
+const db = require('./src/models');
+const aiService = require('./src/services/ai.service');
 
 const app = express();
 
@@ -24,6 +26,27 @@ app.use('/api/proctoring', proctoringRoutes);
 
 app.get('/', (req, res) => {
   res.json({ status: 'Proctoring Service is running' });
+});
+
+// Health endpoint chuẩn để probe được bằng HTTP thuần (đồng bộ với
+// token-reward / ai-service / leaderboard).
+app.get('/health', async (req, res) => {
+  let database = 'DOWN';
+  try {
+    await db.sequelize.authenticate();
+    database = 'UP';
+  } catch (error) {
+    database = `DOWN: ${error.message}`;
+  }
+
+  const ai = await aiService.checkHealth();
+  res.status(ai ? 200 : 503).json({
+    service: 'proctoring-service',
+    status: ai ? 'UP' : 'DEGRADED',
+    database,
+    aiService: ai ? 'UP' : 'DOWN',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 app.get('/ws', (req, res) => {

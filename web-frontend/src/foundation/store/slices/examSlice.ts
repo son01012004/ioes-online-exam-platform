@@ -84,7 +84,7 @@ export const fetchExamDetails = createAsyncThunk<
 );
 
 export const startExamSession = createAsyncThunk<
-	{ sessionId: string; startTime: string }, // Return type
+	{ sessionId: string; startTime: string; questions?: ExamQuestion[] }, // Return type
 	string, // Argument type (examId)
 	{ rejectValue: string }
 >(
@@ -278,9 +278,13 @@ const examSlice = createSlice({
       .addCase(fetchExamDetails.fulfilled, (state, action) => {
         state.status = 'idle';
         state.currentExam = action.payload;
-        state.questions = action.payload.questions;
         state.timeRemaining = action.payload.duration * 60; // convert to seconds
         state.error = null;
+        // Không ghi đè danh sách câu hỏi nếu phiên đã bắt đầu: bản đã xáo trộn
+        // theo phiên (lấy từ startExamSession) phải được giữ nguyên.
+        if (!state.session) {
+          state.questions = action.payload.questions;
+        }
       })
       .addCase(fetchExamDetails.rejected, (state, action) => {
         state.status = 'error';
@@ -301,6 +305,14 @@ const examSlice = createSlice({
           status: 'active'
         };
         state.startTime = Date.now();
+        // Server trả về đề đã xáo trộn theo phiên — dùng bản này để thí sinh
+        // thấy đúng thứ tự đã lưu (kể cả khi refresh).
+        if (action.payload.questions?.length) {
+          state.questions = action.payload.questions;
+          if (state.currentExam) {
+            state.currentExam = { ...state.currentExam, questions: action.payload.questions };
+          }
+        }
         state.status = 'pre-check';
       })
       .addCase(startExamSession.rejected, (state, action) => {

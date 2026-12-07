@@ -22,7 +22,7 @@ import java.util.Map;
 public class NotificationService {
 
     private final NotificationRepository repository;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public NotificationDto save(NotificationMessage message) {

@@ -5,9 +5,12 @@ const tokenController = require('../controllers/tokenController');
 const redeemController = require('../controllers/redeemController');
 const walletController = require('../controllers/walletController');
 const db = require('../models');
-const { verifyToken } = require('common-node-library');
+const { verifyToken, checkPermission } = require('common-node-library');
 
 const authMiddleware = verifyToken(process.env.JWT_SECRET);
+// Các route /admin/* chỉ dành cho quản trị viên: verifyToken chỉ kiểm token hợp lệ,
+// chưa kiểm quyền ⇒ học viên đăng nhập vẫn đọc được số liệu quản trị.
+const adminMiddleware = checkPermission('ADMIN');
 
 router.post('/grant', authMiddleware, tokenController.grantTokenHandler);
 router.post('/spend', authMiddleware, tokenController.spendTokenHandler);
@@ -73,7 +76,7 @@ router.get('/gifts/:id', async (req, res) => {
     }
 });
 
-router.get('/admin/transactions', authMiddleware, async (req, res) => {
+router.get('/admin/transactions', authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1;
         const limit = parseInt(req.query.limit) || 50;
@@ -107,7 +110,7 @@ router.get('/admin/transactions', authMiddleware, async (req, res) => {
     }
 });
 
-router.get('/admin/stats', authMiddleware, async (req, res) => {
+router.get('/admin/stats', authMiddleware, adminMiddleware, async (req, res) => {
     try {
         console.log('[ADMIN STATS] Request received');
 
@@ -170,7 +173,7 @@ router.get('/admin/stats', authMiddleware, async (req, res) => {
     }
 });
 
-router.get('/admin/top-users', authMiddleware, async (req, res) => {
+router.get('/admin/top-users', authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const limit = parseInt(req.query.limit) || 10;
 
@@ -209,7 +212,7 @@ router.get('/admin/top-users', authMiddleware, async (req, res) => {
     }
 });
 
-router.get('/admin/rule-performance', authMiddleware, async (req, res) => {
+router.get('/admin/rule-performance', authMiddleware, adminMiddleware, async (req, res) => {
     try {
         const allRewards = await db.Reward.findAll({
             where: {

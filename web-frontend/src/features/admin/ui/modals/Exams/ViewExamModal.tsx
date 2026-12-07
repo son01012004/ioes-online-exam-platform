@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
-import { FileText, Target, User, Settings, CheckCircle, XCircle } from 'lucide-react'
+import { FileText, Target, User, Settings, CheckCircle, XCircle, Brain } from 'lucide-react'
+import { getExamBlueprint, type ExamBlueprint } from '@/features/exams/api'
 
 interface ViewExamModalProps {
 	isOpen: boolean
@@ -13,6 +14,25 @@ const ViewExamModal: React.FC<ViewExamModalProps> = ({
 	onClose,
 	exam
 }) => {
+	const [blueprint, setBlueprint] = useState<ExamBlueprint | null>(null)
+
+	// Nạp ma trận đề thi (nếu có) để hiển thị phân bổ mức độ nhận thức
+	useEffect(() => {
+		if (!isOpen || !exam?.id) {
+			setBlueprint(null)
+			return
+		}
+		let cancelled = false
+		getExamBlueprint(exam.id)
+			.then(data => {
+				if (!cancelled) setBlueprint(data)
+			})
+			.catch(() => {
+				if (!cancelled) setBlueprint(null)
+			})
+		return () => { cancelled = true }
+	}, [isOpen, exam?.id])
+
 	if (!exam) return null
 
 	const getStatusLabel = (status: string) => {
@@ -119,6 +139,44 @@ const ViewExamModal: React.FC<ViewExamModalProps> = ({
 						</div>
 					</div>
 				</div>
+
+				{/* Blueprint / Ma trận mức độ nhận thức */}
+				{blueprint && blueprint.items.length > 0 && (
+					<div className="modal-detail-section">
+						<div className="section-title">
+							<Brain />
+							<h4>Ma trận mức độ nhận thức (Bloom)</h4>
+						</div>
+						<div className="modal-info-pairs">
+							<div className="modal-info-pair">
+								<div className="info-label">Tên ma trận</div>
+								<div className="info-value">{blueprint.name}</div>
+							</div>
+							<div className="modal-info-pair">
+								<div className="info-label">Tổng số câu</div>
+								<div className="info-value">{blueprint.totalQuestions} câu</div>
+							</div>
+						</div>
+						<table className="report-table" style={{ width: '100%', marginTop: '12px' }}>
+							<thead>
+								<tr>
+									<th>Mức độ nhận thức</th>
+									<th>Độ khó</th>
+									<th>Số câu</th>
+								</tr>
+							</thead>
+							<tbody>
+								{blueprint.items.map((item, index) => (
+									<tr key={`${item.cognitiveLevel}-${index}`}>
+										<td>{item.cognitiveLevelLabelVi}</td>
+										<td>{item.difficultyMin} - {item.difficultyMax}</td>
+										<td>{item.questionCount}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				)}
 
 				{/* Creator Information */}
 				<div className="modal-detail-section">

@@ -141,7 +141,7 @@ async function initialize() {
     }
 
     try {
-        provider = new ethers.JsonRpcProvider(process.env.WEB3_PROVIDER_URL);
+        provider = new ethers.JsonRpcProvider(process.env.WEB3_PROVIDER_URL, undefined, { batchMaxCount: 1 });
         const tokenAddress = normalizeAddress(process.env.CONTRACT_ADDRESS);
         const depositAddress = normalizeAddress(process.env.REWARD_DEPOSIT_ADDRESS);
         tokenContract = new ethers.Contract(tokenAddress, tokenArtifact.abi, provider);

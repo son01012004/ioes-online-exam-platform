@@ -44,7 +44,7 @@ db.Sequelize = Sequelize;
 // Wrap trong try-catch để tránh crash nếu models chưa tồn tại
 try {
   // Kiểm tra các models cần thiết đã được load
-  const requiredModels = ['Quiz', 'Question', 'ExamQuestion', 'QuestionOption', 'QuizSubmission', 'Answer', 'QuizRanking', 'ExamSession', 'ProctoringEvent'];
+  const requiredModels = ['Quiz', 'Question', 'ExamQuestion', 'QuestionOption', 'QuizSubmission', 'Answer', 'QuizRanking', 'ExamSession', 'ProctoringEvent', 'ExamSessionShuffle'];
   const missingModels = requiredModels.filter(modelName => !db[modelName]);
   
   if (missingModels.length > 0) {
@@ -167,6 +167,17 @@ try {
       as: 'proctoringSession'
     });
     db.ExamSession.belongsTo(db.QuizSubmission, {
+      foreignKey: 'submissionId'
+    });
+  }
+
+  // Xáo trộn: một QuizSubmission có tối đa một bản ghi thứ tự xáo trộn
+  if (db.QuizSubmission && db.ExamSessionShuffle) {
+    db.QuizSubmission.hasOne(db.ExamSessionShuffle, {
+      foreignKey: 'submissionId',
+      as: 'sessionShuffle'
+    });
+    db.ExamSessionShuffle.belongsTo(db.QuizSubmission, {
       foreignKey: 'submissionId'
     });
   }

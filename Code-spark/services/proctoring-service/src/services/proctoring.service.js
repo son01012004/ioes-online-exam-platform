@@ -496,6 +496,19 @@ async function saveDetectionsAsEvents({ sessionId, examId, studentId, detections
 
       savedEvents.push(savedEvent);
 
+      // Đẩy sự kiện giám sát lên Kafka cho dashboard giám thị (analytics-service)
+      try {
+        const { sendProctoringEvent } = require('./proctoringEvent.producer');
+        await sendProctoringEvent({
+          sessionId: session.id,
+          eventType,
+          eventData: customData,
+          timestamp: savedEvent.timestamp,
+        });
+      } catch (kafkaError) {
+        console.warn('[ProctoringService] Không thể gửi sự kiện proctoring-events lên Kafka', kafkaError);
+      }
+
       // Đẩy cảnh báo vi phạm tới sinh viên + giám thị qua WebSocket
       try {
         const { getIO } = require('../config/websocket');
@@ -954,6 +967,19 @@ async function sendWarning(sessionId, { sentBy, message } = {}) {
       eventData: JSON.stringify(customData), // Ép thành String để lưu vào cột TEXT
       timestamp: new Date() // Java bắt buộc có trường này
     });
+
+    // Đẩy sự kiện giám sát lên Kafka cho dashboard giám thị (analytics-service)
+    try {
+      const { sendProctoringEvent } = require('./proctoringEvent.producer');
+      await sendProctoringEvent({
+        sessionId: sessionId,
+        eventType: 'ADMIN_WARNING',
+        eventData: customData,
+        timestamp: warningEvent.timestamp,
+      });
+    } catch (kafkaError) {
+      console.warn('[ProctoringService] Không thể gửi sự kiện proctoring-events lên Kafka', kafkaError);
+    }
 
     try {
       const { getIO } = require('../config/websocket');

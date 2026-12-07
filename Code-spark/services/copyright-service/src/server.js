@@ -41,7 +41,8 @@ class MicroservicesServer {
      */
     initializeMiddleware() {
         this.app.use((req, res, next) => {
-            console.log('Incoming Headers:', req.headers);
+            // Không log toàn bộ header: chứa Authorization token.
+            console.log(`${req.method} ${req.originalUrl}`);
             next();
         });
 
@@ -168,8 +169,13 @@ class MicroservicesServer {
         this.app.use((error, req, res, next) => {
             console.error('Global error handler:', error);
 
-            const statusCode = error.statusCode || 500;
-            const message = config.server.env === 'development' ? error.message : 'Internal server error';
+            // AppException của common-node-library đặt status (không phải statusCode).
+            const statusCode = error.statusCode || error.status || 500;
+            const isAppException = Boolean(error.status || error.statusCode);
+            // Lỗi nghiệp vụ (AppException) luôn trả về message thật; lỗi hệ thống thì che ở production.
+            const message = isAppException || config.server.env === 'development'
+                ? error.message
+                : 'Internal server error';
 
             res.status(statusCode).json({
                 error: message,

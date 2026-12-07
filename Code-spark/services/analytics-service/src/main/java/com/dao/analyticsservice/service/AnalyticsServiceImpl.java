@@ -31,6 +31,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     private final ProctoringEventRepository proctoringEventRepository;
     private final IdentityServiceClient identityServiceClient;
     private final CourseServiceClient courseServiceClient;
+    private final AdvancedAnalyticsService advancedAnalyticsService;
+    private final ExamResultSyncService examResultSyncService;
 
     private static final String[] CHART_COLORS = {
         "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6",
@@ -109,6 +111,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
 
     @Override
     public AnalyticsOverviewResponse getAnalyticsOverview() {
+        // Nạp bài nộp mới vào exam_results để số liệu tổng quan luôn cập nhật.
+        examResultSyncService.syncIfStale();
         try {
             long totalExamSubmissions = examResultRepository.count();
             long distinctExams = examResultRepository.countDistinctByExamIdIsNotNull();
@@ -326,6 +330,31 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     }
 
     // ========== NEW DASHBOARD METHODS ==========
+
+    @Override
+    public PerformanceComparisonResponse getPerformanceComparison(UUID userId) {
+        return advancedAnalyticsService.getPerformanceComparison(userId);
+    }
+
+    @Override
+    public StudentSegmentsResponse getStudentSegments() {
+        return advancedAnalyticsService.getStudentSegments();
+    }
+
+    @Override
+    public LearningGoalsResponse getLearningGoals(UUID userId) {
+        return advancedAnalyticsService.getLearningGoals(userId);
+    }
+
+    @Override
+    public BenchmarkResponse getBenchmark(UUID examId, int limit) {
+        return advancedAnalyticsService.getBenchmark(examId, limit);
+    }
+
+    @Override
+    public ExamReportResponse getExamReport(UUID examId) {
+        return advancedAnalyticsService.getExamReport(examId);
+    }
 
     @Override
     public DashboardResponse getDashboard() {

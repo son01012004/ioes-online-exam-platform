@@ -29,7 +29,7 @@ async function startQuiz(req, res) {
     const result = await quizService.startQuiz(userId, quizId, authHeader);
 
     // Map quiz details để che giấu đáp án và format đúng
-    const mappedQuizDetails = toQuizDetailResponse(result.quizDetails);
+    const mappedQuizDetails = toQuizDetailResponse(result.quizDetails, null, result.optionOrder);
 
     // Trả về kết quả thành công cho Frontend
     res.status(200).json({
@@ -52,10 +52,23 @@ async function startQuiz(req, res) {
       });
     }
 
+    // Đã hết lượt thi (maxAttempts) => không cho tạo phiên mới
+    if (error.isMaxAttempts) {
+      return res.status(400).json({
+        success: false,
+        error: error.message,
+        message: error.message
+      });
+    }
+
     // Kiểm tra nếu đã bắt đầu nhưng chưa hoàn thành (cho phép tiếp tục)
-    if (error.message.includes('Bạn đã bắt đầu bài thi này rồi')) {
-      // Map quiz details để che giấu đáp án
-      const mappedQuizDetails = error.quizDetails ? toQuizDetailResponse(error.quizDetails) : null;
+    // Service đánh dấu cờ isConflict; so khớp message chỉ là dự phòng.
+    if (error.isConflict || error.message.includes('Bạn đã bắt đầu bài thi này rồi')
+        || error.message.includes('Ban da bat dau bai thi nay roi')) {
+      // Map quiz details để che giấu đáp án (áp lại thứ tự xáo trộn của đúng phiên này)
+      const mappedQuizDetails = error.quizDetails
+        ? toQuizDetailResponse(error.quizDetails, null, error.optionOrder)
+        : null;
 
       // Nếu là lỗi nghiệp vụ đã biết, trả về 409 Conflict với submission ID và quiz details
       return res.status(409).json({
@@ -213,7 +226,7 @@ async function getSubmissionStatus(req, res) {
             include: [{
                 model: db.Quiz,
                 as: 'quiz',
-                attributes: ['id', 'title', 'description', 'durationMinutes', 'timeLimitMinutes']
+                attributes: ['id', 'title', 'description', 'durationMinutes']
             }]
         });
 
@@ -243,7 +256,7 @@ async function getSubmissionStatus(req, res) {
                     id: submission.quiz.id,
                     title: submission.quiz.title,
                     description: submission.quiz.description,
-                    durationMinutes: submission.quiz.durationMinutes || submission.quiz.timeLimitMinutes,
+                    durationMinutes: submission.quiz.durationMinutes,
                 } : null
             }
         });

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/foundation/store/hooks'
 import { Settings, LogOut } from 'lucide-react'
 import { logoutUser } from '@/foundation/store'
+import { ROLE_LABELS } from '@/foundation/auth/roles'
 import Logo from '@/shared/ui/atoms/Logo'
 import { NotificationBell } from '@/widgets/NotificationWidget'
 import styles from './Header.module.css'
@@ -43,7 +44,7 @@ export default function Header(): JSX.Element {
 									{user?.name || 'Người quản trị'}
 								</p>
 								<p className={styles.userRole}>
-									{user?.role === 'admin' ? 'Quản trị viên' : 'Người dùng'}
+									{user?.role ? ROLE_LABELS[user.role] : 'Người dùng'}
 								</p>
 							</div>
 						</div>

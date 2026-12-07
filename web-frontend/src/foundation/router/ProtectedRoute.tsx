@@ -1,10 +1,13 @@
 import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAppSelector } from '@/foundation/store'
+import type { AppRole } from '@/foundation/auth/roles'
+import { defaultRouteForRole } from '@/foundation/auth/roles'
 
 interface ProtectedRouteProps {
 	children: React.ReactNode
-	requiredRole?: 'admin' | 'user'
+	/** Danh sách vai trò được phép truy cập. */
+	requiredRole?: AppRole | AppRole[]
 	fallbackPath?: string
 }
 
@@ -22,10 +25,11 @@ export default function ProtectedRoute({
 	}
 
 	// Role-based access control
-	if (requiredRole && role !== requiredRole) {
-		// Redirect to appropriate dashboard based on user's role
-		const redirectPath = role === 'admin' ? '/admin/dashboard' : '/user'
-		return <Navigate to={redirectPath} replace />
+	if (requiredRole) {
+		const allowed = Array.isArray(requiredRole) ? requiredRole : [requiredRole]
+		if (!role || !allowed.includes(role)) {
+			return <Navigate to={defaultRouteForRole(role)} replace />
+		}
 	}
 
 	return <>{children}</>

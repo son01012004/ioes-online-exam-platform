@@ -549,7 +549,7 @@ export default function ProctoringPage(): JSX.Element {
 				onRequestStream={requestStream}
 				onSessionClick={handleSessionClick}
 				title="Camera trực tiếp từ thí sinh đang hoạt động"
-				subtitle={activeRoster.length ? 'Danh sách dựa trên /api/proctoring/active-sessions' : 'Danh sách dựa trên dữ liệu proctoring'}
+				subtitle={activeRoster.length ? 'Danh sách dựa trên /api/proctoring/sessions' : 'Danh sách dựa trên dữ liệu proctoring'}
 			/>
 
 			{/* Detail Modal */}

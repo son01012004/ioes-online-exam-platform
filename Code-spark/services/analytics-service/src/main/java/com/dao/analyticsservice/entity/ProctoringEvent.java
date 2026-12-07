@@ -1,17 +1,23 @@
 package com.dao.analyticsservice.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * Sự kiện giám sát trong exam_db.proctoring_events.
+ * Bảng này gắn với exam_sessions qua session_id (không có exam_id/submission_id).
+ *
+ * <p>timestamp/created_at là cột {@code timestamp with time zone} nên ánh xạ sang
+ * {@link Instant} để giữ đúng mốc thời gian, tránh lệch do múi giờ của JVM.
+ */
 @Entity
 @Table(name = "proctoring_events")
 @Data
@@ -20,16 +26,20 @@ import java.util.UUID;
 public class ProctoringEvent {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private UUID id;
 
-    private LocalDateTime createdAt;
+    @Column(name = "session_id")
+    private UUID sessionId;
 
+    @Column(name = "event_type")
     private String eventType;
 
-    private String eventData; // Can be a JSON string with more details
+    @Column(name = "event_data", columnDefinition = "text")
+    private String eventData;
 
-    private UUID examId;
+    @Column(name = "timestamp")
+    private Instant timestamp;
 
-    private UUID submissionId;
+    @Column(name = "created_at")
+    private Instant createdAt;
 }

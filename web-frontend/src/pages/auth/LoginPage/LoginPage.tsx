@@ -10,6 +10,7 @@ import { validateEmail, validatePassword } from '@/features/auth/utils/authValid
 import { useFormValidation } from '@/features/auth/hooks/useFormValidation'
 import { detectPlatformAuthenticator } from '@/shared/utils/webauthn'
 import { loginUser, clearError } from '@/foundation/store/slices/authSlice'
+import { defaultRouteForRole } from '@/foundation/auth/roles'
 import styles from './LoginPage.module.css'
 import authFormStyles from './AuthForm.module.css'
 
@@ -61,11 +62,7 @@ export default function LoginPage(): JSX.Element {
 	// Redirect based on role after successful login
 	useEffect(() => {
 		if (loggedIn) {
-			if (role === 'admin') {
-				navigate('/admin/dashboard')
-			} else if (role === 'user') {
-				navigate('/user')
-			}
+			navigate(defaultRouteForRole(role))
 		}
 	}, [loggedIn, role, navigate])
 

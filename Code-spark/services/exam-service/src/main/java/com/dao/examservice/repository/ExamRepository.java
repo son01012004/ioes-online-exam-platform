@@ -143,6 +143,14 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
     @Query("SELECT e FROM Exam e WHERE e.id = :id AND e.deletedAt IS NULL")
     Optional<Exam> findByIdWithTags(@Param("id") UUID id);
 
+    /**
+     * Find exam by ID including soft-deleted ones.
+     * Dùng cho endpoint khôi phục đề thi sau khi đã xóa mềm.
+     */
+    @EntityGraph(attributePaths = {"tags"})
+    @Query("SELECT e FROM Exam e WHERE e.id = :id")
+    Optional<Exam> findByIdIncludingDeleted(@Param("id") UUID id);
+
     // ==================== Entity Graph for Lazy Collections (tags, registrations) ====================
 
     /**

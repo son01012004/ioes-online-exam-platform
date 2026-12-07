@@ -71,7 +71,7 @@ const config = {
     web3: {
         // Support both WEB3_* and BLOCKCHAIN_* env names
         providerUrl: process.env.WEB3_PROVIDER_URL || process.env.BLOCKCHAIN_RPC_URL || 'http://localhost:7545',
-        accountPrivateKey: process.env.ACCOUNT_PRIVATE_KEY || process.env.BLOCKCHAIN_PRIVATE_KEY || '0x4f3edf983ac636a65a842ce7c78d9aa706d3b113bce9c46f30d7d21715b23b1d',
+        accountPrivateKey: process.env.ACCOUNT_PRIVATE_KEY || process.env.BLOCKCHAIN_PRIVATE_KEY || '',
         chainId: parseInt(process.env.BLOCKCHAIN_CHAIN_ID || process.env.WEB3_CHAIN_ID, 10) || 1337
     },
     fileUpload: {

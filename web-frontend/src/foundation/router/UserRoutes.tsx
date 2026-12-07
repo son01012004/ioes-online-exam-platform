@@ -5,7 +5,11 @@ import AuthLayout from '@/shared/ui/layouts/AuthLayout'
 import UserLayout from '@/shared/ui/layouts/UserLayout'
 import AdminRoutes from '@/foundation/router/AdminRoutes'
 import ProtectedRoute from '@/foundation/router/ProtectedRoute'
+import { STAFF_ROLES } from '@/foundation/auth/roles'
+import type { AppRole } from '@/foundation/auth/roles'
 import { checkAuth } from '@/foundation/store/slices/authSlice'
+
+const ALL_ROLES: AppRole[] = ['admin', 'teacher', 'proctor', 'user']
 
 // Auth pages
 import LoginPage from '@/pages/auth/LoginPage'
@@ -75,7 +79,7 @@ export default function UserRoutes(): JSX.Element {
 				<Route path="/oauth/callback" element={<OAuthCallbackPage />} />
 
 				<Route path="/admin/*" element={
-					<ProtectedRoute requiredRole="admin">
+					<ProtectedRoute requiredRole={STAFF_ROLES}>
 						<AdminRoutes />
 					</ProtectedRoute>
 				} />
@@ -83,7 +87,7 @@ export default function UserRoutes(): JSX.Element {
 				<Route path="/" element={<LandingPage />} />
 
 				<Route path="/user/*" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<UserLayout />
 					</ProtectedRoute>
 				}>
@@ -111,33 +115,33 @@ export default function UserRoutes(): JSX.Element {
 				</Route>
 
 				<Route path="/exam/:examId/pre-check" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<ExamPreCheckPage />
 					</ProtectedRoute>
 				} />
 				<Route path="/exam/:examId/take" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<ExamTakingPage />
 					</ProtectedRoute>
 				} />
 				<Route path="/exam/:examId/result" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<ExamResultPage />
 					</ProtectedRoute>
 				} />
 				<Route path="/exam/stopped" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<ExamStoppedPage />
 					</ProtectedRoute>
 				} />
 				<Route path="/exam/:examId/detail" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<ExamDetailPage />
 					</ProtectedRoute>
 				} />
 
 				<Route path="/user/courses/:courseId/learn" element={
-					<ProtectedRoute requiredRole="user">
+					<ProtectedRoute requiredRole={ALL_ROLES}>
 						<CourseLearnPage />
 					</ProtectedRoute>
 				} />

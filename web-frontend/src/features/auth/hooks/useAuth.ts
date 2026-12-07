@@ -13,6 +13,7 @@ import {
   clearError,
 } from '@/features/auth/model/authSlice';
 import type { LoginCredentials, RegisterCredentials } from '@/features/auth/api/authApi';
+import { isStaffRole } from '@/foundation/auth/roles';
 
 export function useAuth() {
   const dispatch = useAppDispatch();
@@ -56,6 +57,10 @@ export function useAuth() {
     // Helpers
     isAdmin: userRole === 'admin',
     isUser: userRole === 'user',
+    isTeacher: userRole === 'teacher',
+    isProctor: userRole === 'proctor',
+    /** Nhân viên trong nhà trường — được phép vào khu vực quản trị. */
+    isStaff: isStaffRole(userRole),
   };
 }
 

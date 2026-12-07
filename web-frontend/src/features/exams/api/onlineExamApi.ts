@@ -69,7 +69,11 @@ export interface StartQuizResponse {
 	message: string
 	data: {
 		submissionId: string
-		quizDetails: Quiz
+		// Server trả về đề đã xáo trộn theo phiên (thứ tự câu + thứ tự đáp án).
+		questions?: Question[]
+		title?: string
+		description?: string
+		timeLimitMinutes?: number
 	}
 }
 

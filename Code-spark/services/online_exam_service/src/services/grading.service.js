@@ -2,6 +2,8 @@
 
 const db = require('../models');
 const notificationProducer = require('./notification.producer');
+const { resolveCorrectAnswerIndex } = require('../utils/correctAnswer');
+
 /**
  * Chấm điểm tự động cho một bài làm đã nộp.
  * exam_db: answers được lưu vào bảng answers (submitQuiz tạo trước).
@@ -47,9 +49,11 @@ async function autoGrade(submissionId) {
     // Đáp án đúng từ JSONB content (exam-service import)
     if (question.content && typeof question.content === 'object') {
       if (question.content.correctAnswer !== undefined && Array.isArray(question.content.options)) {
-        const correctIndex = question.content.correctAnswer;
-        const correctOptionId = `${question.id}-opt-${correctIndex}`;
-        isCorrect = record.selectedAnswer === correctOptionId;
+        const correctIndex = resolveCorrectAnswerIndex(question.content.correctAnswer, question.content.options);
+        if (correctIndex >= 0) {
+          const correctOptionId = `${question.id}-opt-${correctIndex}`;
+          isCorrect = record.selectedAnswer === correctOptionId;
+        }
       }
     }
 

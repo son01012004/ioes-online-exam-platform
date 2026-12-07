@@ -8,6 +8,8 @@ const db = require('./src/models');
 const serviceDiscovery = require('./src/discovery/client');
 const { initializeWebSocket, getIO } = require('./src/config/websocket');
 const aiService = require('./src/services/ai.service');
+const { connectProducer } = require('./src/services/notification.producer');
+const { connectProducer: connectProctoringEventProducer } = require('./src/services/proctoringEvent.producer');
 
 const server = http.createServer(app);
 initializeWebSocket(server);
@@ -37,6 +39,12 @@ io.engine.on('connection_error', (err) => {
 });
 
 serviceDiscovery.initialize();
+
+// Kết nối Kafka producer để đẩy thông báo và sự kiện giám sát
+(async () => {
+  await connectProducer();
+  await connectProctoringEventProducer();
+})();
 
 // Kiem tra AI service (Python) co dang chay hay khong.
 // AI service la thanh phan bat buoc: khong co nó thi moi frame deu khong phat hien

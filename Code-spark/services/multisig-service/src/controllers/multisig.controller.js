@@ -65,8 +65,8 @@ const submitTransaction = asyncHandler(async (req, res) => {
 // POST /api/v1/multisig/transactions/:txId/confirm
 const confirmTransaction = asyncHandler(async (req, res) => {
     const { txId } = req.params; // Đây là UUID của transaction trong DB
-    // Lấy userId từ req (đã được set bởi authenticateToken middleware)
-    const userId = req.userId;
+    // Lấy userId từ payload JWT (đã được set bởi authenticateToken middleware)
+    const userId = req.user && (req.user.userId || req.user.sub);
     const tx = await multisigService.confirmExistingTransaction(txId, userId);
     res.status(200).json(tx);
 });

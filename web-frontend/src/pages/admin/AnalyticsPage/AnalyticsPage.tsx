@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Card from '@/shared/ui/atoms/Card/Card'
 import Badge from '@/shared/ui/atoms/Badge/Badge'
-import { KpiGrid, AnalyticsChartComponent, TopListsWidgetComponent, DateRangePicker } from '@/features/admin/ui/analytics'
+import { KpiGrid, AnalyticsChartComponent, TopListsWidgetComponent, DateRangePicker, ExamReportPanel } from '@/features/admin/ui/analytics'
 import {
 	KpiDetailModal,
 	ChartFullscreenModal,
@@ -14,6 +14,8 @@ import {
 	CloudModal
 } from '@/features/admin/ui/modals'
 import { useAnalytics } from '@/features/admin/hooks'
+import { TopListItem } from '@/types/analytics'
+import { examClient } from '@/foundation/api'
 import { 
 	BarChart3, 
 	TrendingUp, 
@@ -77,7 +79,9 @@ export const AnalyticsPage: React.FC = () => {
 		compareMetrics,
 		getSegments,
 		getGoals,
-		getBenchmarks
+		getBenchmarks,
+		loadExamReport,
+		getBenchmarkDetails
 	} = useAnalytics()
 
 	// State management
@@ -87,7 +91,7 @@ export const AnalyticsPage: React.FC = () => {
 	const [selectedChart, setSelectedChart] = useState<any>(null)
 	const [showTopListModal, setShowTopListModal] = useState(false)
 	const [selectedTopList, setSelectedTopList] = useState<any>(null)
-	const [activeTab, setActiveTab] = useState<'overview' | 'revenue' | 'users' | 'courses' | 'geographic' | 'devices' | 'traffic'>('overview')
+	const [activeTab, setActiveTab] = useState<'overview' | 'report' | 'revenue' | 'users' | 'courses' | 'geographic' | 'devices' | 'traffic'>('overview')
 	const [showFilters, setShowFilters] = useState(false)
 	const [showExportModal, setShowExportModal] = useState(false)
 	const [showSettingsModal, setShowSettingsModal] = useState(false)
@@ -99,6 +103,28 @@ export const AnalyticsPage: React.FC = () => {
 	const [isExporting, setIsExporting] = useState(false)
 	const [isRefreshing, setIsRefreshing] = useState(false)
 	const [connectionStatus, setConnectionStatus] = useState<'connected' | 'disconnected' | 'reconnecting'>('connected')
+
+	// Danh sách đề thi dùng cho báo cáo tổng hợp
+	const [reportExams, setReportExams] = useState<{ id: string; title: string }[]>([])
+
+	// Nạp danh sách đề thi để chọn báo cáo
+	useEffect(() => {
+		let cancelled = false
+		const loadReportExams = async () => {
+			try {
+				const response = await examClient.get('/exams/schedules')
+				const data = (response.data as any)?.data
+				if (cancelled || !Array.isArray(data)) return
+				setReportExams(
+					data.map((exam: any) => ({ id: exam.id, title: exam.title }))
+				)
+			} catch (err) {
+				console.error('Error loading exams for report:', err)
+			}
+		}
+		loadReportExams()
+		return () => { cancelled = true }
+	}, [])
 
 	// Notification system
 	const addNotification = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
@@ -227,7 +253,7 @@ export const AnalyticsPage: React.FC = () => {
 		addNotification('Đã làm mới danh sách', 'success')
 	}
 
-	const handleItemClick = (item: any) => {
+	const handleItemClick = (item: TopListItem) => {
 		const result = onItemClick(item)
 		if (result.success) {
 			addNotification(`Đã mở chi tiết: ${item.name}`, 'info')
@@ -270,6 +296,7 @@ export const AnalyticsPage: React.FC = () => {
 	const getTabIcon = (tab: string) => {
 		const iconMap = {
 			overview: Activity,
+			report: FileText,
 			revenue: DollarSign,
 			users: Users,
 			courses: BarChart3,
@@ -279,10 +306,10 @@ export const AnalyticsPage: React.FC = () => {
 		}
 		return iconMap[tab as keyof typeof iconMap] || Activity
 	}
-
 	const getTabLabel = (tab: string) => {
 		const labelMap = {
 			overview: 'Tổng quan',
+			report: 'Báo cáo thi',
 			revenue: 'Doanh thu',
 			users: 'Người dùng',
 			courses: 'Khóa học',
@@ -685,6 +712,14 @@ export const AnalyticsPage: React.FC = () => {
 		switch (activeTab) {
 			case 'overview':
 				return renderOverviewTab()
+			case 'report':
+				return (
+					<ExamReportPanel
+						exams={reportExams}
+						loadReport={loadExamReport}
+						loadBenchmark={getBenchmarkDetails}
+					/>
+				)
 			case 'revenue':
 				return renderRevenueTab()
 			case 'users':
@@ -791,7 +826,7 @@ export const AnalyticsPage: React.FC = () => {
 			{/* Navigation Tabs */}
 			<div className="analytics-tabs">
 				<div className="tabs-header">
-					{['overview', 'revenue', 'users', 'courses', 'geographic', 'devices', 'traffic'].map((tab) => {
+					{['overview', 'report', 'revenue', 'users', 'courses', 'geographic', 'devices', 'traffic'].map((tab) => {
 						const IconComponent = getTabIcon(tab)
 						return (
 							<button

@@ -1933,6 +1933,48 @@
 }
 
 // ============================================
+// EXAM REPORT PANEL (Báo cáo tổng hợp bài thi)
+// ============================================
+
+.exam-report-panel {
+  .report-card {
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted-foreground);
+      background: var(--muted);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--muted);
+    }
+  }
+}
+
+// ============================================
 // PRINT STYLES
 // ============================================
 

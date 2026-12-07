@@ -473,6 +473,9 @@ export default function useExams() {
 				tags: [subject],
 				minDifficulty,
 				maxDifficulty,
+				...(config.blueprint
+					? { blueprint: config.blueprint, persistBlueprint: true }
+					: {})
 			}
 
 			await generateExamQuestionsApi(newExam.id, generateRequest)
@@ -505,6 +508,7 @@ export default function useExams() {
 		easyCount?: number
 		mediumCount?: number
 		hardCount?: number
+		blueprint?: RandomExamConfig['blueprint']
 	}) => {
 		setLoading(true)
 		try {
@@ -535,12 +539,15 @@ export default function useExams() {
 				tags: [validExam.subject],
 				minDifficulty,
 				maxDifficulty,
+				...(config.blueprint
+					? { blueprint: config.blueprint, persistBlueprint: true }
+					: {})
 			}
 
-			await generateExamQuestionsApi(examId, generateRequest)
+			const response = await generateExamQuestionsApi(examId, generateRequest)
 			await loadExams()
 
-			return validExam
+			return { exam: validExam, shortages: response?.shortages ?? [] }
 		} catch (error: any) {
 			console.error('Error generating questions for exam:', error)
 			const message = error?.response?.data?.error?.validation || error?.message || 'Unknown error'

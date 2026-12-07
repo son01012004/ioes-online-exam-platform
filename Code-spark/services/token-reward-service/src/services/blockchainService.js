@@ -38,7 +38,8 @@ try {
         if (!cleanPrivateKey || cleanPrivateKey.length < 40) {
             throw new Error('Invalid private key format');
         }
-        provider = new ethers.JsonRpcProvider(WEB3_PROVIDER_URL);
+        // batchMaxCount = 1: ganache-core 2.x crash khi nhan JSON-RPC batch.
+        provider = new ethers.JsonRpcProvider(WEB3_PROVIDER_URL, undefined, { batchMaxCount: 1 });
         serverWallet = new ethers.Wallet(cleanPrivateKey, provider);
         
         if (CONTRACT_ADDRESS) {
@@ -76,7 +77,10 @@ const directTransfer = async (toAddress, amount) => {
         console.log(`Bắt đầu chuyển on-chain ${amount} token đến ${toAddress}...`);
 
         const amountInWei = ethers.parseUnits(amount.toString(), 18);
-        const tx = await tokenContract.transfer(toAddress, amountInWei);
+        // gasPrice gan tay: ethers v6 goi getFeeData() -> eth_maxPriorityFeePerGas,
+        // ganache 6 khong ho tro method nay.
+        const gasPrice = BigInt(await provider.send('eth_gasPrice', []));
+        const tx = await tokenContract.transfer(toAddress, amountInWei, { gasPrice });
 
         console.log(`Đã gửi giao dịch, hash: ${tx.hash}. Đang chờ xác nhận...`);
         await tx.wait();

@@ -13,11 +13,12 @@ import com.codespark.notificationservice.service.NotificationService;
 public class KafkaConsumer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(KafkaConsumer.class);
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
     private final NotificationDispatcher dispatcher;
     private final NotificationService notificationService;
 
-    public KafkaConsumer(NotificationDispatcher dispatcher, NotificationService notificationService) {
+    public KafkaConsumer(ObjectMapper objectMapper, NotificationDispatcher dispatcher, NotificationService notificationService) {
+        this.objectMapper = objectMapper;
         this.dispatcher = dispatcher;
         this.notificationService = notificationService;
     }

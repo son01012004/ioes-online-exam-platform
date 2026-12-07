@@ -111,6 +111,7 @@ function getRoleLabel(role: UserRole): string {
 	const labels: Record<UserRole, string> = {
 		admin: 'Quản trị viên',
 		teacher: 'Giảng viên',
+		proctor: 'Giám thị',
 		student: 'Học viên',
 		user: 'Người dùng'
 	}

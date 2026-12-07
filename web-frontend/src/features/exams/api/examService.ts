@@ -93,24 +93,28 @@ class ExamService {
     }
   }
 
-  async startExam(examId: string): Promise<{ sessionId: string; startTime: string }> {
+  async startExam(examId: string): Promise<{ sessionId: string; startTime: string; questions?: ExamQuestion[] }> {
     try {
       const response = await onlineExamApi.startQuiz(examId);
 
       return {
         sessionId: response.data.submissionId,
-        startTime: new Date().toISOString()
+        startTime: new Date().toISOString(),
+        questions: response.data.questions?.map(q => this.adaptQuestionToExamQuestion(q))
       };
     } catch (error: any) {
       console.error('Error starting exam:', error);
 
       if (error?.response?.status === 409) {
-        const existingSubmissionId = error.response?.data?.data?.submissionId;
+        const conflictData = error.response?.data?.data;
+        const existingSubmissionId = conflictData?.submissionId;
 
         if (existingSubmissionId) {
           return {
             sessionId: existingSubmissionId,
-            startTime: new Date().toISOString()
+            startTime: new Date().toISOString(),
+            // Đề đã xáo trộn của phiên đang chạy — giữ nguyên khi refresh.
+            questions: conflictData?.questions?.map((q: ApiQuestion) => this.adaptQuestionToExamQuestion(q))
           };
         }
 

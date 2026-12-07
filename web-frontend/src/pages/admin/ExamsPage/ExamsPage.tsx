@@ -140,11 +140,22 @@ export default function ExamsPage(): JSX.Element {
 		easyCount?: number
 		mediumCount?: number
 		hardCount?: number
+		blueprint?: RandomExamConfig['blueprint']
 	}) => {
 		try {
-			const exam = await generateQuestionsForExam(examId, config)
+			const { exam, shortages } = await generateQuestionsForExam(examId, config)
 			setIsGenerateQuestionsModalOpen(false)
-			toast.success(`Đã sinh ${exam.totalQuestions} câu hỏi ngẫu nhiên cho đề thi "${exam.title}" thành công!`)
+			if (shortages.length > 0) {
+				const detail = shortages
+					.map(s => `${s.cognitiveLevelLabelVi}: cần ${s.requested}, có ${s.available}`)
+					.join('; ')
+				toast.warning(
+					`Đã sinh ${exam.totalQuestions} câu hỏi cho "${exam.title}". ` +
+					`Thiếu câu ở ma trận — ${detail}`
+				)
+			} else {
+				toast.success(`Đã sinh ${exam.totalQuestions} câu hỏi ngẫu nhiên cho đề thi "${exam.title}" thành công!`)
+			}
 		} catch (error: any) {
 			console.error('Failed to generate questions:', error)
 			toast.error(`Lỗi khi sinh câu hỏi: ${error.message || 'Unknown error'}`)

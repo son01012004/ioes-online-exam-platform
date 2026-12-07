@@ -3,10 +3,12 @@ package com.dao.examservice.repository;
 import com.dao.examservice.entity.ExamQuestion;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,5 +43,19 @@ public interface ExamQuestionRepository extends JpaRepository<ExamQuestion, UUID
      * Used to prevent duplicate questions in same exam.
      */
     boolean existsByExamIdAndQuestionId(UUID examId, UUID questionId);
+
+    /**
+     * Xoá các liên kết câu hỏi - đề cho một tập câu hỏi.
+     * Cần gọi trước khi xoá Question để tránh vi phạm khoá ngoại.
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM ExamQuestion eq WHERE eq.question.id IN :questionIds")
+    void deleteAllByQuestionIdIn(@Param("questionIds") Collection<UUID> questionIds);
+
+    /**
+     * Đếm số liên kết đề - câu hỏi cho một tập câu hỏi.
+     */
+    @Query("SELECT COUNT(eq) FROM ExamQuestion eq WHERE eq.question.id IN :questionIds")
+    long countByQuestionIdIn(@Param("questionIds") Collection<UUID> questionIds);
 }
 

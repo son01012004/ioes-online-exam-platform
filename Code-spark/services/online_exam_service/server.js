@@ -12,6 +12,7 @@ const { initializeWebSocket } = require('./src/config/websocket'); // THÊM: Web
 // 1. IMPORT KAFKA PRODUCER Ở ĐÂY
 // ===============================================
 const { connectProducer } = require('./src/services/notification.producer');
+const { connectProducer: connectExamPassedProducer } = require('./src/services/examPassed.producer');
 
 const app = express();
 const PORT = process.env.PORT || config.server.port || 3000;
@@ -53,6 +54,24 @@ app.get('/', (req, res) => {
   });
 });
 
+// Health endpoint chuẩn để probe được bằng HTTP thuần (đồng bộ với
+// token-reward / ai-service / leaderboard).
+app.get('/health', async (req, res) => {
+  let database = 'DOWN';
+  try {
+    await db.sequelize.authenticate();
+    database = 'UP';
+  } catch (error) {
+    database = `DOWN: ${error.message}`;
+  }
+  res.status(database === 'UP' ? 200 : 503).json({
+    service: 'online-exam-service',
+    status: database === 'UP' ? 'UP' : 'DOWN',
+    database,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // SỬ DỤNG ROUTER
 // Chúng ta dùng '/' vì Gateway thường đã rewrite URL rồi
 app.use('/', mainRouter);
@@ -79,6 +98,7 @@ httpServer.listen(PORT, async () => {
   // 2. GỌI HÀM KẾT NỐI KAFKA NGAY SAU KHI SERVER CHẠY LÊN
   // ===============================================
   await connectProducer();
+  await connectExamPassedProducer();
 });
 
 // Xử lý lỗi khi server không thể khởi động

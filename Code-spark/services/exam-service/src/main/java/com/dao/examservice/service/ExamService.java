@@ -32,6 +32,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -301,7 +302,7 @@ public class ExamService {
 
     @Transactional
     public Exam restore(UUID id) {
-        Exam exam = examRepository.findByIdWithTags(id)
+        Exam exam = examRepository.findByIdIncludingDeleted(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Exam not found with id: " + id));
         exam.restore();
         return examRepository.save(exam);
@@ -362,11 +363,33 @@ public class ExamService {
     }
 
     @Transactional
-    public List<UUID> generateAndSaveQuestions(UUID examId, GenerateQuestionsRequest request) {
+    /**
+     * Sinh câu hỏi cho đề thi. Nếu dùng ma trận Bloom, kết quả trả về kèm danh sách
+     * các ô ma trận không đủ câu trong ngân hàng.
+     */
+    public QuestionService.BlueprintGenerationResult generateAndSaveQuestions(UUID examId, GenerateQuestionsRequest request) {
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new ResourceNotFoundException("Exam not found with id: " + examId));
 
-        List<UUID> questionIds = questionService.generateRandomIds(request);
+        List<UUID> questionIds;
+        List<Map<String, Object>> shortages = Collections.emptyList();
+
+        if (request.blueprint != null && !request.blueprint.items.isEmpty()) {
+            // ✅ Chế độ ma trận: chọn câu theo từng ô (mức độ nhận thức × độ khó)
+            QuestionService.BlueprintGenerationResult result = questionService.generateByMatrix(
+                    request.tags, request.blueprint.items, Collections.emptySet());
+            questionIds = result.questionIds();
+            shortages = result.shortages();
+
+            if (request.persistBlueprint) {
+                UUID createdBy = resolveCurrentUserId();
+                questionService.saveBlueprint(examId, request.blueprint, createdBy);
+                exam.setRandomizeQuestionOrder(isTrue(request.blueprint.shuffleQuestions));
+                exam.setRandomizeOptionOrder(isTrue(request.blueprint.shuffleOptions));
+            }
+        } else {
+            questionIds = questionService.generateRandomIds(request);
+        }
 
         if (questionIds.isEmpty()) {
             throw new ValidationException(
@@ -393,33 +416,57 @@ public class ExamService {
         exam.setUpdatedAt(Instant.now());
         examRepository.save(exam);
 
+        for (Map<String, Object> shortage : shortages) {
+            log.warn("Thieu cau cho o ma tran {} (do {}-{}/{}): chi lay duoc {}",
+                    shortage.get("cognitiveLevel"), shortage.get("difficultyMin"),
+                    shortage.get("difficultyMax"), shortage.get("requested"),
+                    shortage.get("available"));
+        }
+
         try {
             NotificationMessage msg = new NotificationMessage();
-            
+
             // Ưu tiên 1: Lấy user đang đăng nhập (người bấm nút random đề)
             org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
-                msg.setRecipientUserId(auth.getName()); 
-            } 
+                msg.setRecipientUserId(auth.getName());
+            }
             // Ưu tiên 2: Nếu không có token, lấy ID của người đã tạo ra cái bài thi này
             else if (exam.getCreatedBy() != null) {
                 msg.setRecipientUserId(exam.getCreatedBy().toString());
             } else {
                 msg.setRecipientUserId("SYSTEM");
             }
-            
+
             msg.setTitle("Tạo Đề Tự Động Thành Công");
             msg.setContent("Hệ thống đã chọn ngẫu nhiên thành công " + questionIds.size() + " câu hỏi cho đề thi '" + exam.getTitle() + "'.");
             msg.setType("SUCCESS");
             msg.setSeverity("low");
-            
+
             notificationProducerService.sendNotification(msg);
             log.info("Bắn thông báo tạo đề tự động thành công cho exam: {}", exam.getId());
         } catch (Exception e) {
             log.error("Lỗi khi gửi thông báo generate questions: {}", e.getMessage());
         }
 
-        return questionIds;
+        return new QuestionService.BlueprintGenerationResult(questionIds, shortages);
+    }
+
+    private boolean isTrue(Boolean value) {
+        return value == null || value;
+    }
+
+    private UUID resolveCurrentUserId() {
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !auth.getName().equals("anonymousUser")) {
+            try {
+                return UUID.fromString(auth.getName());
+            } catch (IllegalArgumentException ignored) {
+                // username không phải UUID — trả về null, coi như không lưu created_by
+            }
+        }
+        return null;
     }
 
     @Transactional(readOnly = true)

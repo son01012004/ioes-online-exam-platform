@@ -19,7 +19,7 @@ public class InterServiceAuthService {
     private final UserService userService;
     private final JwtService jwtService;
 
-    @Value("${app.inter-service.secret:inter-service-secret-key-123456789}")
+    @Value("${app.inter-service.secret:REPLACE_ME_WITH_A_RANDOM_INTER_SERVICE_SECRET}")
     private String interServiceSecret;
 
     public Map<String, Object> validateTokenForService(String token) {

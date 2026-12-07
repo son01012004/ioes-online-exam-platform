@@ -51,6 +51,24 @@ module.exports = (sequelize, DataTypes) => {
         confirmations: {
             type: DataTypes.TEXT,
             allowNull: true,
+            // Cột lưu JSON array dạng chuỗi; getter/setter để service dùng được
+            // dạng array (tx.confirmations.some(...)) như DB vẫn lưu TEXT.
+            get() {
+                const raw = this.getDataValue('confirmations');
+                if (!raw) return [];
+                try {
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (error) {
+                    return [];
+                }
+            },
+            set(value) {
+                this.setDataValue(
+                    'confirmations',
+                    Array.isArray(value) ? JSON.stringify(value) : (value || null)
+                );
+            },
         },
     }, {
         tableName: 'multisig_transactions',

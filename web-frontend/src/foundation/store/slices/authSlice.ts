@@ -2,20 +2,24 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { login, register } from '@/features/auth/api'
 import type { LoginCredentials, RegisterCredentials } from '@/features/auth/api'
+import { resolveAppRole } from '@/foundation/auth/roles'
+import type { AppRole } from '@/foundation/auth/roles'
 
-export type UserRole = 'admin' | 'user' | null
+export type UserRole = AppRole
 
 export interface AuthUser {
 	id: string
 	email: string
 	name: string
-	role: 'admin' | 'user'
+	role: AppRole
 	avatar?: string
+	/** Danh sách vai trò gốc từ backend, dùng để hiển thị nhãn chính xác. */
+	roles?: string[]
 }
 
 export type AuthState = {
 	loggedIn: boolean
-	role: UserRole
+	role: AppRole | null
 	user: AuthUser | null
 	loading: boolean
 	error: string | null
@@ -47,8 +51,9 @@ export const loginUser = createAsyncThunk(
 					id: backendUser.id.toString(),
 					email: backendUser.email,
 					name: `${backendUser.firstName} ${backendUser.lastName}`.trim(),
-					role: (backendUser.roles?.[0]?.toLowerCase() as 'admin' | 'user') ?? 'user',
-					avatar: backendUser.avatarUrl
+					role: resolveAppRole(backendUser.roles),
+					avatar: backendUser.avatarUrl,
+					roles: backendUser.roles
 				};
 
 				localStorage.setItem('accessToken', response.data.accessToken);

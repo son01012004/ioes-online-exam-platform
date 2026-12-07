@@ -10,6 +10,9 @@ public class QuestionWithOptionsResponse {
     public Question.QuestionType type;
     public String content;
     public Integer difficulty;
+    /** Mức độ nhận thức theo thang đo Bloom. */
+    public String cognitiveLevel;
+    public String cognitiveLevelLabelVi;
     public String explanation;
     public Integer score;
     public String text;

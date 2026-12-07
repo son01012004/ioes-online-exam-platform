@@ -36,6 +36,9 @@ function compile() {
       [CONTRACT_FILE]: { content: source },
     },
     settings: {
+      // Ganache core 2.x (Ganache CLI 6.12) chi ho tro EVM toi Berlin.
+      // Target mac dinh cua solc 0.8.20 la Shanghai (PUSH0) -> "invalid opcode".
+      evmVersion: 'istanbul',
       optimizer: { enabled: true, runs: 200 },
       outputSelection: {
         '*': {

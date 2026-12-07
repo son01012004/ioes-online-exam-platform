@@ -1,7 +1,9 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
 import { Shuffle, Search, AlertCircle, Check } from 'lucide-react'
 import { Exam, EnumOption } from '@/types/exam'
+import { getCognitiveLevelStats, type CognitiveLevelStat } from '@/features/exams/api'
+import BlueprintMatrixEditor, { type BlueprintItem } from './BlueprintMatrixEditor'
 
 interface GenerateQuestionsModalProps {
 	isOpen: boolean
@@ -18,6 +20,17 @@ interface GenerateConfig {
 	easyCount?: number
 	mediumCount?: number
 	hardCount?: number
+	blueprint?: {
+		name?: string
+		shuffleQuestions?: boolean
+		shuffleOptions?: boolean
+		items: {
+			cognitiveLevel: 'REMEMBER' | 'UNDERSTAND' | 'APPLY' | 'ANALYZE'
+			difficultyMin: number
+			difficultyMax: number
+			questionCount: number
+		}[]
+	}
 }
 
 const DEFAULT_DIFFICULTIES = [
@@ -45,6 +58,26 @@ export default function GenerateQuestionsModal({
 	const [mediumCount, setMediumCount] = useState(15)
 	const [hardCount, setHardCount] = useState(5)
 	const [isGenerating, setIsGenerating] = useState(false)
+
+	// Ma trận Bloom: các ô phân bổ số câu theo mức độ nhận thức × độ khó
+	const [blueprintItems, setBlueprintItems] = useState<BlueprintItem[]>([])
+	const [shuffleQuestions, setShuffleQuestions] = useState(true)
+	const [shuffleOptions, setShuffleOptions] = useState(true)
+	const [levelStats, setLevelStats] = useState<CognitiveLevelStat[]>([])
+
+	// Nạp thống kê ngân hàng câu hỏi theo mức độ nhận thức để cảnh báo thiếu câu
+	useEffect(() => {
+		if (!isOpen) return
+		let cancelled = false
+		getCognitiveLevelStats()
+			.then(stats => {
+				if (!cancelled) setLevelStats(stats?.levels ?? [])
+			})
+			.catch(() => {
+				if (!cancelled) setLevelStats([])
+			})
+		return () => { cancelled = true }
+	}, [isOpen])
 
 	// Lọc exams: chỉ lọc exams chưa có câu hỏi
 	// KHÔNG lọc theo subjects từ question bank - luôn hiện tất cả exam
@@ -99,9 +132,24 @@ export default function GenerateQuestionsModal({
 					easyCount,
 					mediumCount,
 					hardCount
+				}),
+				...(hasBlueprint && {
+					blueprint: {
+						name: `Ma trận ${selectedExam.title}`,
+						shuffleQuestions,
+						shuffleOptions,
+						items: blueprintItems
+							.filter(item => item.questionCount > 0)
+							.map(item => ({
+								cognitiveLevel: item.cognitiveLevel,
+								difficultyMin: item.difficultyMin,
+								difficultyMax: item.difficultyMax,
+								questionCount: item.questionCount
+							}))
+					}
 				})
 			}
-			
+
 			await onGenerate(selectedExamId, config)
 			resetForm()
 		} catch (error) {
@@ -120,6 +168,9 @@ export default function GenerateQuestionsModal({
 		setEasyCount(10)
 		setMediumCount(15)
 		setHardCount(5)
+		setBlueprintItems([])
+		setShuffleQuestions(true)
+		setShuffleOptions(true)
 	}
 
 	const handleClose = () => {
@@ -134,6 +185,19 @@ export default function GenerateQuestionsModal({
 		if (!selectedExam) return false
 		if (!useCustomDistribution || difficulty !== 'mixed') return true
 		return (easyCount + mediumCount + hardCount) === selectedExam.totalQuestions
+	}
+
+	const blueprintTotal = useMemo(
+		() => blueprintItems.reduce((sum, item) => sum + (item.questionCount || 0), 0),
+		[blueprintItems]
+	)
+
+	const hasBlueprint = blueprintItems.some(item => item.questionCount > 0)
+
+	// Ma trận phải phân bổ đúng tổng số câu của đề
+	const isValidBlueprint = () => {
+		if (!selectedExam || !hasBlueprint) return true
+		return blueprintTotal === selectedExam.totalQuestions
 	}
 
 	return (
@@ -151,10 +215,10 @@ export default function GenerateQuestionsModal({
 					>
 						Hủy
 					</button>
-					<button 
+					<button
 						className="btn btn-primary"
 						onClick={handleGenerate}
-						disabled={!selectedExamId || !isValidDistribution() || isGenerating}
+						disabled={!selectedExamId || !isValidDistribution() || !isValidBlueprint() || isGenerating}
 					>
 						<Shuffle size={18} />
 						{isGenerating ? 'Đang sinh câu hỏi...' : 'Sinh câu hỏi'}
@@ -465,8 +529,40 @@ export default function GenerateQuestionsModal({
 								</>
 							)}
 
-							<div 
-								style={{ 
+							<BlueprintMatrixEditor
+								items={blueprintItems}
+								onChange={setBlueprintItems}
+								totalQuestions={selectedExam.totalQuestions}
+								levelStats={levelStats}
+								shuffleQuestions={shuffleQuestions}
+								shuffleOptions={shuffleOptions}
+								onShuffleQuestionsChange={setShuffleQuestions}
+								onShuffleOptionsChange={setShuffleOptions}
+							/>
+
+							{hasBlueprint && !isValidBlueprint() && (
+								<div
+									style={{
+										padding: '12px',
+										background: '#fee',
+										border: '1px solid #fcc',
+										borderRadius: 'var(--radius-md)',
+										color: '#c33',
+										fontSize: '13px',
+										display: 'flex',
+										alignItems: 'center',
+										gap: '8px'
+									}}
+								>
+									<AlertCircle size={16} />
+									<span>
+										Tổng phân bổ ma trận ({blueprintTotal}) phải bằng {selectedExam.totalQuestions}
+									</span>
+								</div>
+							)}
+
+							<div
+								style={{
 									marginTop: '16px',
 									padding: '16px',
 									background: 'var(--accent)',
@@ -477,8 +573,10 @@ export default function GenerateQuestionsModal({
 								}}
 							>
 								<strong style={{ display: 'block', marginBottom: '4px' }}>💡 Lưu ý:</strong>
-								Hệ thống sẽ tự động chọn ngẫu nhiên câu hỏi từ ngân hàng đề thi 
-								theo môn học <strong>{selectedExam.subject}</strong> và độ khó đã chọn.
+								{hasBlueprint
+									? 'Hệ thống sẽ chọn câu hỏi theo ma trận mức độ nhận thức (Bloom) và độ khó đã cấu hình, trong môn học ' + selectedExam.subject + '.'
+									: 'Hệ thống sẽ tự động chọn ngẫu nhiên câu hỏi từ ngân hàng đề thi theo môn học ' + selectedExam.subject + ' và độ khó đã chọn.'
+								}
 							</div>
 						</div>
 					</>

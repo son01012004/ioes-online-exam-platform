@@ -14,7 +14,8 @@ import java.util.UUID;
 @Table(name = "questions", indexes = {
     @Index(name = "idx_questions_org", columnList = "organization_id"),
     @Index(name = "idx_questions_type", columnList = "type"),
-    @Index(name = "idx_questions_difficulty", columnList = "difficulty")
+    @Index(name = "idx_questions_difficulty", columnList = "difficulty"),
+    @Index(name = "idx_questions_cognitive_level", columnList = "cognitive_level")
 })
 @Getter
 @Setter
@@ -44,6 +45,11 @@ public class Question {
     private String content;
 
     private Integer difficulty;
+
+    /** Mức độ nhận thức theo thang đo Bloom. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cognitive_level", length = 20)
+    private CognitiveLevel cognitiveLevel;
 
     @Column(columnDefinition = "TEXT")
     private String explanation;

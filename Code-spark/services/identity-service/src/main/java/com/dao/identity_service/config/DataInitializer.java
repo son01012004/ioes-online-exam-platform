@@ -163,17 +163,31 @@ public class DataInitializer {
                     feContentMgmt, feCourseMgmt, feExamMgmt, feProctoringMgmt, feReportGen, adminPanel)
                     .collect(Collectors.toSet());
 
-            // Standard User: Cấp quyền cơ bản
+            // Standard User: Cấp quyền cơ bản.
+            // KHÔNG cấp USER_READ: quyền này cho phép liệt kê toàn bộ user (email/username).
+            // Học sinh chỉ được đọc hồ sơ của chính mình (điều kiện OR trong @PreAuthorize).
             Set<Permission> userPermissions = Stream.of(
-                    userRead, profileUser, courseRead, aiChat, notificationStream, fileRead).collect(Collectors.toSet());
+                    profileUser, courseRead, aiChat, notificationStream, fileRead).collect(Collectors.toSet());
 
             Role adminRole = createRoleWithPermissions("ADMIN", "Administrator role (super_admin)", adminPermissions);
             Role teacherRole = createRoleWithPermissions("TEACHER", "Teacher role (content & proctoring admin)",
                     teacherPermissions);
             Role userRole = createRoleWithPermissions("USER", "Standard user role", userPermissions);
 
+            // Giám thị: chỉ giám sát, cảnh báo và kết thúc phiên thi trong kỳ thi.
+            Set<Permission> proctorPermissions = Stream.of(
+                    proctoringEventsRead, proctoringSessionTerminate, proctoringSessionWarning,
+                    profileUser, notificationStream, feProctoringMgmt)
+                    .collect(Collectors.toSet());
+            Role proctorRole = createRoleWithPermissions("PROCTOR", "Proctor role (exam session monitoring)",
+                    proctorPermissions);
+
+            // Gỡ quyền USER_READ còn sót lại của role USER (do cấu hình cũ).
+            revokePermission(userRole, userRead);
+
             createUser("admin", "admin@codespark.com", "Admin123!", "Admin", "User", adminRole);
             createUser("teacher", "teacher@codespark.com", "Teacher123!", "Teacher", "User", teacherRole);
+            createUser("proctor", "proctor@codespark.com", "Proctor123!", "Proctor", "User", proctorRole);
             createUser("user", "user@codespark.com", "User123!", "Normal", "User", userRole);
 
             log.info("Data initialization completed with all cross-service permissions");
@@ -190,6 +204,12 @@ public class DataInitializer {
                     .build();
             return permissionRepository.save(permission);
         });
+    }
+
+    // Gỡ một quyền khỏi role nếu role đang có (dùng để thu hồi quyền đã cấp sai trước đây).
+    private void revokePermission(Role role, Permission permission) {
+        rolePermissionRepository.findByRoleIdAndPermissionId(role.getId(), permission.getId())
+                .ifPresent(rolePermissionRepository::delete);
     }
 
     private Role createRoleWithPermissions(String name, String description, Set<Permission> permissions) {

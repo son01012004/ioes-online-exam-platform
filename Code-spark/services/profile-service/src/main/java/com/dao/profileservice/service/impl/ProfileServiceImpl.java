@@ -294,12 +294,11 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     public void syncExamPassed(ExamPassedEvent event) {
-        Long rawUserId = event.getUserId();
-        UUID userId = longToUuid(rawUserId);
+        UUID userId = event.getUserId();
 
         Profile profile = profileRepository.findByUserId(userId).orElse(null);
         if (profile == null) {
-            log.warn("Profile not found for userId={}, skipping exam passed sync", rawUserId);
+            log.warn("Profile not found for userId={}, skipping exam passed sync", userId);
             return;
         }
 
@@ -310,7 +309,7 @@ public class ProfileServiceImpl implements ProfileService {
         profileRepository.save(profile);
 
         log.info("Synced exam passed for userId={}: examsPassed={}, totalPoints={}",
-                rawUserId, profile.getExamsPassed(), profile.getTotalPoints());
+                userId, profile.getExamsPassed(), profile.getTotalPoints());
     }
 
     // ============================================================

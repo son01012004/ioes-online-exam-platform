@@ -66,6 +66,21 @@ export interface RandomExamConfig {
 	easyCount?: number
 	mediumCount?: number
 	hardCount?: number
+	/**
+	 * Ma trận đề theo mức độ nhận thức Bloom × độ khó.
+	 * Khi có giá trị, hệ thống sinh câu hỏi theo từng ô của ma trận.
+	 */
+	blueprint?: {
+		name?: string
+		shuffleQuestions?: boolean
+		shuffleOptions?: boolean
+		items: {
+			cognitiveLevel: 'REMEMBER' | 'UNDERSTAND' | 'APPLY' | 'ANALYZE'
+			difficultyMin: number
+			difficultyMax: number
+			questionCount: number
+		}[]
+	}
 }
 
 export interface ExamStatistics {

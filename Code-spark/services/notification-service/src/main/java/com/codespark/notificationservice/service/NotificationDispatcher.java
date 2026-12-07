@@ -19,7 +19,7 @@ import java.util.Set;
 public class NotificationDispatcher {
 
     private final SseEmitterRegistry registry;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
 
     public void dispatch(NotificationMessage message) {
         if (message.getCreatedAt() == null) {

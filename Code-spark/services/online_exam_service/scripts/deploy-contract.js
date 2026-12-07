@@ -39,7 +39,13 @@ async function main() {
     : undefined;
 
   // ethers v6: new JsonRpcProvider(url, network, options)
-  const provider = new ethers.JsonRpcProvider(rpcUrl, networkConfig, { cacheTimeout: -1 });
+  // batchMaxCount = 1: ganache-core 2.x crash ("Callback was already called") khi nhan
+  // JSON-RPC batch. Ethers mac dinh batch 100 request.
+  // staticNetwork + chainId de khong phai doi chieu lai network sau moi request.
+  const provider = new ethers.JsonRpcProvider(rpcUrl, networkConfig, {
+    cacheTimeout: 250,
+    batchMaxCount: 1,
+  });
   const wallet = new ethers.Wallet(privateKey.replace(/^ACCOUNT_PRIVATE_KEY=/, '').trim(), provider);
 
   console.log('RPC URL      :', rpcUrl);
@@ -52,7 +58,10 @@ async function main() {
   console.log('Network      :', network.name, 'chainId =', network.chainId);
 
   const factory = new ethers.ContractFactory(artifact.abi, artifact.bytecode, wallet);
-  const contract = await factory.deploy();
+  // gasPrice phai gan tay: ethers v6 goi getFeeData() -> eth_maxPriorityFeePerGas khi
+  // khong co gia tri, ganache 6 khong ho tro method nay. gasLimit phai <= block gas limit.
+  const gasPrice = BigInt(await provider.send('eth_gasPrice', []));
+  const contract = await factory.deploy({ gasPrice, gasLimit: 6000000 });
   await contract.waitForDeployment();
 
   const address = await contract.getAddress();

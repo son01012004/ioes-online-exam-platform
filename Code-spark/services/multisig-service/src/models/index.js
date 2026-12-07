@@ -23,9 +23,10 @@ const sequelize = new Sequelize(
 );
 
 // Import models - align với crypto_db schema
-const CryptoAccount = require('./userWallet.model')(sequelize, DataTypes);
+const CryptoAccount = require('./cryptoAccount.model')(sequelize, DataTypes);
 const MultisigWallet = require('./multisigWallet.model')(sequelize, DataTypes);
 const MultisigTransaction = require('./multisigTransaction.model')(sequelize, DataTypes);
+const UserWallet = require('./userWallet.model')(sequelize, DataTypes);
 
 // Associations
 MultisigWallet.hasMany(MultisigTransaction, {
@@ -46,12 +47,23 @@ MultisigWallet.belongsTo(CryptoAccount, {
     as: 'cryptoAccount'
 });
 
+// Mapping owner của ví multisig: user <-> wallet + private key
+MultisigWallet.hasMany(UserWallet, {
+    foreignKey: 'walletId',
+    as: 'owners'
+});
+UserWallet.belongsTo(MultisigWallet, {
+    foreignKey: 'walletId',
+    as: 'wallet'
+});
+
 const db = {
     sequelize,
     Sequelize,
     CryptoAccount,
     MultisigWallet,
     MultisigTransaction,
+    UserWallet,
 };
 
 module.exports = db;

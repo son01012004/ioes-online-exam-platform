@@ -752,14 +752,15 @@ const getAnalytics = asyncHandler(async (req, res) => {
     // Registration trends (last 30 days)
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
+
     const registrationTrends = await Copyright.findAll({
         attributes: [
             [Copyright.sequelize.fn('DATE', Copyright.sequelize.col('created_at')), 'date'],
             [Copyright.sequelize.fn('COUNT', Copyright.sequelize.col('id')), 'count']
         ],
         where: {
-            createdAt: { [Op.gte]: thirtyDaysAgo }
+            // where/order/group dùng tên cột thật (snake_case); createdAt chỉ hợp lệ trong attributes.
+            created_at: { [Op.gte]: thirtyDaysAgo }
         },
         group: [Copyright.sequelize.fn('DATE', Copyright.sequelize.col('created_at'))],
         order: [[Copyright.sequelize.fn('DATE', Copyright.sequelize.col('created_at')), 'ASC']],

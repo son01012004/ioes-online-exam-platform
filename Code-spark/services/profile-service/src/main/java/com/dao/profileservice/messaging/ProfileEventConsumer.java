@@ -25,7 +25,8 @@ public class ProfileEventConsumer {
     // Topic: user.registered
     // Tạo profile mới khi user đăng ký
     // ============================================================
-    @KafkaListener(topics = "user.registered", groupId = "profile-service-group")
+    @KafkaListener(topics = "user.registered", groupId = "profile-service-group",
+            properties = "spring.json.value.default.type=com.dao.profileservice.messaging.dto.UserRegisteredEvent")
     public void handleUserRegistered(@Payload UserRegisteredEvent event,
                                      @Header(KafkaHeaders.RECEIVED_KEY) String key) {
         log.info("[Kafka] Received user.registered key={}, userId={}", key, event.getUserId());
@@ -47,7 +48,8 @@ public class ProfileEventConsumer {
     // Topic: certificate.issued
     // Sync certificate, badges và skills vào profile_db
     // ============================================================
-    @KafkaListener(topics = "certificate.issued", groupId = "profile-service-group")
+    @KafkaListener(topics = "certificate.issued", groupId = "profile-service-group",
+            properties = "spring.json.value.default.type=com.dao.profileservice.messaging.dto.CertificateIssuedEvent")
     public void handleCertificateIssued(@Payload CertificateIssuedEvent event,
                                          @Header(KafkaHeaders.RECEIVED_KEY) String key) {
         log.info("[Kafka] Received certificate.issued key={}, certId={}, userId={}",
@@ -65,7 +67,8 @@ public class ProfileEventConsumer {
     // Topic: course.completed
     // Sync completed course vào profile_completed_courses
     // ============================================================
-    @KafkaListener(topics = "course.completed", groupId = "profile-service-group")
+    @KafkaListener(topics = "course.completed", groupId = "profile-service-group",
+            properties = "spring.json.value.default.type=com.dao.profileservice.messaging.dto.CourseCompletedEvent")
     public void handleCourseCompleted(@Payload CourseCompletedEvent event,
                                        @Header(KafkaHeaders.RECEIVED_KEY) String key) {
         log.info("[Kafka] Received course.completed key={}, courseId={}, userId={}",
@@ -83,7 +86,8 @@ public class ProfileEventConsumer {
     // Topic: exam.passed
     // Cộng điểm exams_passed vào profile
     // ============================================================
-    @KafkaListener(topics = "exam.passed", groupId = "profile-service-group")
+    @KafkaListener(topics = "exam.passed", groupId = "profile-service-group",
+            properties = "spring.json.value.default.type=com.dao.profileservice.messaging.dto.ExamPassedEvent")
     public void handleExamPassed(@Payload ExamPassedEvent event,
                                  @Header(KafkaHeaders.RECEIVED_KEY) String key) {
         log.info("[Kafka] Received exam.passed key={}, examId={}, userId={}",

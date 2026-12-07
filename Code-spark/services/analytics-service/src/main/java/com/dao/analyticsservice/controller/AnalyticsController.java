@@ -41,7 +41,8 @@ public class AnalyticsController {
     }
 
     @GetMapping("/overview")
-    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    // Giảng viên cần xem tổng quan lớp học để theo dõi tiến độ thí sinh.
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TEACHER', 'ROLE_INSTRUCTOR')")
     public ResponseEntity<ApiResponse<AnalyticsOverviewResponse>> getOverview() {
         AnalyticsOverviewResponse overview = analyticsService.getAnalyticsOverview();
         return ResponseEntity.ok(ApiResponse.success("Analytics overview fetched successfully", overview));
@@ -96,5 +97,44 @@ public class AnalyticsController {
     public ResponseEntity<ApiResponse<SystemHealthResponse>> getSystemHealth() {
         SystemHealthResponse health = analyticsService.getSystemHealth();
         return ResponseEntity.ok(ApiResponse.success("System health fetched successfully", health));
+    }
+
+    // ========== ADVANCED ANALYTICS ENDPOINTS ==========
+
+    @GetMapping("/comparison")
+    public ResponseEntity<ApiResponse<PerformanceComparisonResponse>> getPerformanceComparison(
+            @RequestParam UUID userId) {
+        PerformanceComparisonResponse comparison = analyticsService.getPerformanceComparison(userId);
+        return ResponseEntity.ok(ApiResponse.success("Performance comparison fetched successfully", comparison));
+    }
+
+    @GetMapping("/segments")
+    // Phân nhóm học sinh là dữ liệu giảng viên cần để can thiện kịp thời.
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TEACHER', 'ROLE_INSTRUCTOR')")
+    public ResponseEntity<ApiResponse<StudentSegmentsResponse>> getStudentSegments() {
+        StudentSegmentsResponse segments = analyticsService.getStudentSegments();
+        return ResponseEntity.ok(ApiResponse.success("Student segments fetched successfully", segments));
+    }
+
+    @GetMapping("/goals")
+    public ResponseEntity<ApiResponse<LearningGoalsResponse>> getLearningGoals(
+            @RequestParam UUID userId) {
+        LearningGoalsResponse goals = analyticsService.getLearningGoals(userId);
+        return ResponseEntity.ok(ApiResponse.success("Learning goals fetched successfully", goals));
+    }
+
+    @GetMapping("/benchmarks")
+    public ResponseEntity<ApiResponse<BenchmarkResponse>> getBenchmark(
+            @RequestParam UUID examId,
+            @RequestParam(value = "limit", defaultValue = "20") int limit) {
+        BenchmarkResponse benchmark = analyticsService.getBenchmark(examId, Math.min(limit, 100));
+        return ResponseEntity.ok(ApiResponse.success("Benchmark fetched successfully", benchmark));
+    }
+
+    @GetMapping("/report")
+    public ResponseEntity<ApiResponse<ExamReportResponse>> getExamReport(
+            @RequestParam UUID examId) {
+        ExamReportResponse report = analyticsService.getExamReport(examId);
+        return ResponseEntity.ok(ApiResponse.success("Exam report fetched successfully", report));
     }
 }

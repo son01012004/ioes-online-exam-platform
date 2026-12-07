@@ -57,12 +57,12 @@ public interface ExamResultRepository extends JpaRepository<ExamResult, Long> {
            "ORDER BY COUNT(er) DESC")
     List<Object[]> getExamStatisticsGrouped(Pageable pageable);
 
-    // Get score trend by date
-    @Query("SELECT FUNCTION('DATE', er.createdAt), AVG(er.score), COUNT(er) " +
+    // Get score trend by date — trả về ngày dạng chuỗi yyyy-MM-dd để so sánh ổn định
+    @Query("SELECT TO_CHAR(er.createdAt, 'YYYY-MM-DD'), AVG(er.score), COUNT(er) " +
            "FROM ExamResult er " +
            "WHERE er.createdAt BETWEEN :start AND :end " +
-           "GROUP BY FUNCTION('DATE', er.createdAt) " +
-           "ORDER BY FUNCTION('DATE', er.createdAt)")
+           "GROUP BY TO_CHAR(er.createdAt, 'YYYY-MM-DD') " +
+           "ORDER BY TO_CHAR(er.createdAt, 'YYYY-MM-DD')")
     List<Object[]> getScoreTrendByDate(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
     // Get exam attempts in date range

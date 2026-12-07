@@ -28,7 +28,10 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers("/actuator/**").permitAll()
-                .requestMatchers("/analytics/overview", "/analytics/kpis",
+                // Giảng viên (TEACHER/INSTRUCTOR) cần xem tổng quan và phân nhóm học sinh.
+                .requestMatchers("/analytics/overview", "/analytics/segments")
+                    .hasAnyAuthority("ROLE_ADMIN", "ROLE_TEACHER", "ROLE_INSTRUCTOR")
+                .requestMatchers("/analytics/kpis",
                     "/analytics/dashboard", "/analytics/user-growth", "/analytics/system-health").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
             )

@@ -3,6 +3,7 @@ package com.dao.examservice.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -38,7 +39,14 @@ public class SecurityConfig {
                 
                 // Public: Read-only exam schedules (for public calendar view)
                 .requestMatchers("GET", "/exams/schedules").permitAll()
-                
+
+                // Write operations: chỉ giảng viên / quản trị viên được phép
+                // (quyền `exam_management`). Thí sinh chỉ được đọc.
+                .requestMatchers(HttpMethod.POST, "/exams/**", "/questions/**").hasAuthority("exam_management")
+                .requestMatchers(HttpMethod.PUT, "/exams/**", "/questions/**").hasAuthority("exam_management")
+                .requestMatchers(HttpMethod.DELETE, "/exams/**", "/questions/**").hasAuthority("exam_management")
+                .requestMatchers(HttpMethod.PATCH, "/exams/**", "/questions/**").hasAuthority("exam_management")
+
                 // Protected: All other endpoints require authentication
                 .anyRequest().authenticated()
             )

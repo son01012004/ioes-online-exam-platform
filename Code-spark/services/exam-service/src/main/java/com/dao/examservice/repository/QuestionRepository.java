@@ -1,5 +1,6 @@
 package com.dao.examservice.repository;
 
+import com.dao.examservice.entity.CognitiveLevel;
 import com.dao.examservice.entity.Question;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -25,6 +26,26 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
                           @Param("min") Integer minDifficulty,
                           @Param("max") Integer maxDifficulty);
 
+    /**
+     * Tìm câu hỏi theo mức độ nhận thức Bloom và khoảng độ khó.
+     * Dùng cho sinh đề theo ma trận — mỗi ô ma trận gọi một lần.
+     */
+    @Query("""
+        SELECT DISTINCT q FROM Question q
+        WHERE (:tagsEmpty = true OR EXISTS (
+            SELECT 1 FROM QuestionTag qt
+            WHERE qt.question.id = q.id AND qt.tag IN :tags
+        ))
+        AND q.cognitiveLevel = :level
+        AND (:min IS NULL OR q.difficulty >= :min)
+        AND (:max IS NULL OR q.difficulty <= :max)
+        """)
+    List<Question> searchByCognitiveLevel(@Param("tags") Collection<String> tags,
+                                          @Param("tagsEmpty") boolean tagsEmpty,
+                                          @Param("level") CognitiveLevel level,
+                                          @Param("min") Integer minDifficulty,
+                                          @Param("max") Integer maxDifficulty);
+
     boolean existsByText(String text);
 
     @Query("SELECT q FROM Question q WHERE LOWER(q.text) = LOWER(:text)")
@@ -38,4 +59,10 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
 
     @Query("SELECT DISTINCT qt.tag FROM QuestionTag qt ORDER BY qt.tag")
     List<String> findAllUniqueTags();
+
+    /**
+     * Đếm số câu hỏi theo từng mức độ nhận thức — dùng cho báo cáo ma trận đề.
+     */
+    @Query("SELECT q.cognitiveLevel, COUNT(q) FROM Question q GROUP BY q.cognitiveLevel")
+    List<Object[]> countGroupByCognitiveLevel();
 }

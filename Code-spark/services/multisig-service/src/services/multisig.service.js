@@ -1,9 +1,12 @@
 const db = require('../models');
 const MultisigWallet = db.MultisigWallet;
 const MultisigTransaction = db.MultisigTransaction;
+const CryptoAccount = db.CryptoAccount;
+const UserWallet = db.UserWallet;
 const blockchainService = require('./blockchain.service.js');
 const walletOwnerService = require('./walletOwner.service');
 const { account, web3 } = require('../config/web3'); // Lấy service account và web3
+const { AppException } = require('common-node-library');
 const { v5: uuidv5 } = require('uuid');
 
 // UUID namespace để generate creatorId từ userId
@@ -14,14 +17,49 @@ const convertUserIdToUUID = (userId) => {
     return uuidv5(userId.toString(), UUID_NAMESPACE);
 };
 
+// verifyToken đặt payload JWT vào req.user (không có req.userId).
+const getRequestUserId = (req) => {
+    const userId = req.user && (req.user.userId || req.user.sub);
+    if (!userId) {
+        throw new AppException('Không xác định được userId từ token', 401);
+    }
+    return userId;
+};
+
+// multisig_wallets.crypto_account_id là FK bắt buộc trỏ tới crypto_accounts.
+// Mỗi người tạo ví cần đúng 1 crypto account (profile_id = userId của identity service).
+const ensureCryptoAccount = async (userId, address) => {
+    const [cryptoAccount, created] = await CryptoAccount.findOrCreate({
+        where: { profileId: userId },
+        defaults: {
+            profileId: userId,
+            providerId: convertUserIdToUUID(userId),
+            address: address.toLowerCase(),
+            isPrimary: true,
+            status: 'ACTIVE',
+            linkedAt: new Date(),
+            lastUsedAt: new Date(),
+        },
+    });
+
+    if (!created) {
+        cryptoAccount.address = address.toLowerCase();
+        cryptoAccount.lastUsedAt = new Date();
+        await cryptoAccount.save();
+    }
+
+    return cryptoAccount;
+};
+
 // API: Tạo ví mới
 const createWallet = async (req) => {
     const { name, description, ownerUserIds, threshold } = req.body;
-    const creatorId = convertUserIdToUUID(req.userId);
+    const requestUserId = getRequestUserId(req);
+    const creatorId = convertUserIdToUUID(requestUserId);
     const authHeader = req.headers['authorization'];
 
     if (!name || !ownerUserIds || !threshold) {
-        throw new Error('Thiếu tham số name, ownerUserIds hoặc threshold');
+        throw new AppException('Thiếu tham số name, ownerUserIds hoặc threshold', 400);
     }
 
     const assignments = await walletOwnerService.prepareOwnerAssignments(ownerUserIds);
@@ -35,7 +73,7 @@ const createWallet = async (req) => {
     const uniqueOwners = Array.from(new Set(ownerAddresses));
 
     if (threshold > uniqueOwners.length) {
-        throw new Error(`Threshold (${threshold}) lớn hơn số lượng owner (${uniqueOwners.length})`);
+        throw new AppException(`Threshold (${threshold}) lớn hơn số lượng owner (${uniqueOwners.length})`, 400);
     }
     
     // 1. Deploy lên Blockchain
@@ -47,17 +85,19 @@ const createWallet = async (req) => {
     console.log(`ℹ️  Contract wallet sẽ được fund ETH tự động khi khởi tạo giao dịch`);
     
     // 3. Lưu vào DB
+    const cryptoAccount = await ensureCryptoAccount(requestUserId, account.address);
     const newWallet = await MultisigWallet.create({
-        creatorId,
+        cryptoAccountId: cryptoAccount.id,
         name,
         description,
-        contractAddress,
-        owners: uniqueOwners,
-        threshold
+        address: contractAddress,
+        requiredConfirmations: threshold,
+        totalConfirmations: uniqueOwners.length,
+        isActive: true,
     });
 
     await walletOwnerService.persistOwnerAssignments(newWallet.id, assignments);
-    
+
     // Lấy owner details - nếu lỗi thì trả về mảng rỗng
     let ownerDetails = [];
     try {
@@ -67,40 +107,47 @@ const createWallet = async (req) => {
         // Vẫn trả về ví đã tạo, chỉ không có owner details
         ownerDetails = [];
     }
-    
+
     // Đảm bảo trả về object đơn giản, không có circular references
     const walletData = newWallet.toJSON();
     return {
         id: walletData.id,
-        creatorId: walletData.creatorId,
         name: walletData.name,
         description: walletData.description,
-        contractAddress: walletData.contractAddress,
-        owners: walletData.owners,
-        threshold: walletData.threshold,
+        address: walletData.address,
+        contractAddress: walletData.address,
+        creatorId: creatorId,
+        owners: uniqueOwners,
+        ownerUserIds: ownerDetails.map(detail => detail.userId),
+        ownerDetails,
+        threshold: threshold,
+        requiredConfirmations: walletData.requiredConfirmations,
+        totalConfirmations: walletData.totalConfirmations,
         createdAt: walletData.createdAt,
         updatedAt: walletData.updatedAt,
-        ownerDetails: ownerDetails
     };
 };
 
 // API: Liên kết ví đã có
 const linkWallet = async (req) => {
     const { name, description, contractAddress, ownerUserIds } = req.body;
-    const creatorId = convertUserIdToUUID(req.userId);
+    const requestUserId = getRequestUserId(req);
+    const creatorId = convertUserIdToUUID(requestUserId);
     const authHeader = req.headers['authorization'];
 
     // 1. Kiểm tra ví trên chain
     const onChainData = await blockchainService.getOnChainWalletDetails(contractAddress);
 
     // 2. Lưu vào DB
+    const cryptoAccount = await ensureCryptoAccount(requestUserId, account.address);
     const linkedWallet = await MultisigWallet.create({
-        creatorId,
+        cryptoAccountId: cryptoAccount.id,
         name,
         description,
-        contractAddress,
-        owners: onChainData.owners,
-        threshold: onChainData.threshold
+        address: contractAddress,
+        requiredConfirmations: onChainData.threshold,
+        totalConfirmations: onChainData.owners ? onChainData.owners.length : null,
+        isActive: true,
     });
 
     let ownerDetails = [];
@@ -110,9 +157,15 @@ const linkWallet = async (req) => {
         ownerDetails = await walletOwnerService.getOwnerDetailsForWallet(linkedWallet.id, authHeader);
     }
 
+    const walletData = linkedWallet.toJSON();
     return {
-        ...linkedWallet.toJSON(),
-        ownerDetails
+        ...walletData,
+        creatorId,
+        contractAddress: walletData.address,
+        owners: onChainData.owners,
+        threshold: onChainData.threshold,
+        ownerUserIds: ownerDetails.map(detail => detail.userId),
+        ownerDetails,
     };
 };
 
@@ -120,7 +173,7 @@ const linkWallet = async (req) => {
 const getWalletById = async (walletId, authHeader) => {
     const wallet = await MultisigWallet.findByPk(walletId);
     if (!wallet) {
-        throw new Error('Không tìm thấy ví trong DB');
+        throw new AppException('Không tìm thấy ví trong DB', 404);
     }
     
     // Lấy thêm data on-chain (ví dụ: số dư)
@@ -129,19 +182,23 @@ const getWalletById = async (walletId, authHeader) => {
     let onChainError = null;
     
     try {
-        const onChainData = await blockchainService.getOnChainWalletDetails(wallet.contractAddress);
+        const onChainData = await blockchainService.getOnChainWalletDetails(wallet.address);
         onChainBalance = onChainData.balance;
     } catch (error) {
         console.warn(`Không thể lấy on-chain data cho wallet ${walletId}:`, error.message);
         onChainError = error.message;
         // Vẫn return data từ DB, nhưng có cảnh báo
     }
-    
+
     // Kết hợp 2 nguồn dữ liệu
     const ownerDetails = await walletOwnerService.getOwnerDetailsForWallet(walletId, authHeader);
 
     const result = {
         ...wallet.toJSON(),
+        contractAddress: wallet.address,
+        owners: wallet.totalConfirmations ? Array(wallet.totalConfirmations).fill(null) : [],
+        threshold: wallet.requiredConfirmations,
+        ownerUserIds: ownerDetails.map(detail => detail.userId),
         onChainBalance: onChainBalance,
         ownerDetails
     };
@@ -167,6 +224,9 @@ const getAllWallets = async (authHeader) => {
             const ownerDetails = await walletOwnerService.getOwnerDetailsForWallet(wallet.id, authHeader);
             walletsWithDetails.push({
                 ...wallet.toJSON(),
+                contractAddress: wallet.address,
+                owners: wallet.totalConfirmations ? Array(wallet.totalConfirmations).fill(null) : [],
+                threshold: wallet.requiredConfirmations,
                 ownerUserIds: ownerDetails.map(detail => detail.userId),
                 ownerDetails,
             });
@@ -190,7 +250,11 @@ const getAvailableUsersForWallet = async (authHeader) => {
 
     // Lấy tất cả người dùng từ identity service
     const allUsersResponse = await userService.getAllIdentityUsers(authHeader);
-    const allUsers = allUsersResponse.success ? allUsersResponse.data : [];
+    // identity-service trả về Spring Page: data.content là mảng user.
+    const rawUsers = allUsersResponse.success ? allUsersResponse.data : [];
+    const allUsers = Array.isArray(rawUsers)
+        ? rawUsers
+        : (rawUsers && Array.isArray(rawUsers.content) ? rawUsers.content : []);
 
     // Lấy tất cả user IDs đã có ví
     const existingUserIds = await UserWallet.findAll({
@@ -199,8 +263,9 @@ const getAvailableUsersForWallet = async (authHeader) => {
     }).then(results => results.map(r => r.userId));
 
     // Lọc ra những người dùng chưa có ví
+    const existingUserIdSet = new Set(existingUserIds.map(id => id.toString()));
     const availableUsers = allUsers.filter(user =>
-        !existingUserIds.includes(user.id.toString())
+        !existingUserIdSet.has(user.id.toString())
     );
 
     return availableUsers;
@@ -210,7 +275,7 @@ const getAvailableUsersForWallet = async (authHeader) => {
 const submitNewTransaction = async (walletId, body) => {
     const { destination, value, description } = body;
     const wallet = await MultisigWallet.findByPk(walletId);
-    if (!wallet) throw new Error('Không tìm thấy ví');
+    if (!wallet) throw new AppException('Không tìm thấy ví', 404);
 
     // Normalize địa chỉ đích (tự động sửa checksum)
     // Nếu địa chỉ không hợp lệ, toChecksumAddress sẽ throw error
@@ -220,13 +285,13 @@ const submitNewTransaction = async (walletId, body) => {
         const cleanDestination = destination.trim();
         normalizedDestination = web3.utils.toChecksumAddress(cleanDestination);
     } catch (error) {
-        throw new Error(`Địa chỉ đích không hợp lệ: ${destination}. Vui lòng nhập địa chỉ Ethereum hợp lệ (42 ký tự bắt đầu bằng 0x)`);
+        throw new AppException(`Địa chỉ đích không hợp lệ: ${destination}. Vui lòng nhập địa chỉ Ethereum hợp lệ (42 ký tự bắt đầu bằng 0x)`, 400);
     }
 
     const valueInWei = web3.utils.toWei(value.toString(), 'ether');
     
     // 1. Kiểm tra và fund ETH vào contract wallet nếu cần
-    const contractBalance = await web3.eth.getBalance(wallet.contractAddress);
+    const contractBalance = await web3.eth.getBalance(wallet.address);
     const contractBalanceEth = parseFloat(web3.utils.fromWei(contractBalance.toString(), 'ether'));
     const valueEth = parseFloat(value);
     
@@ -237,7 +302,7 @@ const submitNewTransaction = async (walletId, body) => {
         console.log(`💰 Contract wallet thiếu ${amountToFund} ETH, đang fund từ Service Account...`);
         
         try {
-            await blockchainService.fundContractWallet(wallet.contractAddress, amountToFund);
+            await blockchainService.fundContractWallet(wallet.address, amountToFund);
             console.log(`✅ Đã fund ${amountToFund} ETH vào contract wallet`);
         } catch (error) {
             throw new Error(`Không thể fund ETH vào contract wallet: ${error.message}`);
@@ -246,7 +311,7 @@ const submitNewTransaction = async (walletId, body) => {
     
     // 2. Submit lên chain (data luôn là '0x' vì không cần dữ liệu bổ sung)
     const { txHash, txIndexOnChain } = await blockchainService.submitTransaction(
-        wallet.contractAddress,
+        wallet.address,
         normalizedDestination,
         valueInWei,
         '0x'
@@ -274,8 +339,8 @@ const confirmExistingTransaction = async (transactionId, userId) => {
         where: { id: transactionId },
         include: 'wallet'
     });
-    if (!tx) throw new Error('Không tìm thấy giao dịch');
-    if (tx.status === 'executed') throw new Error('Giao dịch đã được thực thi');
+    if (!tx) throw new AppException('Không tìm thấy giao dịch', 404);
+    if (tx.status === 'executed') throw new AppException('Giao dịch đã được thực thi', 400);
 
     // Lấy private key của user từ database
     const walletOwnerService = require('./walletOwner.service');
@@ -295,17 +360,26 @@ const confirmExistingTransaction = async (transactionId, userId) => {
             }
             confirmerAddress = confirmAccount.address.toLowerCase();
         } catch (error) {
-            throw new Error(`Private key không hợp lệ: ${error.message}`);
+            throw new AppException(`Private key không hợp lệ: ${error.message}`, 400);
         }
         
         // Kiểm tra owner có trong danh sách owners không
-        const wallet = tx.wallet;
-        const isOwner = wallet.owners.some(owner => 
-            owner.toLowerCase() === confirmerAddress
-        );
-        
+        const ownerRecords = await UserWallet.findAll({
+            where: { walletId: tx.wallet.id },
+        });
+        const ownerAddresses = ownerRecords.map(record => {
+            const normalizedKey = record.privateKey.startsWith('0x')
+                ? record.privateKey
+                : `0x${record.privateKey}`;
+            return web3.eth.accounts
+                .privateKeyToAccount(normalizedKey)
+                .address.toLowerCase();
+        });
+
+        const isOwner = ownerAddresses.includes(confirmerAddress);
+
         if (!isOwner) {
-            throw new Error(`Địa chỉ ${confirmerAddress} không phải là owner của ví này`);
+            throw new AppException(`Địa chỉ ${confirmerAddress} không phải là owner của ví này`, 403);
         }
         
         // Kiểm tra đã confirm chưa
@@ -314,7 +388,7 @@ const confirmExistingTransaction = async (transactionId, userId) => {
         );
         
         if (hasConfirmed) {
-            throw new Error(`Bạn đã xác nhận giao dịch này rồi`);
+            throw new AppException(`Bạn đã xác nhận giao dịch này rồi`, 400);
         }
     } else {
         // User không có private key → dùng Service Account
@@ -322,13 +396,13 @@ const confirmExistingTransaction = async (transactionId, userId) => {
         confirmerAddress = account.address.toLowerCase();
         
         if (tx.confirmations.some(conf => conf.toLowerCase() === confirmerAddress)) {
-            throw new Error('Bạn đã xác nhận giao dịch này');
+            throw new AppException('Bạn đã xác nhận giao dịch này', 400);
         }
     }
 
     // 1. Gửi confirm lên chain với account tương ứng
     const txHash = await blockchainService.confirmTransaction(
-        tx.wallet.contractAddress,
+        tx.wallet.address,
         tx.txIndexOnChain,
         confirmAccount  // Truyền account để sign
     );
@@ -349,27 +423,27 @@ const executeExistingTransaction = async (transactionId) => {
         where: { id: transactionId },
         include: 'wallet'
     });
-    if (!tx) throw new Error('Không tìm thấy giao dịch');
-    if (tx.status === 'executed') throw new Error('Giao dịch đã được thực thi');
+    if (!tx) throw new AppException('Không tìm thấy giao dịch', 404);
+    if (tx.status === 'executed') throw new AppException('Giao dịch đã được thực thi', 400);
 
     // Kiểm tra DB xem đủ confirm chưa
-    if (tx.confirmations.length < tx.wallet.threshold) {
-        throw new Error(`Chưa đủ số lượng xác nhận. Cần ${tx.wallet.threshold}, mới có ${tx.confirmations.length}`);
+    if (tx.confirmations.length < tx.wallet.requiredConfirmations) {
+        throw new AppException(`Chưa đủ số lượng xác nhận. Cần ${tx.wallet.requiredConfirmations}, mới có ${tx.confirmations.length}`, 400);
     }
 
     // Kiểm tra balance của contract wallet trước khi execute
-    const contractBalance = await web3.eth.getBalance(tx.wallet.contractAddress);
+    const contractBalance = await web3.eth.getBalance(tx.wallet.address);
     const valueInWei = BigInt(tx.value);
     
     if (contractBalance < valueInWei) {
         const balanceEth = web3.utils.fromWei(contractBalance.toString(), 'ether');
         const valueEth = web3.utils.fromWei(tx.value.toString(), 'ether');
-        throw new Error(`Contract wallet không đủ ETH để thực thi giao dịch. Balance: ${balanceEth} ETH, Cần: ${valueEth} ETH. Vui lòng fund contract wallet trước.`);
+        throw new AppException(`Contract wallet không đủ ETH để thực thi giao dịch. Balance: ${balanceEth} ETH, Cần: ${valueEth} ETH. Vui lòng fund contract wallet trước.`, 400);
     }
 
     // 1. Gửi execute lên chain
     const txHash = await blockchainService.executeTransaction(
-        tx.wallet.contractAddress,
+        tx.wallet.address,
         tx.txIndexOnChain
     );
     
@@ -394,7 +468,7 @@ const getTransactionById = async (transactionId) => {
         where: { id: transactionId },
         include: 'wallet'
     });
-    if (!tx) throw new Error('Không tìm thấy giao dịch');
+    if (!tx) throw new AppException('Không tìm thấy giao dịch', 404);
     return tx;
 };
 

@@ -1,7 +1,9 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useEffect } from 'react'
 import Modal from '@/features/admin/ui/common/Modal'
 import { Shuffle, AlertCircle } from 'lucide-react'
 import { RandomExamConfig, EnumOption } from '@/foundation/types/exam'
+import { getCognitiveLevelStats, type CognitiveLevelStat } from '@/features/exams/api'
+import BlueprintMatrixEditor, { type BlueprintItem } from './BlueprintMatrixEditor'
 import '@/features/admin/ui/common/styles/FormStyles.css'
 
 interface RandomExamModalProps {
@@ -67,6 +69,33 @@ export default function RandomExamModal({
 	const [mediumCount, setMediumCount] = useState(15)
 	const [hardCount, setHardCount] = useState(5)
 
+	// Ma trận Bloom: các ô phân bổ số câu theo mức độ nhận thức × độ khó
+	const [blueprintItems, setBlueprintItems] = useState<BlueprintItem[]>([])
+	const [shuffleQuestions, setShuffleQuestions] = useState(true)
+	const [shuffleOptions, setShuffleOptions] = useState(true)
+	const [levelStats, setLevelStats] = useState<CognitiveLevelStat[]>([])
+
+	// Nạp thống kê ngân hàng câu hỏi theo mức độ nhận thức để cảnh báo thiếu câu
+	useEffect(() => {
+		if (!isOpen) return
+		let cancelled = false
+		getCognitiveLevelStats()
+			.then(stats => {
+				if (!cancelled) setLevelStats(stats?.levels ?? [])
+			})
+			.catch(() => {
+				if (!cancelled) setLevelStats([])
+			})
+		return () => { cancelled = true }
+	}, [isOpen])
+
+	const blueprintTotal = useMemo(
+		() => blueprintItems.reduce((sum, item) => sum + (item.questionCount || 0), 0),
+		[blueprintItems]
+	)
+
+	const hasBlueprint = blueprintItems.some(item => item.questionCount > 0)
+
 	const handleGenerate = () => {
 		const config: RandomExamConfig = {
 			subject,
@@ -77,9 +106,24 @@ export default function RandomExamModal({
 				easyCount,
 				mediumCount,
 				hardCount
+			}),
+			...(hasBlueprint && {
+				blueprint: {
+					name: `Ma trận ${subject}`,
+					shuffleQuestions,
+					shuffleOptions,
+					items: blueprintItems
+						.filter(item => item.questionCount > 0)
+						.map(item => ({
+							cognitiveLevel: item.cognitiveLevel,
+							difficultyMin: item.difficultyMin,
+							difficultyMax: item.difficultyMax,
+							questionCount: item.questionCount
+						}))
+				}
 			})
 		}
-		
+
 		onGenerate(config)
 		resetForm()
 	}
@@ -93,6 +137,9 @@ export default function RandomExamModal({
 		setEasyCount(10)
 		setMediumCount(15)
 		setHardCount(5)
+		setBlueprintItems([])
+		setShuffleQuestions(true)
+		setShuffleOptions(true)
 	}
 
 	const handleClose = () => {
@@ -104,6 +151,12 @@ export default function RandomExamModal({
 	const isValidDistribution = () => {
 		if (!useCustomDistribution || difficulty !== 'mixed') return true
 		return (easyCount + mediumCount + hardCount) === totalQuestions
+	}
+
+	// Ma trận phải phân bổ đúng tổng số câu
+	const isValidBlueprint = () => {
+		if (!hasBlueprint) return true
+		return blueprintTotal === totalQuestions
 	}
 
 	return (
@@ -120,10 +173,10 @@ export default function RandomExamModal({
 					>
 						Hủy
 					</button>
-					<button 
+					<button
 						className="btn btn-primary"
 						onClick={handleGenerate}
-						disabled={!isValidDistribution()}
+						disabled={!isValidDistribution() || !isValidBlueprint()}
 					>
 						<Shuffle size={18} />
 						Sinh đề thi
@@ -282,8 +335,31 @@ export default function RandomExamModal({
 					</>
 				)}
 
-				<div 
-					style={{ 
+				<BlueprintMatrixEditor
+					items={blueprintItems}
+					onChange={setBlueprintItems}
+					totalQuestions={totalQuestions}
+					levelStats={levelStats}
+					shuffleQuestions={shuffleQuestions}
+					shuffleOptions={shuffleOptions}
+					onShuffleQuestionsChange={setShuffleQuestions}
+					onShuffleOptionsChange={setShuffleOptions}
+				/>
+
+				{hasBlueprint && !isValidBlueprint() && (
+					<div
+						style={{
+							color: '#ef4444',
+							fontSize: '13px',
+							marginTop: '8px'
+						}}
+					>
+						Tổng phân bổ ma trận ({blueprintTotal}) phải bằng {totalQuestions}
+					</div>
+				)}
+
+				<div
+					style={{
 						marginTop: '20px',
 						padding: '16px',
 						background: 'var(--accent)',
@@ -292,8 +368,10 @@ export default function RandomExamModal({
 						fontSize: '14px'
 					}}
 				>
-					<strong>💡 Lưu ý:</strong> Hệ thống sẽ tự động chọn ngẫu nhiên câu hỏi từ ngân hàng đề thi 
-					theo môn học và độ khó đã chọn.
+					<strong>💡 Lưu ý:</strong> {hasBlueprint
+						? 'Hệ thống sẽ chọn câu hỏi theo ma trận mức độ nhận thức (Bloom) và độ khó đã cấu hình.'
+						: 'Hệ thống sẽ tự động chọn ngẫu nhiên câu hỏi từ ngân hàng đề thi theo môn học và độ khó đã chọn.'
+					}
 				</div>
 			</div>
 		</Modal>

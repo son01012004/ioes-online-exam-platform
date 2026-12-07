@@ -2,8 +2,11 @@ package com.dao.examservice.service;
 
 import com.dao.common.notification.NotificationMessage;
 import com.dao.common.notification.NotificationProducerService;
+import com.dao.examservice.entity.CognitiveLevel;
 import com.dao.examservice.entity.Question;
 import com.dao.examservice.entity.QuestionTag;
+import com.dao.examservice.repository.ExamQuestionRepository;
+import com.dao.examservice.repository.QuestionOptionRepository;
 import com.dao.examservice.repository.QuestionRepository;
 import com.dao.examservice.repository.QuestionTagRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,6 +29,8 @@ public class QuestionImportService {
 
     private final QuestionRepository questionRepository;
     private final QuestionTagRepository questionTagRepository;
+    private final ExamQuestionRepository examQuestionRepository;
+    private final QuestionOptionRepository questionOptionRepository;
     private final ObjectMapper objectMapper;
         private final NotificationService notificationService;
     private final NotificationProducerService notificationProducerService;
@@ -191,12 +196,17 @@ public class QuestionImportService {
             content.put("options", options);
             content.put("correctAnswer", correctIndex);
 
+            // Cột H (tuỳ chọn): độ khó 1-10. Cột I (tuỳ chọn): mức độ nhận thức Bloom.
+            Integer difficulty = parseDifficulty(getCellValueAsString(row.getCell(7)));
+            CognitiveLevel cognitiveLevel = parseCognitiveLevel(getCellValueAsString(row.getCell(8)));
+
             // Create Question entity
             Question question = new Question();
             question.setType(Question.QuestionType.MULTIPLE_CHOICE);
             question.setText(questionText);
             question.setContent(objectMapper.writeValueAsString(content));
-            question.setDifficulty(5); // Default medium difficulty
+            question.setDifficulty(difficulty != null ? difficulty : 5); // Default medium difficulty
+            question.setCognitiveLevel(cognitiveLevel);
             question.setExplanation(null);
             question.setScore(10); // Default score
             question = questionRepository.save(question);
@@ -258,6 +268,57 @@ public class QuestionImportService {
         }
         List<Question> existingQuestions = questionRepository.findByTextIgnoreCase(questionText.trim());
         return !existingQuestions.isEmpty();
+    }
+
+    /**
+     * Đọc độ khó từ cột H của file Excel. Trả về null nếu cột trống hoặc không hợp lệ.
+     */
+    private Integer parseDifficulty(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            int value = (int) Math.round(Double.parseDouble(raw.trim()));
+            if (value < 1 || value > 10) {
+                return null;
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Đọc mức độ nhận thức Bloom từ cột I của file Excel.
+     * Chấp nhận cả mã (REMEMBER, UNDERSTAND, APPLY, ANALYZE) lẫn nhãn tiếng Việt.
+     */
+    private CognitiveLevel parseCognitiveLevel(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String value = raw.trim().toUpperCase();
+        for (CognitiveLevel level : CognitiveLevel.values()) {
+            if (level.name().equals(value)) {
+                return level;
+            }
+        }
+        switch (value) {
+            case "GHI NHỚ", "GHINHO", "GHI_NHO" -> {
+                return CognitiveLevel.REMEMBER;
+            }
+            case "THÔNG HIỂU", "THONG HIEU", "THONG_HIEU" -> {
+                return CognitiveLevel.UNDERSTAND;
+            }
+            case "VẬN DỤNG", "VAN DUNG", "VAN_DUNG" -> {
+                return CognitiveLevel.APPLY;
+            }
+            case "PHÂN TÍCH", "PHAN TICH", "PHAN_TICH" -> {
+                return CognitiveLevel.ANALYZE;
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
     /**
@@ -328,25 +389,34 @@ public class QuestionImportService {
     public int deleteByTag(String tag) {
         log.info("🗑️ Deleting questions with tag: {}", tag);
 
-        List<QuestionTag> questionTags = questionTagRepository.findAll().stream()
-                .filter(qt -> qt.getTag().equals(tag))
-                .toList();
-
-        Set<UUID> questionIds = questionTags.stream()
-                .map(qt -> qt.getQuestion().getId())
-                .collect(java.util.stream.Collectors.toSet());
+        Set<UUID> questionIds = questionTagRepository.findQuestionIdsByTag(tag);
 
         int count = questionIds.size();
         log.info("   Found {} questions to delete", count);
 
-        if (count > 0) {
-            questionTagRepository.deleteAll(questionTags);
-            questionRepository.deleteAllById(questionIds);
-            log.info("✅ Deleted {} questions with tag '{}'", count, tag);
-        } else {
+        if (count == 0) {
             log.warn("⚠️  No questions found with tag '{}'", tag);
+            return 0;
         }
 
+        // Xoá liên kết đề - câu hỏi trước, nếu không sẽ vi phạm khoá ngoại exam_questions.question_id
+        long examLinks = examQuestionRepository.countByQuestionIdIn(questionIds);
+        if (examLinks > 0) {
+            examQuestionRepository.deleteAllByQuestionIdIn(questionIds);
+            log.info("   Removed {} exam-question links", examLinks);
+        }
+
+        // Xoá TOÀN BỘ tag của các câu hỏi này (không chỉ tag đang lọc),
+        // nếu không các tag còn lại sẽ vi phạm khoá ngoại question_tags.question_id
+        questionTagRepository.deleteAllByQuestionIdIn(questionIds);
+
+        // Xoá các lựa chọn của câu hỏi, nếu không sẽ vi phạm khoá ngoại question_options.question_id
+        questionOptionRepository.deleteAllByQuestionIdIn(questionIds);
+
+        questionRepository.deleteAllById(questionIds);
+        questionRepository.flush();
+
+        log.info("✅ Deleted {} questions with tag '{}'", count, tag);
         return count;
     }
 }

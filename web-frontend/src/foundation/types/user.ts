@@ -27,7 +27,7 @@ export interface User {
 	lastLoginAt?: string
 }
 
-export type UserRole = 'admin' | 'user' | 'teacher' | 'student'
+export type UserRole = 'admin' | 'user' | 'teacher' | 'proctor' | 'student'
 
 export type UserStatus = 'active' | 'inactive' | 'suspended'
 
@@ -102,6 +102,10 @@ export function mapUserResponseToUser(response: UserResponse): User {
 			'ADMIN': 'admin',
 			'ROLE_TEACHER': 'teacher',
 			'TEACHER': 'teacher',
+			'ROLE_INSTRUCTOR': 'teacher',
+			'INSTRUCTOR': 'teacher',
+			'ROLE_PROCTOR': 'proctor',
+			'PROCTOR': 'proctor',
 			'ROLE_STUDENT': 'student',
 			'STUDENT': 'student',
 			'ROLE_USER': 'user',
@@ -178,8 +182,9 @@ export function mapUserToCreateRequest(user: Partial<User>): CreateUserRequest {
 		// Backend converts role names to uppercase, so we send the exact names from database
 		const roleMap: Record<UserRole, string> = {
 			'admin': 'ADMIN',        // Maps to ADMIN in database
-			'teacher': 'MANAGER',    // Maps to MANAGER in database (or use USER if MANAGER doesn't fit)
-			'student': 'USER',        // Maps to USER in database (no STUDENT role exists)
+			'teacher': 'TEACHER',    // Maps to TEACHER in database
+			'proctor': 'PROCTOR',    // Maps to PROCTOR in database
+			'student': 'USER',       // Maps to USER in database (no STUDENT role exists)
 			'user': 'USER'           // Maps to USER in database
 		}
 		return roleMap[role] ? [roleMap[role]] : []
@@ -294,8 +299,9 @@ export function mapUserToUpdateRequest(user: Partial<User>): UpdateUserRequest {
 			// Backend converts role names to uppercase, so we send the exact names from database
 			const roleMap: Record<UserRole, string> = {
 				'admin': 'ADMIN',        // Maps to ADMIN in database
-				'teacher': 'MANAGER',    // Maps to MANAGER in database (or use USER if MANAGER doesn't fit)
-				'student': 'USER',        // Maps to USER in database (no STUDENT role exists)
+				'teacher': 'TEACHER',    // Maps to TEACHER in database
+				'proctor': 'PROCTOR',    // Maps to PROCTOR in database
+				'student': 'USER',       // Maps to USER in database (no STUDENT role exists)
 				'user': 'USER'           // Maps to USER in database
 			}
 			return roleMap[role] ? [roleMap[role]] : existingRoles
@@ -309,7 +315,9 @@ export function mapUserToUpdateRequest(user: Partial<User>): UpdateUserRequest {
 					const roleName = role.substring(5) // Remove 'ROLE_' prefix
 					const roleMap: Record<string, string> = {
 						'ADMIN': 'ADMIN',
-						'TEACHER': 'MANAGER',
+						'TEACHER': 'TEACHER',
+						'INSTRUCTOR': 'TEACHER',
+						'PROCTOR': 'PROCTOR',
 						'STUDENT': 'USER',
 						'USER': 'USER'
 					}

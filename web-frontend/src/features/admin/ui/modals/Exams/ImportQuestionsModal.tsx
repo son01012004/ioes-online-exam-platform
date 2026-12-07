@@ -241,6 +241,11 @@ export default function ImportQuestionsModal({
 						<li><strong>Cột E:</strong> Đáp án C</li>
 						<li><strong>Cột F:</strong> Đáp án D</li>
 						<li><strong>Cột G:</strong> Đáp án đúng (chữ cái A/B/C/D hoặc nội dung đầy đủ)</li>
+						<li><strong>Cột H:</strong> Độ khó 1-10 (tuỳ chọn, mặc định 5)</li>
+						<li>
+							<strong>Cột I:</strong> Mức độ nhận thức Bloom (tuỳ chọn) — Ghi nhớ /
+							Thông hiểu / Vận dụng / Phân tích
+						</li>
 					</ul>
 				</div>
 

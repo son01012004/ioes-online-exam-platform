@@ -7,6 +7,7 @@ const {
   severityForEventType,
   describeEventType,
 } = require('../config/violations');
+const { canManage, isOwner } = require('../middleware/proctoringAccess');
 console.log('[CONTROLLER] Service loaded:', typeof proctoringService);
 console.log('[CONTROLLER] Service keys:', Object.keys(proctoringService || {}));
 
@@ -66,7 +67,13 @@ async function startProctoringSession(req, res) {
 async function getActiveSessions(req, res) {
   try {
     const sessions = await proctoringService.getActiveSessions();
-    res.status(200).json(sessions);
+
+    // Thí sinh chi duoc thay phien giam sat cua chinh minh.
+    const visible = canManage(req)
+      ? sessions
+      : sessions.filter((session) => isOwner(session, req));
+
+    res.status(200).json(visible);
   } catch (error) {
     console.error('Error in getActiveSessions controller:', error);
     res.status(500).json({ message: 'Loi khi lay cac phien dang hoat dong.' });

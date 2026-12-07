@@ -84,7 +84,9 @@ function ensureInitialized() {
     // provider.on(hash, ...) (co so cua tx.wait()) khong bao gio chay ->
     // tx.wait() treo vo han.
     // Nonce duoc quan ly rieng (nextNonce()).
-    const providerOptions = { cacheTimeout: 250 };
+    // batchMaxCount = 1: Ganache CLI 6.x (ganache-core 2.x) crash ("Callback was already
+    // called") khi nhan request JSON-RPC batch. Ethers mac dinh batch 100 request.
+    const providerOptions = { cacheTimeout: 250, batchMaxCount: 1 };
     const network = process.env.BLOCKCHAIN_CHAIN_ID
       ? { chainId: Number(process.env.BLOCKCHAIN_CHAIN_ID), name: process.env.BLOCKCHAIN_NETWORK || 'unknown' }
       : undefined;
@@ -267,6 +269,33 @@ function enqueue(task) {
 }
 
 /**
+ * Overrides chung cho moi giao dich.
+ *
+ * gasPrice phai duoc gan tay: ethers v6 se goi getFeeData() -> eth_maxPriorityFeePerGas
+ * khi khong co gia tri, ganache 6 khong ho tro method nay va se lam crash node.
+ */
+async function txOverrides() {
+  const overrides = { nonce: await nextNonce() };
+  const gasPrice = await getGasPrice();
+  if (gasPrice) {
+    overrides.gasPrice = gasPrice;
+  }
+  return overrides;
+}
+
+/**
+ * Doc gasPrice truc tiep tu node (eth_gasPrice) - tranh goi getFeeData() cua ethers.
+ */
+async function getGasPrice() {
+  try {
+    const value = await provider.send('eth_gasPrice', []);
+    return BigInt(value);
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
  * Mo phien thi tren chain. Tra ve sessionId on-chain.
  */
 async function startExamSession({ examId, studentId, examTitle }) {
@@ -275,7 +304,7 @@ async function startExamSession({ examId, studentId, examTitle }) {
     const chainExamId = toChainExamId(examId);
     const student = deriveStudentAddress(studentId);
 
-    const tx = await c.startExamSession(chainExamId, student, examTitle || '', { nonce: await nextNonce() });
+    const tx = await c.startExamSession(chainExamId, student, examTitle || '', await txOverrides());
     const receipt = await waitForTx(tx);
 
     const sessionId = await extractSessionId(c, receipt);
@@ -301,7 +330,7 @@ async function recordViolation({ sessionId, violationType, severity, confidence,
       BigInt(Math.round(confidence || 0)),
       description || '',
       screenshotHash || '',
-      { nonce: await nextNonce() }
+      await txOverrides()
     );
     await waitForTx(tx);
 
@@ -322,7 +351,7 @@ async function completeExamSession({ sessionId, score, maxScore, timeSpent, exam
       BigInt(Math.round(maxScore || 0)),
       BigInt(Math.round(timeSpent || 0)),
       examTitle || '',
-      { nonce: await nextNonce() }
+      await txOverrides()
     );
     await waitForTx(tx);
 

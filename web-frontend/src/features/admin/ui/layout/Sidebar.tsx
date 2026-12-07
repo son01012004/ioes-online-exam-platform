@@ -1,5 +1,8 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAppSelector } from '@/foundation/store'
+import { ADMIN_ROUTE_ACCESS } from '@/foundation/router/adminRouteAccess'
+import type { AppRole } from '@/foundation/auth/roles'
 import {
 	LayoutDashboard,
 	Users,
@@ -39,6 +42,11 @@ const items: Item[] = [
 
 export default function Sidebar(): JSX.Element {
 	const location = useLocation()
+	const role = useAppSelector((state) => state.auth.role) as AppRole | null
+	const visibleItems = items.filter(item => {
+		const allowed = ADMIN_ROUTE_ACCESS[item.path]
+		return allowed ? allowed.includes(role!) : false
+	})
 	
 	return (
 		<aside className="sidebar-slide-in" style={{ 
@@ -55,7 +63,7 @@ export default function Sidebar(): JSX.Element {
 			zIndex: 1000
 		}}>
 			<nav style={{ paddingLeft: 16, paddingRight: 16, paddingTop: 24, paddingBottom: 24 }}>
-				{items.map((item) => {
+				{visibleItems.map((item) => {
 					const isActive = location.pathname === item.path
 					return (
 						<Link 

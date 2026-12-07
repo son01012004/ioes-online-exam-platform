@@ -14,13 +14,16 @@ router.post('/link', authenticateToken, controller.linkExistingWallet);
 router.get('/', authenticateToken, controller.getAllWallets);
 // Lấy danh sách người dùng có thể tạo ví - yêu cầu authentication
 router.get('/users/available', authenticateToken, controller.getAvailableUsers);
-// Lấy thông tin ví - yêu cầu authentication
-router.get('/:id', authenticateToken, controller.getWallet);
 
 // --- Tích hợp Identity Service ---
+// Các route /users phải khai báo TRƯỚC /:id, nếu không chuỗi 'users' sẽ bị
+// parse thành UUID và ném lỗi "invalid input syntax for type uuid".
 router.get('/users', authenticateToken, userController.getAllIdentityUsers);
 router.get('/users/profile', authenticateToken, userController.getIdentityUserProfile);
 router.get('/users/:userId', authenticateToken, userController.getIdentityUserById);
+
+// Lấy thông tin ví - yêu cầu authentication
+router.get('/:id', authenticateToken, controller.getWallet);
 router.get('/:walletId/owners/me', authenticateToken, userController.getMyOwnerCredential);
 
 // --- Quản lý Giao dịch (Transaction) ---

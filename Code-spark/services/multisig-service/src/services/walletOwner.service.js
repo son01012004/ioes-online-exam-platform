@@ -2,12 +2,13 @@ const db = require('../models');
 const config = require('../config');
 const { web3, account: serviceAccount } = require('../config/web3');
 const identityServiceClient = require('../clients/identityServiceClient');
+const { AppException } = require('common-node-library');
 
 const UserWallet = db.UserWallet;
 
 const normalizePrivateKey = (privateKey) => {
   if (!privateKey) {
-    throw new Error('Thiếu private key');
+    throw new AppException('Thiếu private key', 400);
   }
   return privateKey.startsWith('0x') ? privateKey : `0x${privateKey}`;
 };
@@ -27,7 +28,7 @@ const ownerAccountsFromEnv = (() => {
 
 const ensureOwnerKeysConfigured = () => {
   if (!ownerAccountsFromEnv.length) {
-    throw new Error('Chưa cấu hình OWNER_PRIVATE_KEYS trong môi trường để gán owner cho sinh viên');
+    throw new AppException('Chưa cấu hình OWNER_PRIVATE_KEYS trong môi trường để gán owner cho sinh viên', 500);
   }
 };
 
@@ -52,7 +53,6 @@ const buildAssignment = (userWallet, userId) => {
     record: userWallet,
   };
 };
-
 const maskPrivateKey = (privateKey) => {
   const normalized = normalizePrivateKey(privateKey);
   return `${normalized.slice(0, 6)}****${normalized.slice(-4)}`;
@@ -62,7 +62,7 @@ const prepareOwnerAssignments = async (rawOwnerUserIds = []) => {
   ensureOwnerKeysConfigured();
 
   if (!Array.isArray(rawOwnerUserIds) || rawOwnerUserIds.length === 0) {
-    throw new Error('Danh sách owner (sinh viên) không hợp lệ');
+    throw new AppException('Danh sách owner (sinh viên) không hợp lệ', 400);
   }
 
   const uniqueUserIds = Array.from(
@@ -74,7 +74,7 @@ const prepareOwnerAssignments = async (rawOwnerUserIds = []) => {
   );
 
   if (uniqueUserIds.length === 0) {
-    throw new Error('Danh sách owner (sinh viên) không hợp lệ');
+    throw new AppException('Danh sách owner (sinh viên) không hợp lệ', 400);
   }
 
   const serviceAccountAddress = serviceAccount.address.toLowerCase();
@@ -82,17 +82,12 @@ const prepareOwnerAssignments = async (rawOwnerUserIds = []) => {
   const assignments = [];
 
   for (const userId of uniqueUserIds) {
-    const numericUserId = Number(userId);
-    if (Number.isNaN(numericUserId)) {
-      throw new Error(`User ID không hợp lệ: ${userId}`);
-    }
-
     const existingWallet = await UserWallet.findOne({
-      where: { userId: numericUserId },
+      where: { userId },
     });
 
     if (existingWallet) {
-      assignments.push(buildAssignment(existingWallet, numericUserId));
+      assignments.push(buildAssignment(existingWallet, userId));
       usedPrivateKeys.add(
         normalizePrivateKey(existingWallet.privateKey).toLowerCase()
       );
@@ -106,14 +101,15 @@ const prepareOwnerAssignments = async (rawOwnerUserIds = []) => {
     );
 
     if (!availableAccount) {
-      throw new Error(
-        'Không còn private key Ganache nào khả dụng để gán cho sinh viên. Vui lòng cập nhật OWNER_PRIVATE_KEYS.'
+      throw new AppException(
+        'Không còn private key Ganache nào khả dụng để gán cho sinh viên. Vui lòng cập nhật OWNER_PRIVATE_KEYS.',
+        400
       );
     }
 
     usedPrivateKeys.add(availableAccount.privateKeyLower);
     assignments.push({
-      userId: numericUserId.toString(),
+      userId,
       privateKey: availableAccount.privateKey,
       address: availableAccount.address,
       existing: false,
@@ -126,39 +122,39 @@ const prepareOwnerAssignments = async (rawOwnerUserIds = []) => {
 
 const persistOwnerAssignments = async (walletId, assignments = []) => {
   if (!walletId) {
-    throw new Error('walletId không hợp lệ khi lưu owner');
+    throw new AppException('walletId không hợp lệ khi lưu owner', 400);
   }
 
   for (const assignment of assignments) {
-    const numericUserId = Number(assignment.userId);
-    
+    const ownerUserId = assignment.userId;
+
     // Kiểm tra xem user đã là owner của ví này chưa
     const existingAssignment = await UserWallet.findOne({
       where: {
-        userId: numericUserId,
+        userId: ownerUserId,
         walletId: walletId
       }
     });
-    
+
     if (existingAssignment) {
       // User đã là owner của ví này rồi, bỏ qua
-      console.log(`User ${numericUserId} đã là owner của ví ${walletId}, bỏ qua`);
+      console.log(`User ${ownerUserId} đã là owner của ví ${walletId}, bỏ qua`);
       continue;
     }
-    
+
     // Tạo record mới cho ví này
     // assignment.privateKey đã được normalize và sẵn sàng dùng
     await UserWallet.create({
-      userId: numericUserId,
+      userId: ownerUserId,
       walletId,
       privateKey: assignment.privateKey, // Đã được normalize trong prepareOwnerAssignments
       label: 'Multisig Owner',
     });
-    
+
     if (assignment.existing) {
-      console.log(`✓ User ${numericUserId} tái sử dụng private key cho ví ${walletId}`);
+      console.log(`✓ User ${ownerUserId} tái sử dụng private key cho ví ${walletId}`);
     } else {
-      console.log(`✓ User ${numericUserId} được gán private key mới cho ví ${walletId}`);
+      console.log(`✓ User ${ownerUserId} được gán private key mới cho ví ${walletId}`);
     }
   }
 };
@@ -231,19 +227,18 @@ const getOwnerDetailsForWallet = async (walletId, authHeader) => {
 
 const getCredentialForUser = async (walletId, userId) => {
   if (!walletId || !userId) {
-    throw new Error('walletId hoặc userId không hợp lệ');
+    throw new AppException('walletId hoặc userId không hợp lệ', 400);
   }
 
-  const numericUserId = Number(userId);
   const record = await UserWallet.findOne({
     where: {
       walletId,
-      userId: numericUserId,
+      userId,
     },
   });
 
   if (!record) {
-    throw new Error('Bạn không phải owner của ví này');
+    throw new AppException('Bạn không phải owner của ví này', 403);
   }
 
   const normalized = normalizePrivateKey(record.privateKey);
@@ -263,11 +258,10 @@ const getUserPrivateKey = async (walletId, userId) => {
     return null;
   }
 
-  const numericUserId = Number(userId);
   const record = await UserWallet.findOne({
     where: {
       walletId,
-      userId: numericUserId,
+      userId,
     },
   });
 

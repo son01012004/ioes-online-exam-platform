@@ -17,7 +17,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class ExamPassedEvent {
     private UUID examId;
-    private Long userId;                    // Long từ identity-service
+    private UUID userId;                    // UUID từ identity-service
     private UUID courseId;
     private String examTitle;
     private Integer score;

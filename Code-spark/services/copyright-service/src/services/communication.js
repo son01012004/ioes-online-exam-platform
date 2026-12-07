@@ -24,7 +24,13 @@ class ServiceCommunication {
         // Try to discover service from Eureka first
         if (config.discovery.enabled) {
             try {
-                const instance = await serviceDiscovery.discoverService(serviceConfig.name);
+                // Discovery có thể treo nếu Eureka không phản hồi -> giới hạn thời gian.
+                const instance = await Promise.race([
+                    serviceDiscovery.discoverService(serviceConfig.name),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('Discovery timeout')), 3000)
+                    ),
+                ]);
                 serviceConfig.baseUrl = instance.url;
             } catch (error) {
                 console.warn(`Could not discover ${serviceName} from Eureka, using configured URL: ${error.message}`);
@@ -177,22 +183,29 @@ class ServiceCommunication {
     async healthCheck() {
         const healthResults = {};
 
-        for (const serviceName of Object.keys(config.services)) {
-            try {
-                const client = await this.getServiceClient(serviceName);
-                const response = await client.get('/health');
-                healthResults[serviceName] = {
-                    status: 'UP',
-                    responseTime: Date.now() - Date.now(), // Would need to measure properly
-                    ...response.data
-                };
-            } catch (error) {
-                healthResults[serviceName] = {
-                    status: 'DOWN',
-                    error: error.message
-                };
-            }
-        }
+        // Timeout riêng cho health probe: ngắn hơn timeout mặc định để /health
+        // không bị treo khi dependency chậm hoặc không phản hồi.
+        const HEALTH_PROBE_TIMEOUT = 3000;
+
+        await Promise.all(
+            Object.keys(config.services).map(async (serviceName) => {
+                try {
+                    const client = await this.getServiceClient(serviceName);
+                    const startedAt = Date.now();
+                    const response = await client.get('/health', { timeout: HEALTH_PROBE_TIMEOUT });
+                    healthResults[serviceName] = {
+                        status: 'UP',
+                        responseTime: Date.now() - startedAt,
+                        ...response.data
+                    };
+                } catch (error) {
+                    healthResults[serviceName] = {
+                        status: 'DOWN',
+                        error: error.message
+                    };
+                }
+            })
+        );
 
         return healthResults;
     }
