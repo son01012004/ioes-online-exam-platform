@@ -363,7 +363,16 @@ export const ExamReportPanel: React.FC<ExamReportPanelProps> = ({
 		]
 		utils.book_append_sheet(workbook, utils.aoa_to_sheet(studentRows), 'Kết quả thi')
 
-		write(workbook, { bookType: 'xlsx', type: 'array' })
+		const arrayBuffer = write(workbook, { bookType: 'xlsx', type: 'array' })
+		const blob = new Blob([arrayBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+		const url = URL.createObjectURL(blob)
+		const link = document.createElement('a')
+		link.href = url
+		link.download = `bao-cao-${report.examId}.xlsx`
+		document.body.appendChild(link)
+		link.click()
+		document.body.removeChild(link)
+		URL.revokeObjectURL(url)
 	}
 
 	const handleExportPdf = () => {

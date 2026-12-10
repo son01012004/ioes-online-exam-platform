@@ -276,13 +276,13 @@ const examSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchExamDetails.fulfilled, (state, action) => {
-        state.status = 'idle';
         state.currentExam = action.payload;
         state.timeRemaining = action.payload.duration * 60; // convert to seconds
         state.error = null;
         // Không ghi đè danh sách câu hỏi nếu phiên đã bắt đầu: bản đã xáo trộn
         // theo phiên (lấy từ startExamSession) phải được giữ nguyên.
         if (!state.session) {
+          state.status = 'idle';
           state.questions = action.payload.questions;
         }
       })

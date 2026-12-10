@@ -63,10 +63,11 @@ export const useExamSession = () => {
   }, [questions.length, answers, timeRemaining]);
 
   useEffect(() => {
-    if (examId && status === 'idle') {
+    // Chỉ tải đề khi chưa có dữ liệu; tránh vòng lặp vô hạn khi fulfilled đưa status về 'idle'
+    if (examId && status === 'idle' && !currentExam) {
       dispatch(fetchExamDetails(examId));
     }
-  }, [examId, status, dispatch]);
+  }, [examId, status, currentExam, dispatch]);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
