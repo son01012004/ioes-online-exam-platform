@@ -23,6 +23,8 @@ export type AuthState = {
 	user: AuthUser | null
 	loading: boolean
 	error: string | null
+	/** Đã hoàn tất khôi phục phiên từ localStorage (checkAuth) hay chưa. */
+	initialized: boolean
 }
 
 export const selectAuth = (state: { auth: AuthState }) => state.auth
@@ -37,7 +39,8 @@ const initialState: AuthState = {
 	role: null, 
 	user: null,
 	loading: false,
-	error: null
+	error: null,
+	initialized: false
 }
 
 export const loginUser = createAsyncThunk(
@@ -169,11 +172,13 @@ const authSlice = createSlice({
 				state.loggedIn = true
 				state.user = action.payload
 				state.role = action.payload.role
+				state.initialized = true
 			})
 			.addCase(checkAuth.rejected, (state) => {
 				state.loggedIn = false
 				state.user = null
 				state.role = null
+				state.initialized = true
 			})
 			// Logout
 			.addCase(logoutUser.fulfilled, (state) => {

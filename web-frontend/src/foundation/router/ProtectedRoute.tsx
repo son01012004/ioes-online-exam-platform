@@ -16,8 +16,17 @@ export default function ProtectedRoute({
 	requiredRole,
 	fallbackPath = '/auth'
 }: ProtectedRouteProps): JSX.Element {
-	const { loggedIn, role } = useAppSelector((state) => state.auth)
+	const { loggedIn, role, initialized } = useAppSelector((state) => state.auth)
 	const location = useLocation()
+
+	// Chờ khôi phục phiên từ localStorage trước khi quyết định redirect (tránh bị đá ra khi F5)
+	if (!initialized) {
+		return (
+			<div style={{ padding: 24, textAlign: 'center', color: 'var(--muted-foreground)' }}>
+				Đang khôi phục phiên đăng nhập...
+			</div>
+		)
+	}
 
 	// Not logged in
 	if (!loggedIn) {

@@ -55,15 +55,17 @@ interface BackendProctoringEvent {
  * Map backend status → frontend SessionStatus
  */
 function mapBackendStatusToFrontend(status: string): SessionStatus {
+  const normalized = (status || '').toLowerCase()
   const statusMap: Record<string, SessionStatus> = {
     'in_progress': 'active',
     'completed': 'completed',
     'terminated': 'terminated',
+    'abandoned': 'terminated',
     'active': 'active',
     'paused': 'paused',
     'pending': 'pending'
   }
-  return statusMap[status] || 'pending'
+  return statusMap[normalized] || 'pending'
 }
 
 /**

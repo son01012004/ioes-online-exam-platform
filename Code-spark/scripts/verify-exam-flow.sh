@@ -59,6 +59,8 @@ cleanup() {
          DELETE FROM exam_questions WHERE exam_id='$EXAM_ID';
          DELETE FROM exams WHERE id='$EXAM_ID';
          DELETE FROM questions WHERE id='$QUESTION_ID';
+         DELETE FROM exam_results WHERE submission_id IN (SELECT id FROM quiz_submissions WHERE quiz_id='$EXAM_ID');
+         DELETE FROM user_exam_stats WHERE exam_id='$EXAM_ID';
          DELETE FROM xp_transactions WHERE description LIKE '%TEST B10 De thi';" > /dev/null
 }
 
