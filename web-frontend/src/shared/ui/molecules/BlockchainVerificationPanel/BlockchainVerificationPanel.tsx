@@ -154,7 +154,7 @@ export default function BlockchainVerificationPanel({ submissionId }: Props): JS
 						</div>
 
 						<div className={styles.field}>
-							<span className={styles.label}>Hash hồ sơ (SHA-256)</span>
+							<span className={styles.label}>Hash hồ sơ gốc (SHA-256, đã ghi)</span>
 							<div className={styles.valueRow}>
 								<code className={styles.hash} title={info.resultHash || ''}>
 									{shortHash(info.resultHash)}
@@ -175,6 +175,22 @@ export default function BlockchainVerificationPanel({ submissionId }: Props): JS
 								)}
 							</div>
 						</div>
+
+						{info.currentResultHash && (
+							<div className={styles.field}>
+								<span className={styles.label}>
+									Hash tính lại từ dữ liệu hiện tại (SHA-256)
+									{info.currentResultHash === info.resultHash
+										? ' — khớp hash gốc'
+										: ' — KHÔNG khớp hash gốc'}
+								</span>
+								<div className={styles.valueRow}>
+									<code className={styles.hash} title={info.currentResultHash}>
+										{shortHash(info.currentResultHash)}
+									</code>
+								</div>
+							</div>
+						)}
 
 						<div className={styles.field}>
 							<span className={styles.label}>Hash trên chain (keccak256)</span>

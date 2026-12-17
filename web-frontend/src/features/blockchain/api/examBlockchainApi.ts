@@ -22,6 +22,7 @@ export interface BlockchainVerification {
 	message: string
 	txHash: string | null
 	resultHash: string | null
+	currentResultHash?: string | null
 	chainResultHash: string | null
 	studentAddress?: string | null
 	blockNumber?: number | null

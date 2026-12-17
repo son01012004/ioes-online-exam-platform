@@ -36,6 +36,8 @@ NODE_SERVICES=(
   "ai-service:src/server.js"
   "multisig-service:src/server.js"
   "copyright-service:src/server.js"
+  "leaderboard-service:src/index.js"
+  "organization_service:server.js"
 )
 
 mkdir -p "$LOG_DIR"

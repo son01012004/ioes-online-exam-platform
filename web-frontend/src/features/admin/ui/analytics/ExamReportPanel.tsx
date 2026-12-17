@@ -16,6 +16,7 @@ import {
 	Target,
 	GraduationCap
 } from 'lucide-react'
+import { buildTextPdf } from '@/shared/utils/pdf'
 import type {
 	ExamReportResponse,
 	BenchmarkResponse
@@ -377,7 +378,8 @@ export const ExamReportPanel: React.FC<ExamReportPanelProps> = ({
 
 	const handleExportPdf = () => {
 		if (!report) return
-		const blob = new Blob([buildReportText(report)], { type: 'application/pdf' })
+		const bytes = buildTextPdf(buildReportText(report).split('\n'))
+		const blob = new Blob([bytes], { type: 'application/pdf' })
 		const url = URL.createObjectURL(blob)
 		const link = document.createElement('a')
 		link.href = url

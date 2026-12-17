@@ -361,6 +361,7 @@ async function verifyExamResultIntegrity({
     blockNumber: record.blockNumber,
     recordedAt: record.recordedAt,
     checks,
+    currentResultHash: expectedResultHash,
   };
 }
 

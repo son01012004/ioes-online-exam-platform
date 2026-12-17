@@ -76,6 +76,7 @@ export default function UserRoutes(): JSX.Element {
 			<Routes>
 				<Route path="/auth/*" element={<AuthLayout />} />
 				<Route path="/login" element={<Navigate to="/auth" replace />} />
+				<Route path="/exam" element={<Navigate to="/user/exam" replace />} />
 				<Route path="/oauth/callback" element={<OAuthCallbackPage />} />
 
 				<Route path="/admin/*" element={

@@ -393,11 +393,15 @@ router.get('/profile/:userId', optionalAuth, async (req, res, next) => {
       [userId]
     );
 
-    if (progressResult.rows.length === 0) {
-      return next(new AppException('User not found', 404));
-    }
-
-    const progress = progressResult.rows[0];
+    // Users without a progress row still have a valid profile. Return defaults
+    // so the UI does not treat them as missing.
+    const progress = progressResult.rows[0] || {
+      username: null,
+      avatar_url: null,
+      level: 1,
+      total_xp: 0,
+      xp_to_next_level: XP_PER_LEVEL,
+    };
 
     // Get weekly stats
     const weekResult = await db.query(
