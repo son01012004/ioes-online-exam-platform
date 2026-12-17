@@ -300,10 +300,13 @@ async function verifyExamResultIntegrity({
   const chainSessionId = Number(record.chainSessionId);
   const chainExamId = blockchainService.toChainExamId(submission.quizId);
   const studentAddress = record.studentAddress || blockchainService.deriveStudentAddress(submission.studentId);
-  const totalViolations = violations.length;
-  const criticalViolations = violations.filter(
-    (v) => String(v.severity || '').toUpperCase() === 'CRITICAL'
-  ).length;
+
+  // So vi pham phai lay tu chain (contract da ghi nhan dung luc hoan tat phien),
+  // khong lay lai tu DB: sau khi nop bai, session co the bi don dep / khong con
+  // link submissionId nen dem lai se ra 0 -> lech hash (verified: false gia).
+  const chainSession = await blockchainService.getExamSession(chainSessionId);
+  const totalViolations = chainSession.totalViolations;
+  const criticalViolations = chainSession.criticalViolations;
 
   const expectedChainHash = blockchainService.computeChainResultHash({
     examId: chainExamId,

@@ -7,6 +7,7 @@ import { SubmitConfirmationModal } from '@/shared/ui/molecules/SubmitConfirmatio
 import { ExamStatusDisplay } from '@/shared/ui/molecules/ExamStatusDisplay';
 import { AICameraMonitor } from '@/shared/ui/molecules/AICameraMonitor';
 import { ExamViolationAlert } from '@/shared/ui/molecules/ExamViolationAlert';
+import { useAdminWarningBanner } from '@/shared/hooks/useAdminWarningBanner';
 import { useExamSession } from '@/features/exams/hooks';
 import { CheatingDetection } from '@/features/proctoring/hooks';
 import styles from './ExamTakingPage.module.css';
@@ -15,6 +16,7 @@ import { RootState } from '@/foundation/store';
 
 export default function ExamTakingPage(): JSX.Element | null {
   const [violations, setViolations] = useState<CheatingDetection[]>([]);
+  const { warning: adminWarning, dismiss: dismissAdminWarning } = useAdminWarningBanner();
   const [cameraMetrics, setCameraMetrics] = useState<any>(null);
   const [isCameraAutoStarted, setIsCameraAutoStarted] = useState(false);
   const [currentViolation, setCurrentViolation] = useState<CheatingDetection | null>(null);
@@ -95,7 +97,7 @@ export default function ExamTakingPage(): JSX.Element | null {
 
   // Handle admin warning
   const handleAdminWarning = useCallback((data: { message: string; sentBy?: string | null; timestamp: string }) => {
-    alert(`Cảnh báo từ giám thị:\n\n${data.message}`);
+    window.dispatchEvent(new CustomEvent('exam-admin-warning', { detail: data }));
   }, []);
 
   // Submit exam using backend API
@@ -256,6 +258,20 @@ export default function ExamTakingPage(): JSX.Element | null {
             <strong className={styles.proctoringErrorTitle}>Hệ thống giám sát đang gặp sự cố</strong>
             <span className={styles.proctoringErrorMessage}>{proctoringError}</span>
           </div>
+        </div>
+      )}
+
+      {/* Admin Warning Banner */}
+      {adminWarning && !examStopped && (
+        <div className={styles.adminWarningBanner} role="alert" data-testid="admin-warning-banner">
+          <span className={styles.adminWarningIcon}>⚠️</span>
+          <div>
+            <strong className={styles.adminWarningTitle}>Cảnh báo từ giám thị</strong>
+            <span className={styles.adminWarningMessage}>{adminWarning.message}</span>
+          </div>
+          <button type="button" className={styles.adminWarningDismiss} onClick={dismissAdminWarning}>
+            Đã hiểu
+          </button>
         </div>
       )}
 

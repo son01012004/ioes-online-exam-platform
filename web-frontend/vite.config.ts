@@ -23,6 +23,14 @@ export default defineConfig({
 			{ find: '@/data', replacement: resolve(__dirname, 'src/data') },
 		],
 	},
+	// Cau hinh mac dinh cho `npx vitest run` (khong truyen --config).
+	// Dong bo voi vitest.config.unit.ts de unit test chay trong jsdom.
+	test: {
+		environment: 'jsdom',
+		globals: true,
+		setupFiles: ['./src/setupTests.ts'],
+		include: ['src/**/*.{test,spec}.{ts,tsx}'],
+	},
 	build: {
 		outDir: 'dist',
 		assetsDir: 'assets',
@@ -114,6 +122,7 @@ export default defineConfig({
 			},
 		}
 	},
+	// Cau hinh mac dinh cho `npx vitest run` (khong truyen --config).
 	preview: {
 		port: 4173,
 		host: true,
