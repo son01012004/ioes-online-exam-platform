@@ -771,29 +771,13 @@ async function getEventsBySession(sessionId) {
  * Lấy tất cả các phiên thi đang hoạt động
  */
 async function getActiveSessions() {
-  pruneInactiveSessions();
-
-  const activeSessionIds = Array.from(activeSessionHeartbeats.entries())
-    .filter(([, lastActive]) => Date.now() - lastActive <= ACTIVE_SESSION_TIMEOUT_MS)
-    .map(([sessionId]) => sessionId);
-
-  if (activeSessionIds.length === 0) {
-    return [];
-  }
-
   try {
-    const sessions = await db.ExamSession.findAll({
-      where: {
-        id: activeSessionIds,
-        status: 'ACTIVE',
-      },
+    // Doc trang thai tu DB thay vi activeSessionHeartbeats (in-memory):
+    // cache bi mat sau khi restart service, lam mat phien ACTIVE tren dashboard giam thi.
+    return await db.ExamSession.findAll({
+      where: { status: 'ACTIVE' },
+      order: [['startTime', 'DESC']],
     });
-
-    const sessionMap = new Map(sessions.map(session => [session.id, session]));
-
-    return activeSessionIds
-      .map(id => sessionMap.get(id))
-      .filter(Boolean);
   } catch (error) {
     console.error(`Lỗi khi lấy các phiên đang hoạt động:`, error);
     return [];

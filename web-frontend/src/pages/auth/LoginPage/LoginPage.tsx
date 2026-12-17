@@ -8,7 +8,6 @@ import SocialAuthButtons from '@/shared/ui/molecules/SocialAuthButtons/SocialAut
 import SuccessNotification from '@/shared/ui/atoms/SuccessNotification/SuccessNotification'
 import { validateEmail, validatePassword } from '@/features/auth/utils/authValidation'
 import { useFormValidation } from '@/features/auth/hooks/useFormValidation'
-import { detectPlatformAuthenticator } from '@/shared/utils/webauthn'
 import { loginUser, clearError } from '@/foundation/store/slices/authSlice'
 import { defaultRouteForRole } from '@/foundation/auth/roles'
 import styles from './LoginPage.module.css'
@@ -16,7 +15,6 @@ import authFormStyles from './AuthForm.module.css'
 
 export default function LoginPage(): JSX.Element {
 	const [rememberMe, setRememberMe] = useState(false)
-	const [webAuthnLoading, setWebAuthnLoading] = useState(false)
 
 	const dispatch = useAppDispatch()
 	const navigate = useNavigate()
@@ -111,158 +109,9 @@ export default function LoginPage(): JSX.Element {
 		// TODO: Implement GitHub OAuth
 	}
 
-	// WebAuthn Authentication
-	const startWebAuthnAuthentication = async () => {
-		if (!formData.email) {
-            setFieldError('email', 'Please enter your email to use WebAuthn.');
-            return;
-        }
-
-		setWebAuthnLoading(true)
-		try {
-			// Step 1: Get assertion options from server (qua API Gateway - localhost:8080)
-			const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/identity/api/webauthn/assertion/options`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					username: formData.email // Use email as username for WebAuthn
-				})
-			})
-
-			if (!response.ok) {
-					const errorData = await response.json();
-				throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
-			}
-
-			            const raw = await response.json()
-			            // Support both direct and wrapped shapes
-			            const options = (raw && (raw.publicKeyCredentialRequestOptions || raw.data?.publicKeyCredentialRequestOptions)) || raw
-			
-			            // Step 2: Get assertion from authenticator
-            const allowCredentials = (options.allowCredentials || []).map((cred: any) => {
-			                const mapped: any = {
-			                    type: cred.type || 'public-key',
-			                    id: base64UrlToArrayBuffer(cred.id)
-			                }
-                // Dùng transport do server trả về (usb/nfc/internal...). Không ép 'internal'
-                // vì khoá bảo mật USB sẽ bị browser bỏ qua.
-                if (cred.transports && cred.transports.length > 0) {
-                    mapped.transports = cred.transports
-                }
-			                return mapped
-			            })
-
-            const platformSupport = await detectPlatformAuthenticator()
-            const publicKeyOptions: any = {
-                challenge: base64UrlToArrayBuffer(options.challenge),
-                rpId: options.rpId,
-                // Máy có authenticator tích hợp và hỗ trợ xác minh (PIN / vân tay) thì yêu cầu
-                // browser xác minh để nó hỏi mật khẩu máy, đúng ý "đăng nhập bằng PC".
-                userVerification: platformSupport.available && platformSupport.userVerifying
-                    ? 'required'
-                    : (options.userVerification || 'preferred'),
-                timeout: options.timeout || 60000
-            }
-            // Prefer discoverable credentials: omit allowCredentials so platform passkey can be found
-            if (allowCredentials.length > 0) {
-                publicKeyOptions.allowCredentials = allowCredentials
-            }
-
-            const assertion = await navigator.credentials.get({
-                publicKey: publicKeyOptions
-            }) as PublicKeyCredential
-
-			// Step 3: Send assertion to server in Yubico's expected JSON format
-			const rawIdB64u = arrayBufferToBase64Url(assertion.rawId)
-			const assertionResponse = assertion.response as AuthenticatorAssertionResponse
-			const assertionJSON = {
-				id: rawIdB64u,
-				rawId: rawIdB64u,
-				type: assertion.type,
-				response: {
-					clientDataJSON: arrayBufferToBase64Url(assertionResponse.clientDataJSON),
-					authenticatorData: arrayBufferToBase64Url(assertionResponse.authenticatorData),
-					signature: arrayBufferToBase64Url(assertionResponse.signature),
-					userHandle: assertionResponse.userHandle
-						? arrayBufferToBase64Url(assertionResponse.userHandle)
-						: null
-				},
-				clientExtensionResults: (assertion as any).getClientExtensionResults ? (assertion as any).getClientExtensionResults() : {}
-			}
-
-			const response2 = await fetch(`${import.meta.env.VITE_API_BASE_URL || ''}/identity/api/webauthn/assertion/result`, {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify(assertionJSON)
-			})
-
-			if (!response2.ok) {
-				const msg = await response2.text()
-				throw new Error(`Finish assertion failed ${response2.status}: ${msg}`)
-			}
-
-			            const result = await response2.json()
-						console.log('Authentication result:', result)
-			
-						if (result.success && result.data) {
-							// WebAuthn authentication successful
-							alert('Đăng nhập WebAuthn thành công!')
-			
-							const { accessToken, refreshToken, user: backendUser } = result.data;
-			
-							const user = {
-								id: backendUser.id.toString(),
-								email: backendUser.email,
-								name: `${backendUser.firstName} ${backendUser.lastName}`.trim(),
-								role: backendUser.roles[0]?.toLowerCase(),
-								avatar: backendUser.avatarUrl
-							};
-			
-							localStorage.setItem('accessToken', accessToken);
-							localStorage.setItem('refreshToken', refreshToken);
-							localStorage.setItem('user', JSON.stringify(user));
-			
-							dispatch({
-								type: 'auth/loginUser/fulfilled',
-								payload: user,
-							});
-						} else {
-							alert('Đăng nhập WebAuthn thất bại: ' + (result.message || 'Unknown error'))
-						}
-		} catch (error: any) {
-			console.error('WebAuthn authentication error:', error)
-			alert('Lỗi đăng nhập WebAuthn: ' + error.message)
-		} finally {
-			setWebAuthnLoading(false)
-		}
-	}
-
 	// Utility functions for WebAuthn
-	function arrayBufferToBase64Url(buffer: ArrayBuffer): string {
-		const bytes = new Uint8Array(buffer)
-		let binary = ''
-		for (let i = 0; i < bytes.byteLength; i++) {
-			binary += String.fromCharCode(bytes[i])
-		}
-		return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
-	}
-
-	function base64UrlToArrayBuffer(base64Url: string): ArrayBuffer {
-		const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
-		const padded = base64 + '='.repeat((4 - base64.length % 4) % 4)
-		const binary = atob(padded)
-		const buffer = new ArrayBuffer(binary.length)
-		const bytes = new Uint8Array(buffer)
-		for (let i = 0; i < binary.length; i++) {
-			bytes[i] = binary.charCodeAt(i)
-		}
-		return buffer
-	}
-
+	
+	
 	// Check WebAuthn support (runtime check)
 	const isWebAuthnSupported = typeof window !== 'undefined' &&
 									window.navigator &&
@@ -300,11 +149,11 @@ export default function LoginPage(): JSX.Element {
 								<div className={styles.webAuthnContainer}>
 									<button
 										type="button"
-										onClick={startWebAuthnAuthentication}
-										disabled={webAuthnLoading}
+										disabled
 										className={styles.webAuthnButton}
+										title="Tính năng đang được phát triển"
 									>
-										{webAuthnLoading ? 'Đang xác thực...' : 'Đăng nhập không mật khẩu'}
+										Đăng nhập không mật khẩu (Sắp ra mắt)
 									</button>
 								</div>
 							)}
