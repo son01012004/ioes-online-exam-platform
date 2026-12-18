@@ -152,8 +152,14 @@ def _load_yolo():
 
     # Load YOLO, sau đó move model sang GPU nếu cần
     from ultralytics import YOLO as YoloTorch
+    from model_wrappers import resolve_weights
     # Đường dẫn tuyệt đối: không phụ thuộc thư mục làm việc hiện tại.
-    YOLO_MODEL = YoloTorch(str(Path(__file__).resolve().parent / 'yolov8n.pt'))
+    base_path = str(Path(__file__).resolve().parent / 'yolov8n.pt')
+    resolved = resolve_weights(
+        os.getenv('AI_YOLO_WEIGHTS') or os.getenv('YOLO_CUSTOM_WEIGHTS'), base_path)
+    YOLO_MODEL = YoloTorch(resolved['path'])
+    if resolved['fallback']:
+        print(f"[YOLO] Custom weights unavailable -> COCO fallback: {base_path}")
 
     if DEVICE == "cuda":
         # Di chuyển toàn bộ model sang GPU sau khi load
@@ -607,7 +613,7 @@ class BatchProcessor:
 # ==================== SERVER ====================
 import socketio
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -767,10 +773,32 @@ async def health():
     })
 
 
+def _apply_request_yolo(weights: str | None) -> dict:
+    """Apply optional custom weights from proctoring-service; safe COCO fallback."""
+    global YOLO_MODEL
+    from model_wrappers import resolve_weights
+    from ultralytics import YOLO as YoloTorch
+
+    base = str(Path(__file__).resolve().parent / 'yolov8n.pt')
+    resolved = resolve_weights(weights, base)
+    if resolved['fallback']:
+        return {"applied": False, "path": base, "reason": "weights_not_found"}
+    if getattr(YOLO_MODEL, 'ckpt_path', None) == resolved['path']:
+        return {"applied": True, "path": resolved['path'], "reason": "already_loaded"}
+    with processor._inference_lock:
+        model = YoloTorch(resolved['path'])
+        if DEVICE == 'cuda':
+            model.to(DEVICE)
+        YOLO_MODEL = model
+        processor._yolo_model = model
+    return {"applied": True, "path": resolved['path'], "reason": "loaded"}
+
+
 @app.post("/analyze_frame")
-async def analyze_frame(file: UploadFile = File(...)):
+async def analyze_frame(file: UploadFile = File(...), yoloWeights: str | None = Form(None)):
     """REST endpoint - xu ly don le, khong batch. Inference chay trong executor."""
     try:
+        weight_status = _apply_request_yolo(yoloWeights)
         contents = await file.read()
         nparr = np.frombuffer(contents, np.uint8)
         frame = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
@@ -779,7 +807,7 @@ async def analyze_frame(file: UploadFile = File(...)):
 
         loop = asyncio.get_event_loop()
         events = await loop.run_in_executor(processor._executor, processor.process_frame, frame)
-        return {"events": events}
+        return {"events": events, "yolo_weights": weight_status}
     except HTTPException:
         raise
     except Exception as e:

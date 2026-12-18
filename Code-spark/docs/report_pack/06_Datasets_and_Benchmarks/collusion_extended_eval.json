@@ -1,0 +1,195 @@
+{
+  "generated_at": "2026-12-18T16:30:43.623240+00:00",
+  "seed": 42,
+  "students": 600,
+  "questions": 60,
+  "known_cheat_pairs": 12,
+  "pairs_scored": 179700,
+  "bootstrap_resamples": 1000,
+  "bootstrap_sample_size": 2000,
+  "k": 12,
+  "methods": {
+    "exact": {
+      "roc_auc": 0.9816,
+      "roc_auc_ci95": [
+        0.9171,
+        1.0
+      ],
+      "pr_auc": 0.0529,
+      "precision_at_12": 0.0833,
+      "recall_at_12": 0.0833,
+      "f1_at_12": 0.0833
+    },
+    "jaccard": {
+      "roc_auc": 0.9817,
+      "roc_auc_ci95": [
+        0.829,
+        1.0
+      ],
+      "pr_auc": 0.603,
+      "precision_at_12": 0.5833,
+      "recall_at_12": 0.5833,
+      "f1_at_12": 0.5833
+    },
+    "cosine": {
+      "roc_auc": 0.9791,
+      "roc_auc_ci95": [
+        0.8092,
+        1.0
+      ],
+      "pr_auc": 0.7209,
+      "precision_at_12": 0.75,
+      "recall_at_12": 0.75,
+      "f1_at_12": 0.75
+    },
+    "zscore": {
+      "roc_auc": 0.9909,
+      "roc_auc_ci95": [
+        0.9225,
+        1.0
+      ],
+      "pr_auc": 0.187,
+      "precision_at_12": 0.1667,
+      "recall_at_12": 0.1667,
+      "f1_at_12": 0.1667
+    }
+  },
+  "network": {
+    "nodes": 200,
+    "edges": 102,
+    "edge_types": {
+      "code_copying": 36,
+      "exam_sharing": 34,
+      "answer_distribution": 40,
+      "essay_sharing": 25
+    },
+    "modularity": 0.7667,
+    "top10_risk": [
+      {
+        "student_id": "S102",
+        "degree": 0.05025,
+        "betweenness": 0.01177,
+        "pagerank": 0.02613,
+        "edge_type_count": 4,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "essay_sharing",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S041",
+        "degree": 0.0402,
+        "betweenness": 0.01736,
+        "pagerank": 0.02672,
+        "edge_type_count": 4,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "essay_sharing",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S156",
+        "degree": 0.0402,
+        "betweenness": 0.01846,
+        "pagerank": 0.02158,
+        "edge_type_count": 3,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S001",
+        "degree": 0.03518,
+        "betweenness": 0.00429,
+        "pagerank": 0.01777,
+        "edge_type_count": 4,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "essay_sharing",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S010",
+        "degree": 0.03518,
+        "betweenness": 0.00076,
+        "pagerank": 0.02224,
+        "edge_type_count": 4,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "essay_sharing",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S140",
+        "degree": 0.03015,
+        "betweenness": 0.00644,
+        "pagerank": 0.01729,
+        "edge_type_count": 4,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "essay_sharing",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S013",
+        "degree": 0.02513,
+        "betweenness": 0.00071,
+        "pagerank": 0.01866,
+        "edge_type_count": 3,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S169",
+        "degree": 0.02513,
+        "betweenness": 0.00015,
+        "pagerank": 0.01577,
+        "edge_type_count": 2,
+        "edge_types": [
+          "answer_distribution",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S004",
+        "degree": 0.0201,
+        "betweenness": 0.00065,
+        "pagerank": 0.01145,
+        "edge_type_count": 3,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "exam_sharing"
+        ]
+      },
+      {
+        "student_id": "S018",
+        "degree": 0.0201,
+        "betweenness": 0.00036,
+        "pagerank": 0.01385,
+        "edge_type_count": 4,
+        "edge_types": [
+          "answer_distribution",
+          "code_copying",
+          "essay_sharing",
+          "exam_sharing"
+        ]
+      }
+    ]
+  }
+}

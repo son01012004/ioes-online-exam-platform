@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-18T15:45:01.715559+00:00",
+  "phase": 5,
+  "baseline": "9f64ee2",
+  "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "python_venv": "services/proctoring-service/ai-service/.venv/bin/python",
+  "python_version": "Python 3.11.16",
+  "cpu_cores": "12",
+  "memory": [
+    "total        used        free      shared  buff/cache   available",
+    "Mem:            14Gi        12Gi       422Mi       636Mi       2.4Gi       1.9Gi"
+  ],
+  "gpu": "NVIDIA GeForce GTX 1650, 4096, 3575, 595.112.07",
+  "libraries": {
+    "torch": "2.15.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "ultralytics": "8.4.218",
+    "mediapipe": "0.10.21",
+    "cv2": "4.11.0",
+    "sklearn": "1.9.1",
+    "numpy": "1.26.4",
+    "matplotlib": "3.11.2",
+    "scipy": "1.17.1",
+    "cuda_available": "True",
+    "torch_cuda_version": "13.2",
+    "lightgbm": "not installed (HistGradientBoosting used as allowed fallback)",
+    "pandas": "not installed (csv/std lib used)",
+    "protobuf": "4.25.8 (pinned for MediaPipe; ONNX export performed before pin)"
+  },
+  "training_policy": {
+    "sequential_jobs_only": true,
+    "seed": 42,
+    "yolo_batch": 8,
+    "yolo_imgsz": 640,
+    "classifier_imgsz": 224,
+    "hpe_streaming_only": true
+  }
+}

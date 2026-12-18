@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-18T16:18:31.449069+00:00",
+  "seed": 42,
+  "model": "YOLOv8n",
+  "source_weights": "services/proctoring-service/ai-service/yolov8n.pt",
+  "training": {
+    "epochs": 50,
+    "batch": 8,
+    "imgsz": 640,
+    "patience": 15,
+    "workers": 2,
+    "amp": true,
+    "device": "0",
+    "augmentation": "disabled (no augmentation: tiny deduplicated dataset)",
+    "unique_images": 69,
+    "train_images": 56,
+    "val_images": 13
+  },
+  "overall": {
+    "map50": 0.2929,
+    "map50_95": 0.1165,
+    "precision": 0.4123,
+    "recall": 0.204
+  },
+  "per_class": {
+    "leaning to copy": {
+      "precision": 1.0,
+      "recall": 0.4825,
+      "f1": 0.6509,
+      "ap50": 0.7807,
+      "ap50_95": 0.3824
+    },
+    "looking around": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ap50": 0.0041,
+      "ap50_95": 0.0013
+    },
+    "sharing answers": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "ap50": 0.0,
+      "ap50_95": 0.0
+    },
+    "using mobile": {
+      "precision": 0.6492,
+      "recall": 0.3333,
+      "f1": 0.4405,
+      "ap50": 0.3866,
+      "ap50_95": 0.0824
+    }
+  },
+  "confusion_matrix": [
+    [
+      4.0,
+      1.0,
+      1.0,
+      0.0,
+      134.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      239.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      184.0
+    ],
+    [
+      0.0,
+      2.0,
+      1.0,
+      3.0,
+      3331.0
+    ],
+    [
+      0.0,
+      2.0,
+      1.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "latency": [
+    {
+      "device": "cpu",
+      "warmup_frames": 20,
+      "measured_frames": 100,
+      "mean_ms": 55.2,
+      "median_ms": 54.06,
+      "p95_ms": 57.84,
+      "fps": 18.12
+    },
+    {
+      "device": "cuda",
+      "warmup_frames": 20,
+      "measured_frames": 100,
+      "mean_ms": 20.09,
+      "median_ms": 21.81,
+      "p95_ms": 29.5,
+      "fps": 49.77
+    }
+  ],
+  "weights": {
+    "best_pt": "artifacts/phase5/weights/yolo_best.pt",
+    "best_pt_mb": 30.32,
+    "best_onnx_mb": 12.16
+  },
+  "pr_curves": {}
+}

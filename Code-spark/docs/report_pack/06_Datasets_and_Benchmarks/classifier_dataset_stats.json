@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-18T16:19:32.632349+00:00",
+  "seed": 42,
+  "raw_labeled_images": 1562,
+  "raw_unlabeled_test_images": 496,
+  "classes": [
+    "cheating",
+    "giving code",
+    "giving object",
+    "looking friend",
+    "normal act"
+  ],
+  "before_split_counts": {
+    "cheating": 12,
+    "giving code": 271,
+    "giving object": 15,
+    "looking friend": 624,
+    "normal act": 640
+  },
+  "duplicate_md5_removed": 11,
+  "corrupt_images": [],
+  "after_split_counts": {
+    "train": {
+      "cheating": 8,
+      "giving code": 189,
+      "giving object": 11,
+      "looking friend": 436,
+      "normal act": 441
+    },
+    "val": {
+      "cheating": 2,
+      "giving code": 40,
+      "giving object": 2,
+      "looking friend": 94,
+      "normal act": 95
+    },
+    "test": {
+      "cheating": 2,
+      "giving code": 40,
+      "giving object": 2,
+      "looking friend": 94,
+      "normal act": 95
+    }
+  },
+  "notes": "test/ has no class labels; supervised split uses labeled train/ only"
+}

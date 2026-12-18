@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-18T16:14:25.454312+00:00",
+  "raw_dir": "data/raw/yolo_exam_cheating",
+  "seed": 42,
+  "classes": [
+    "leaning to copy",
+    "looking around",
+    "sharing answers",
+    "using mobile"
+  ],
+  "raw_images": 656,
+  "raw_labels": 657,
+  "raw_box_class_counts": {
+    "0": 170,
+    "1": 210,
+    "2": 164,
+    "3": 188
+  },
+  "missing_labels": [
+    "data/raw/yolo_exam_cheating/looking around/images/train/looking around (23) - Copy.jpg"
+  ],
+  "orphan_labels": [
+    "data/raw/yolo_exam_cheating/using mobile/label/train/image2 - Copy (2).txt",
+    "data/raw/yolo_exam_cheating/using mobile/label/train/image4.txt"
+  ],
+  "corrupt_images": [],
+  "duplicate_images_removed": 586,
+  "clean_images": 69,
+  "split_counts": {
+    "train": {
+      "leaning to copy": 15,
+      "looking around": 14,
+      "sharing answers": 13,
+      "using mobile": 14
+    },
+    "val": {
+      "leaning to copy": 4,
+      "looking around": 3,
+      "sharing answers": 3,
+      "using mobile": 3
+    }
+  },
+  "label_class_counts": {
+    "train": {
+      "0": 15,
+      "1": 14,
+      "2": 13,
+      "3": 14
+    },
+    "val": {
+      "0": 4,
+      "1": 3,
+      "2": 3,
+      "3": 3
+    }
+  }
+}

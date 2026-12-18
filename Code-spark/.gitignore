@@ -110,3 +110,13 @@ coverage/
 **/__pycache__/
 *.pyc
 /services/proctoring-service/ai-service/venv/
+### Phase 5 — trained weights / training cache (không commit) ###
+*.pt
+*.onnx
+*.pth
+*.engine
+runs/
+**/runs/
+artifacts/phase5/weights/
+data/processed/phase5/
+artifacts/phase5/

@@ -1,0 +1,18 @@
+# Lockfile Phase 5 — môi trường huấn luyện thật (Python 3.11 venv của ai-service)
+# Sinh từ: services/proctoring-service/ai-service/.venv/bin/python -m pip freeze
+torch==2.15.0+cu132
+torchvision==0.29.2+cu132
+ultralytics==8.4.218
+ultralytics-thop==2.2.5
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+opencv-python==5.1.0.95
+scikit-learn==1.9.1
+scipy==1.17.1
+numpy==1.26.4
+matplotlib==3.11.2
+fastapi==0.165.0
+uvicorn==0.54.0
+# lightgbm/pandas không cài đặt trong môi trường này; dùng HistGradientBoosting
+# (sklearn) và module csv thay thế, được phép theo yêu cầu Phase 5.
+protobuf==4.25.8

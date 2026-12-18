@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-18T16:24:57.406089+00:00",
+  "seed": 42,
+  "sample_per_angle_bin": 1334,
+  "method": "MediaPipe FaceMesh (static) -> cv2.solvePnP; 6 landmark ids giống ai-service/main.py",
+  "convention": "Đảo dấu Y/Z của mô hình 3D 6 điểm và dùng roll=-atan2(R12,R22) để khớp quy ước góc của HPE-360 GT; production ai-service giữ nguyên quy ước riêng đã validate ở phase 3.",
+  "note": "Khác với phase 3 (landmark tổng hợp từ GT), lần này landmarks đến từ MediaPipe thật.",
+  "bins": {
+    "0-15": {
+      "total": 1334,
+      "detected": 1230,
+      "face_detection_rate": 0.922,
+      "mae_deg": {
+        "yaw": 9.86,
+        "pitch": 18.35,
+        "roll": 13.97
+      },
+      "rmse_deg": {
+        "yaw": 14.17,
+        "pitch": 22.3,
+        "roll": 17.66
+      }
+    },
+    "15-30": {
+      "total": 1334,
+      "detected": 1194,
+      "face_detection_rate": 0.8951,
+      "mae_deg": {
+        "yaw": 9.92,
+        "pitch": 25.08,
+        "roll": 16.9
+      },
+      "rmse_deg": {
+        "yaw": 13.49,
+        "pitch": 29.75,
+        "roll": 21.25
+      }
+    },
+    ">30": {
+      "total": 1334,
+      "detected": 868,
+      "face_detection_rate": 0.6507,
+      "mae_deg": {
+        "yaw": 13.15,
+        "pitch": 24.82,
+        "roll": 16.41
+      },
+      "rmse_deg": {
+        "yaw": 17.88,
+        "pitch": 31.03,
+        "roll": 21.65
+      }
+    }
+  },
+  "overall": {
+    "sampled": 4002,
+    "detected": 3292,
+    "face_detection_rate": 0.8226,
+    "mae_deg": {
+      "yaw": 10.75,
+      "pitch": 22.5,
+      "roll": 15.68
+    },
+    "rmse_deg": {
+      "yaw": 15.01,
+      "pitch": 27.58,
+      "roll": 20.1
+    }
+  }
+}

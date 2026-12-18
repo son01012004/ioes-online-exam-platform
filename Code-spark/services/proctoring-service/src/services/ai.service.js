@@ -4,6 +4,7 @@
 
 const config = require('../config');
 const axios = require('axios');
+const { resolveWeightsConfig } = require('./yoloModelConfig');
 
 // Module-level state
 let httpAgent = null;
@@ -89,6 +90,8 @@ async function analyzeFrame(imageBuffer, sessionId, studentId, examId) {
     formData.append('sessionId', frameId);
     if (studentId) formData.append('studentId', String(studentId));
     if (examId) formData.append('examId', String(examId));
+    const yoloConfig = resolveWeightsConfig(process.env.YOLO_CUSTOM_WEIGHTS, 'yolov8n.pt');
+    if (yoloConfig.enabled) formData.append('yoloWeights', yoloConfig.weights);
 
     const startTime = Date.now();
     const http = getHttpClient();
