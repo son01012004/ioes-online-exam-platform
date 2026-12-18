@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-12-18T14:50:27.167779+00:00",
+  "gateway": "http://localhost:8080",
+  "duration_per_endpoint_sec": 30.0,
+  "levels": [
+    10,
+    30,
+    50
+  ],
+  "endpoints": [
+    "POST /identity/api/v1/auth/login",
+    "GET /api/exam/quizzes",
+    "GET /analytics/answer-overlap?examId=...",
+    "POST /api/proctoring/sessions/:id/screenshots"
+  ],
+  "metrics": {
+    "10": {
+      "login": {
+        "requests": 2882,
+        "rps": 95.83,
+        "avg_ms": 104.14,
+        "p50_ms": 95.45,
+        "p95_ms": 159.51,
+        "p99_ms": 235.66,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 2882
+        }
+      },
+      "exams": {
+        "requests": 9518,
+        "rps": 317.09,
+        "avg_ms": 31.49,
+        "p50_ms": 29.95,
+        "p95_ms": 42.56,
+        "p99_ms": 50.49,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 9518
+        }
+      },
+      "answer_overlap": {
+        "requests": 20127,
+        "rps": 670.73,
+        "avg_ms": 14.87,
+        "p50_ms": 13.28,
+        "p95_ms": 29.0,
+        "p99_ms": 38.69,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 20127
+        }
+      },
+      "screenshot": {
+        "requests": 14131,
+        "rps": 470.82,
+        "avg_ms": 21.2,
+        "p50_ms": 20.38,
+        "p95_ms": 29.73,
+        "p99_ms": 40.47,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "201": 14131
+        }
+      }
+    },
+    "30": {
+      "login": {
+        "requests": 3331,
+        "rps": 110.1,
+        "avg_ms": 271.11,
+        "p50_ms": 265.81,
+        "p95_ms": 384.93,
+        "p99_ms": 473.22,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 3331
+        }
+      },
+      "exams": {
+        "requests": 7961,
+        "rps": 264.91,
+        "avg_ms": 113.03,
+        "p50_ms": 107.68,
+        "p95_ms": 169.46,
+        "p99_ms": 225.46,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 7961
+        }
+      },
+      "answer_overlap": {
+        "requests": 20635,
+        "rps": 687.49,
+        "avg_ms": 43.44,
+        "p50_ms": 37.15,
+        "p95_ms": 97.16,
+        "p99_ms": 133.3,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 20635
+        }
+      },
+      "screenshot": {
+        "requests": 17147,
+        "rps": 570.04,
+        "avg_ms": 52.48,
+        "p50_ms": 49.91,
+        "p95_ms": 76.92,
+        "p99_ms": 109.05,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "201": 17147
+        }
+      }
+    },
+    "50": {
+      "login": {
+        "requests": 3433,
+        "rps": 112.77,
+        "avg_ms": 439.09,
+        "p50_ms": 414.18,
+        "p95_ms": 717.75,
+        "p99_ms": 879.73,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 3433
+        }
+      },
+      "exams": {
+        "requests": 11484,
+        "rps": 381.71,
+        "avg_ms": 130.66,
+        "p50_ms": 126.7,
+        "p95_ms": 156.54,
+        "p99_ms": 189.78,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 11484
+        }
+      },
+      "answer_overlap": {
+        "requests": 24308,
+        "rps": 809.05,
+        "avg_ms": 61.13,
+        "p50_ms": 52.47,
+        "p95_ms": 140.27,
+        "p99_ms": 192.85,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "200": 24308
+        }
+      },
+      "screenshot": {
+        "requests": 20565,
+        "rps": 684.71,
+        "avg_ms": 72.86,
+        "p50_ms": 70.68,
+        "p95_ms": 108.43,
+        "p99_ms": 133.56,
+        "error_rate_pct": 0.0,
+        "status_distribution": {
+          "201": 20565
+        }
+      }
+    }
+  }
+}

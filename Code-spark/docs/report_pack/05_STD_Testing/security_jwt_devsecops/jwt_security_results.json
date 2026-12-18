@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-18T14:43:02.796746+00:00",
+  "gateway": "http://localhost:8080",
+  "results": [
+    {
+      "id": "J1",
+      "name": "Không có header Authorization",
+      "expected": 401,
+      "actual": 401,
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "J2",
+      "name": "Token sai chữ ký (1 ký tự)",
+      "expected": 401,
+      "actual": 401,
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "J3",
+      "name": "Payload đổi STUDENT→ADMIN, không ký lại",
+      "expected": 401,
+      "actual": 401,
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "J4",
+      "name": "Token alg=\"none\"",
+      "expected": 401,
+      "actual": 401,
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "J5a",
+      "name": "STUDENT gọi API quản trị /analytics/answer-overlap?examId=59c3703a-abe2-46f2-8725-c7f5622da783",
+      "expected": 403,
+      "actual": 403,
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "J5b",
+      "name": "STUDENT gọi API quản trị /identity/api/v1/users",
+      "expected": 403,
+      "actual": 403,
+      "status": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "J6",
+      "name": "Blockchain tamper-proof (đổi điểm → verify false → khôi phục)",
+      "expected": "true → false → true",
+      "actual": "True → False → True",
+      "status": "PASS",
+      "evidence": "submission=362869d2-073a-4802-a724-96a35e36eddb, score gốc=100, score giả mạo=60"
+    },
+    {
+      "id": "J7",
+      "name": "Token ADMIN hợp lệ (control)",
+      "expected": 200,
+      "actual": 200,
+      "status": "PASS",
+      "evidence": ""
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0
+  }
+}

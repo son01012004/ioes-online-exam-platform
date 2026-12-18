@@ -49,7 +49,7 @@ class ScreenShareManager {
 
     this.starting = navigator.mediaDevices
       .getDisplayMedia({
-        video: { displaySurface: 'monitor', frameRate: { ideal: 5, max: 10 } } as DisplayMediaStreamConstraints['video'],
+        video: { displaySurface: 'monitor', frameRate: { ideal: 5, max: 10 } } as MediaTrackConstraints & { displaySurface?: string },
         audio: false,
       })
       .then(stream => {

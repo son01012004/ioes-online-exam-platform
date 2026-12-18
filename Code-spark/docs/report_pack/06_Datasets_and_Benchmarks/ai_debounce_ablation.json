@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-18T14:49:32.736525+00:00",
+  "method": "Replay luồng sự kiện 5 fps qua TemporalDebouncer thật của ai-service",
+  "thresholds_seconds": {
+    "gaze_away": 2.5,
+    "head_turn": 2.5,
+    "face_missing": 3.0
+  },
+  "frames_per_second": 5.0,
+  "episodes": 36,
+  "false_positives_before": 87,
+  "false_positives_after": 0,
+  "true_alerts_before": 570,
+  "true_alerts_after": 12,
+  "reduction_pct": 100.0
+}

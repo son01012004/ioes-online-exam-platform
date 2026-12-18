@@ -1,0 +1,182 @@
+[
+  {
+    "id": "BB-ADM-01",
+    "actor": "Admin",
+    "input": "Đăng nhập admin@codespark.com / Admin123!",
+    "expected": "Vào Dashboard Admin và hiển thị tên người dùng",
+    "actual": "Đã thực thi, ảnh lưu tại 01_admin/01_admin_dashboard.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/01_admin/01_admin_dashboard.png"
+  },
+  {
+    "id": "BB-ADM-02",
+    "actor": "Admin",
+    "input": "Mở /admin/users",
+    "expected": "Hiển thị danh sách người dùng kèm nút Thêm người dùng",
+    "actual": "Đã thực thi, ảnh lưu tại 01_admin/02_admin_users.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/01_admin/02_admin_users.png"
+  },
+  {
+    "id": "BB-ADM-03",
+    "actor": "Admin",
+    "input": "Mở /admin/courses",
+    "expected": "Hiển thị danh sách khóa học kèm nút Thêm khóa học",
+    "actual": "Đã thực thi, ảnh lưu tại 01_admin/03_admin_courses.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/01_admin/03_admin_courses.png"
+  },
+  {
+    "id": "BB-ADM-04",
+    "actor": "Admin",
+    "input": "Mở tab Cài đặt tại /admin/admin",
+    "expected": "Hiển thị cấu hình hệ thống",
+    "actual": "Đã thực thi, ảnh lưu tại 01_admin/04_admin_settings.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/01_admin/04_admin_settings.png"
+  },
+  {
+    "id": "BB-TCH-01",
+    "actor": "Teacher",
+    "input": "Đăng nhập teacher@codespark.com / Teacher123!",
+    "expected": "Đăng nhập thành công, có token",
+    "actual": "Đã thực thi, ảnh lưu tại 02_teacher/01_teacher_login.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/02_teacher/01_teacher_login.png"
+  },
+  {
+    "id": "BB-TCH-02",
+    "actor": "Teacher",
+    "input": "Mở /admin/exams",
+    "expected": "Hiển thị danh sách đề thi kèm nút Thêm đề thi",
+    "actual": "Đã thực thi, ảnh lưu tại 02_teacher/02_teacher_exam_management.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/02_teacher/02_teacher_exam_management.png"
+  },
+  {
+    "id": "BB-TCH-03",
+    "actor": "Teacher",
+    "input": "Mở /admin/analytics tab Báo cáo thi",
+    "expected": "Hiển thị kết quả thi và các nút Excel/CSV/PDF",
+    "actual": "Đã thực thi, ảnh lưu tại 02_teacher/03_teacher_results_analytics.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/02_teacher/03_teacher_results_analytics.png"
+  },
+  {
+    "id": "BB-TCH-04",
+    "actor": "Teacher",
+    "input": "GET /analytics/answer-overlap?examId=59c3703a-abe2-46f2-8725-c7f5622da783",
+    "expected": "API trả 200 và có dữ liệu phân tích trùng đáp án",
+    "actual": "Đã thực thi, ảnh lưu tại 02_teacher/04_teacher_answer_overlap.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/02_teacher/04_teacher_answer_overlap.png"
+  },
+  {
+    "id": "BB-TCH-05",
+    "actor": "Teacher",
+    "input": "Chọn xuất Excel/PDF trên báo cáo thi",
+    "expected": "Nút xuất dữ liệu hiển thị đầy đủ (Excel/CSV/PDF)",
+    "actual": "Đã thực thi, ảnh lưu tại 02_teacher/05_teacher_exports.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/02_teacher/05_teacher_exports.png"
+  },
+  {
+    "id": "BB-PRC-01",
+    "actor": "Proctor",
+    "input": "Đăng nhập proctor@codespark.com / Proctor123!",
+    "expected": "Đăng nhập thành công và truy cập trang giám thị",
+    "actual": "Đã thực thi, ảnh lưu tại 03_proctor/01_proctor_session_list.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/03_proctor/01_proctor_session_list.png"
+  },
+  {
+    "id": "BB-PRC-02",
+    "actor": "Proctor",
+    "input": "Chọn phiên thi đầu tiên trong Camera wall",
+    "expected": "Mở modal chi tiết có webcam, ảnh màn hình mới nhất và log vi phạm",
+    "actual": "Đã thực thi, ảnh lưu tại 03_proctor/02_proctor_session_detail.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/03_proctor/02_proctor_session_detail.png"
+  },
+  {
+    "id": "BB-PRC-03",
+    "actor": "Proctor",
+    "input": "Quan sát bảng điều khiển trong modal chi tiết",
+    "expected": "Các nút Gửi cảnh báo / Dừng phiên thi / Yêu cầu camera hiển thị",
+    "actual": "Đã thực thi, ảnh lưu tại 03_proctor/03_proctor_violation_logs.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/03_proctor/03_proctor_violation_logs.png"
+  },
+  {
+    "id": "BB-STU-01",
+    "actor": "Student",
+    "input": "Đăng nhập user@codespark.com / User123!",
+    "expected": "Đăng nhập thành công với vai trò STUDENT",
+    "actual": "Đã thực thi, ảnh lưu tại 04_student/01_student_login.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/04_student/01_student_login.png"
+  },
+  {
+    "id": "BB-STU-02",
+    "actor": "Student",
+    "input": "Mở /exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/pre-check và bấm Kiểm tra camera",
+    "expected": "Hiển thị bước kiểm tra camera",
+    "actual": "Đã thực thi, ảnh lưu tại 04_student/02_student_precheck_camera.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/04_student/02_student_precheck_camera.png"
+  },
+  {
+    "id": "BB-STU-03",
+    "actor": "Student",
+    "input": "Tiếp tục sang bước chia sẻ màn hình, bấm Chọn toàn bộ màn hình",
+    "expected": "data-testid screen-share-precheck hiển thị và trạng thái đã chia sẻ",
+    "actual": "Đã thực thi, ảnh lưu tại 04_student/04_student_precheck_screenshare.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/04_student/04_student_precheck_screenshare.png"
+  },
+  {
+    "id": "BB-STU-04",
+    "actor": "Student",
+    "input": "Bấm Tiếp tục và Bắt đầu làm bài",
+    "expected": "Vào giao diện /take với danh sách câu hỏi",
+    "actual": "Đã thực thi, ảnh lưu tại 04_student/05_student_take_exam.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/04_student/05_student_take_exam.png"
+  },
+  {
+    "id": "BB-STU-05",
+    "actor": "Student",
+    "input": "Kích hoạt cảnh báo giám thị trên giao diện làm bài",
+    "expected": "Banner cảnh báo role=alert hiển thị",
+    "actual": "Đã thực thi, ảnh lưu tại 04_student/06_student_warning_banner.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/04_student/06_student_warning_banner.png"
+  },
+  {
+    "id": "BB-STU-06",
+    "actor": "Student",
+    "input": "Trả lời các câu hỏi và bấm Nộp bài / Nộp bài ngay",
+    "expected": "Nộp bài thành công, chuyển tới trang kết quả có điểm số",
+    "actual": "Đã thực thi, ảnh lưu tại 04_student/07_student_submit_result.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/04_student/07_student_submit_result.png"
+  },
+  {
+    "id": "BB-BLK-01",
+    "actor": "Admin",
+    "input": "Mở /admin/security",
+    "expected": "Hiển thị trạng thái các module blockchain",
+    "actual": "Đã thực thi, ảnh lưu tại 05_blockchain_devsecops/01_blockchain_security_status.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/05_blockchain_devsecops/01_blockchain_security_status.png"
+  },
+  {
+    "id": "BB-BLK-02",
+    "actor": "Student",
+    "input": "Mở trang kết quả kèm submissionId và bấm Đối soát",
+    "expected": "Panel xác thực blockchain hiển thị trạng thái đối soát và hash",
+    "actual": "Đã thực thi, ảnh lưu tại 05_blockchain_devsecops/02_blockchain_verification_panel.png",
+    "status": "PASS",
+    "screenshot": "/home/hoangson301223/Projects/ioes-online-exam-platform/Code-spark/docs/report_pack/07_Screenshots/05_blockchain_devsecops/02_blockchain_verification_panel.png"
+  }
+]
