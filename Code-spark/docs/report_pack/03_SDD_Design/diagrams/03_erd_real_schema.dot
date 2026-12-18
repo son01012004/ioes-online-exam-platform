@@ -1,0 +1,15 @@
+digraph ERD {
+  rankdir=LR; node [shape=record, fontname="DejaVu Sans"];
+  exams; questions; question_options; exam_questions;
+  quiz_submissions; answers; exam_sessions; proctoring_events;
+  media_captures; exam_blockchain_records; exam_session_shuffles;
+  exam_blueprints; exam_blueprint_items;
+  question_options -> questions [label="FK question_id"];
+  exam_questions -> exams [label="FK exam_id"];
+  exam_questions -> questions [label="FK question_id"];
+  answers -> quiz_submissions [label="FK submission_id"];
+  exam_sessions -> exams [label="FK exam_id"];
+  exam_sessions -> quiz_submissions [label="FK submission_id"];
+  proctoring_events -> exam_sessions [label="FK session_id"];
+  media_captures -> exam_sessions [label="FK session_id"];
+}

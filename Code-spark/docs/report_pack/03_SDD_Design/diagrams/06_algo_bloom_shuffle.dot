@@ -1,0 +1,10 @@
+flowchart TD
+  A[Đọc exam_blueprints / exam_blueprint_items] --> B[Lọc ngân hàng questions theo cognitive_level]
+  B --> C{Đủ số câu theo mức Bloom?}
+  C -- Không --> D[Giảm difficulty_min / tăng difficulty_max]
+  D --> B
+  C -- Có --> E[Chọn question_count theo từng mức]
+  E --> F[Tạo seed ngẫu nhiên theo submission]
+  F --> G[Trộn câu hỏi và phương án]
+  G --> H[Lưu exam_session_shuffles]
+  H --> I[Hiển thị đề đã trộn cho thí sinh]

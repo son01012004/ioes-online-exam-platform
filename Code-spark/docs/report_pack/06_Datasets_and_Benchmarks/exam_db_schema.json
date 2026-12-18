@@ -1,0 +1,2389 @@
+{
+  "generated_at": "2026-12-18T15:20:33.552710+00:00",
+  "database": "exam_db",
+  "table_count": 38,
+  "tables": [
+    {
+      "name": "admin_audit_logs",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "admin_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "action",
+          "type": "character varying(500)",
+          "pk": false
+        },
+        {
+          "name": "target_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "target_type",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "details",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "ip_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "enum_admin_audit_logs_status",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "answers",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "instructor_comment",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "is_correct",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "score",
+          "type": "numeric(38,2)",
+          "pk": false
+        },
+        {
+          "name": "selected_answer",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fkg1x6r4oaprf7i5eufphgx4qmd",
+          "definition": "FOREIGN KEY (submission_id) REFERENCES quiz_submissions(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "cm_exam_registrations",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "registered_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_cm_exam_registrations_exams",
+          "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id)"
+        }
+      ],
+      "core": false
+    },
+    {
+      "name": "cm_gifts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "sender_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "recipient_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "crypto_account_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "image_url",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "token_price",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "stock_quantity",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "category",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "token_symbol",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "cm_rewards",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "tokens_awarded",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "reason_code",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "related_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "awarded_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "transaction_type",
+          "type": "character varying(10)",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "cm_token_deposits",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "wallet_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "character varying(80)",
+          "pk": false
+        },
+        {
+          "name": "token_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "from_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "to_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "amount_raw",
+          "type": "numeric(78,0)",
+          "pk": false
+        },
+        {
+          "name": "amount_tokens",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "block_number",
+          "type": "bigint",
+          "pk": false
+        },
+        {
+          "name": "block_timestamp",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(32)",
+          "pk": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "cm_token_withdrawals",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "wallet_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "token_symbol",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "escrow_request_id",
+          "type": "character varying(80)",
+          "pk": false
+        },
+        {
+          "name": "metadata",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "token_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "cm_users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "token_balance",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "cm_wallet_accounts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "signature",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(32)",
+          "pk": false
+        },
+        {
+          "name": "linked_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "copyrights",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "filename",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "stored_filename",
+          "type": "character varying(500)",
+          "pk": false
+        },
+        {
+          "name": "hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "content_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "owner_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "owner_username",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "owner_email",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "transaction_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "file_size",
+          "type": "bigint",
+          "pk": false
+        },
+        {
+          "name": "mime_type",
+          "type": "character varying(100)",
+          "pk": false
+        },
+        {
+          "name": "title",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "author",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "category",
+          "type": "character varying(100)",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "crypto_accounts",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "profile_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "provider_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "encrypted_private_key",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "encryption_algorithm",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "key_version",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "encryption_iv",
+          "type": "character varying(64)",
+          "pk": false
+        },
+        {
+          "name": "encryption_salt",
+          "type": "character varying(64)",
+          "pk": false
+        },
+        {
+          "name": "public_key",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "nonce",
+          "type": "bigint",
+          "pk": false
+        },
+        {
+          "name": "is_primary",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(32)",
+          "pk": false
+        },
+        {
+          "name": "linked_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "last_used_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "document_similarities",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "source_document_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "target_document_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "similarity_score",
+          "type": "numeric(5,4)",
+          "pk": false
+        },
+        {
+          "name": "matched_sections",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "document_similarities_target_document_id_fkey",
+          "definition": "FOREIGN KEY (target_document_id) REFERENCES copyrights(id) ON UPDATE CASCADE"
+        },
+        {
+          "name": "document_similarities_source_document_id_fkey",
+          "definition": "FOREIGN KEY (source_document_id) REFERENCES copyrights(id) ON UPDATE CASCADE"
+        }
+      ],
+      "core": false
+    },
+    {
+      "name": "exam_blockchain_records",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "chain_session_id",
+          "type": "bigint",
+          "pk": false
+        },
+        {
+          "name": "student_address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "result_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "chain_result_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "block_number",
+          "type": "bigint",
+          "pk": false
+        },
+        {
+          "name": "error_message",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": true
+    },
+    {
+      "name": "exam_blueprint_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "blueprint_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "cognitive_level",
+          "type": "character varying(20)",
+          "pk": false
+        },
+        {
+          "name": "difficulty_min",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "difficulty_max",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "question_count",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "exam_blueprint_items_blueprint_id_fkey",
+          "definition": "FOREIGN KEY (blueprint_id) REFERENCES exam_blueprints(id) ON DELETE CASCADE"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "exam_blueprints",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "total_questions",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "shuffle_questions",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "shuffle_options",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "exam_blueprints_exam_id_fkey",
+          "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id) ON DELETE CASCADE"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "exam_questions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "display_order",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fks0t1710in6q97whp93ggrs1wg",
+          "definition": "FOREIGN KEY (question_id) REFERENCES questions(id)"
+        },
+        {
+          "name": "fk_exam_questions_exams",
+          "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "exam_results",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) without time zone",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "score",
+          "type": "double precision",
+          "pk": false
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": true
+    },
+    {
+      "name": "exam_session_shuffles",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "quiz_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "question_order",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "option_order",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "seed",
+          "type": "character varying(64)",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": true
+    },
+    {
+      "name": "exam_sessions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "auto_fail_reason",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "end_time",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "grace_period_minutes",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "high_severity_violation_count",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "is_auto_closed",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "max_severity_level",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "organization_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "review_notes",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "reviewer_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "start_time",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "violation_threshold_count",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fkidv6a7e6x2auip6abgec6x0q7",
+          "definition": "FOREIGN KEY (submission_id) REFERENCES quiz_submissions(id)"
+        },
+        {
+          "name": "fkm60na3ox1i5yx7v4ti1i53h5i",
+          "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "exam_tags",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "tag",
+          "type": "character varying(100)",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_exam_tags_exams",
+          "definition": "FOREIGN KEY (exam_id) REFERENCES exams(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "exams",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "course_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "created_by",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "difficulty",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "end_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "exam_type",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "max_attempts",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "partial_scoring_enabled",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "pass_score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "randomize_option_order",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "randomize_question_order",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "show_correct_answers",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "start_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "title",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "total_questions",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_by",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "org_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": true
+    },
+    {
+      "name": "leaderboard_entries",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "username",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "country_code",
+          "type": "character varying(3)",
+          "pk": false
+        },
+        {
+          "name": "total_score",
+          "type": "numeric(12,2)",
+          "pk": false
+        },
+        {
+          "name": "algorithms",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "contests_participated",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "contests_completed",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "average_score",
+          "type": "numeric(8,2)",
+          "pk": false
+        },
+        {
+          "name": "best_rank",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "rank",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "avatar_url",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "media_captures",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "capture_type",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "capture_url",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "duration_seconds",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "thumbnail_url",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fkdxidg9p09cwfkkh73l89pqhp0",
+          "definition": "FOREIGN KEY (session_id) REFERENCES exam_sessions(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "multisig_transactions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "wallet_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "tx_index_on_chain",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "tx_hash",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "destination",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "value",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "data",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "confirmations",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "multisig_transactions_wallet_id_fkey",
+          "definition": "FOREIGN KEY (wallet_id) REFERENCES multisig_wallets(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        }
+      ],
+      "core": false
+    },
+    {
+      "name": "multisig_wallets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "crypto_account_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "address",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "name",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "required_confirmations",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "total_confirmations",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "multisig_wallets_crypto_account_id_fkey",
+          "definition": "FOREIGN KEY (crypto_account_id) REFERENCES crypto_accounts(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        }
+      ],
+      "core": false
+    },
+    {
+      "name": "notifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "character varying(255)",
+          "pk": true
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "data",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "read",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "recipient_user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "severity",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "title",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "type",
+          "type": "character varying(255)",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "proctoring_events",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "event_data",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "event_type",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "timestamp",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fks3ar9w917e4ba9s80mrh6ehmv",
+          "definition": "FOREIGN KEY (session_id) REFERENCES exam_sessions(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "question_options",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "content",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "is_correct",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fksb9v00wdrgc9qojtjkv7e1gkp",
+          "definition": "FOREIGN KEY (question_id) REFERENCES questions(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "question_tags",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "tag",
+          "type": "character varying(100)",
+          "pk": false
+        },
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "fkee6kn1hbh2ka2qj64bv30esbw",
+          "definition": "FOREIGN KEY (question_id) REFERENCES questions(id)"
+        }
+      ],
+      "core": true
+    },
+    {
+      "name": "questions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "content",
+          "type": "jsonb",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "difficulty",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "explanation",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "organization_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "text",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "type",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "cognitive_level",
+          "type": "character varying(255)",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": true
+    },
+    {
+      "name": "quiz_rankings",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "percentile",
+          "type": "numeric(5,2)",
+          "pk": false
+        },
+        {
+          "name": "quiz_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "rank",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "submission_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "total_submissions",
+          "type": "integer",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "quiz_submissions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "answers",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "correct_answers",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "ip_address",
+          "type": "character varying(45)",
+          "pk": false
+        },
+        {
+          "name": "is_final",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "organization_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "quiz_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "student_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp(6) with time zone",
+          "pk": false
+        },
+        {
+          "name": "time_spent_seconds",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "total_questions",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "wrong_answers",
+          "type": "integer",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": true
+    },
+    {
+      "name": "user_certificates",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "certificate_name",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "certificate_url",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "issued_date",
+          "type": "date",
+          "pk": false
+        },
+        {
+          "name": "expires_at",
+          "type": "date",
+          "pk": false
+        },
+        {
+          "name": "status",
+          "type": "character varying(50)",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "user_daily_activity",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "activity_date",
+          "type": "date",
+          "pk": false
+        },
+        {
+          "name": "xp_earned",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "activities_completed",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "lesson_minutes",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "quiz_score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "is_streak_day",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "user_exam_stats",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "exam_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "exam_name",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "max_score",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "percentage",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "completed",
+          "type": "boolean",
+          "pk": false
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        },
+        {
+          "name": "duration_minutes",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "user_progress",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "username",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "avatar_url",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "total_xp",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "level",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "xp_to_next_level",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "streak_days",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "last_activity_date",
+          "type": "date",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    },
+    {
+      "name": "user_wallets",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "wallet_id",
+          "type": "uuid",
+          "pk": false
+        },
+        {
+          "name": "private_key",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "label",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "name": "user_wallets_wallet_id_fkey",
+          "definition": "FOREIGN KEY (wallet_id) REFERENCES multisig_wallets(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        }
+      ],
+      "core": false
+    },
+    {
+      "name": "xp_transactions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "integer",
+          "pk": true
+        },
+        {
+          "name": "user_id",
+          "type": "character varying(255)",
+          "pk": false
+        },
+        {
+          "name": "amount",
+          "type": "integer",
+          "pk": false
+        },
+        {
+          "name": "source",
+          "type": "character varying(100)",
+          "pk": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp without time zone",
+          "pk": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [],
+      "core": false
+    }
+  ]
+}

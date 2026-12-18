@@ -1,0 +1,14 @@
+digraph UseCase {
+  left-to-right;
+  actor [shape=plaintext]; usecase [shape=ellipse];
+  "Quản trị viên" [shape=plaintext]; "Giảng viên" [shape=plaintext];
+  "Giám thị" [shape=plaintext]; "Thí sinh" [shape=plaintext];
+  "Quản trị viên" -> "Quản lý người dùng";
+  "Quản trị viên" -> "Cấu hình hệ thống";
+  "Giảng viên" -> "Quản lý đề thi";
+  "Giảng viên" -> "Xem answer-overlap";
+  "Giám thị" -> "Giám sát phiên thi";
+  "Giám thị" -> "Xử lý vi phạm";
+  "Thí sinh" -> "Làm bài thi";
+  "Thí sinh" -> "Xác thực blockchain";
+}

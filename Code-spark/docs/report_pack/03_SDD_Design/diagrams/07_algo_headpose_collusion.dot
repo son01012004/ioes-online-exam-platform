@@ -1,0 +1,9 @@
+flowchart LR
+  A[Landmarks MediaPipe] --> B[solvePnP 3D yaw/pitch/roll]
+  B --> C{ngưỡng 30/25/25 độ?}
+  C -- Có --> D[TemporalDebouncer 2.5s/3.0s]
+  D --> E[proctoring_events]
+  F[quiz_submissions + answers] --> G[Ước lượng năng lực thí sinh]
+  G --> H[Z-score đáp án sai trùng nhau]
+  H --> I[Xếp hạng cặp theo suspicionScore]
+  I --> J[GET /analytics/answer-overlap]

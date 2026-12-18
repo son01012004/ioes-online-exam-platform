@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant SV as Thí sinh
+  participant GW as Gateway
+  participant API as online-exam-service
+  participant DB as PostgreSQL exam_db
+  participant BC as BlockchainService
+  participant GAN as Ganache ExamRecord.sol
+  SV->>GW: POST /submissions/:id/submit
+  GW->>API: rewrite /api/exam -> /api
+  API->>DB: lưu answers, cập nhật quiz_submissions.score
+  API->>BC: recordExamResultOnChain()
+  BC->>BC: SHA-256(student|exam|title|score|...)
+  BC->>GAN: startExamSession / completeExamSession
+  GAN-->>BC: txHash, sessionId
+  BC->>DB: INSERT exam_blockchain_records
+  SV->>API: GET /submissions/:id/blockchain
+  API->>GAN: getSessionResultHash (keccak256)
+  GAN-->>SV: verified=true/false

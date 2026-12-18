@@ -1,0 +1,12 @@
+digraph Architecture {
+  rankdir=TB; node [shape=box, fontname="DejaVu Sans"];
+  "4 tác nhân người dùng" -> "API Gateway :8080";
+  "API Gateway :8080" -> "Spring Boot services";
+  "API Gateway :8080" -> "Node/Express services";
+  "Node/Express services" -> "AI Proctoring (FastAPI :3002)";
+  "AI Proctoring (FastAPI :3002)" -> "Kafka :9092";
+  "Node/Express services" -> "PostgreSQL :5433";
+  "Spring Boot services" -> "PostgreSQL :5433";
+  "Spring Boot services" -> "Redis :6379";
+  "Node/Express services" -> "Ganache :7545 (ExamRecord.sol)";
+}

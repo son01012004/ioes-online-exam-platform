@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant SV as Trình duyệt thí sinh
+  participant PR as proctoring-service
+  participant AI as ai-service (FastAPI)
+  participant DB as exam_db
+  participant AD as Giao diện giám thị
+  SV->>SV: getDisplayMedia({displaySurface:'monitor'})
+  loop mỗi 5 giây
+    SV->>PR: POST /sessions/:id/screenshots (JPEG nén)
+    SV->>PR: WebSocket frame camera
+  end
+  PR->>AI: phân tích khung hình
+  AI->>AI: solvePnP(yaw,pitch,roll)
+  AI->>AI: TemporalDebouncer 2.5s / 3.0s
+  AI-->>PR: vi phạm hợp lệ
+  PR->>DB: INSERT proctoring_events
+  SV->>PR: SCREEN_SHARE_STOPPED
+  PR-->>AD: WebSocket sự kiện
+  AD->>AD: Banner cảnh báo giám thị
