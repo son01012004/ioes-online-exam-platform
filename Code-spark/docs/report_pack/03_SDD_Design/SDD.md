@@ -93,9 +93,156 @@ Thiết kế contract thật: [`ExamRecord.sol`](../../../../Code-spark/services
 
 ## 9. Giao diện & điều hướng
 
-- Admin: `/admin/dashboard`, `/admin/users`, `/admin/courses`, `/admin/admin`, `/admin/security`.
-- Teacher: `/admin/exams`, `/admin/analytics` (tab "Báo cáo thi", nút Excel/CSV/PDF).
-- Proctor: `/admin/proctoring` + `SessionDetailModal` (`img[data-testid="screen-snapshot-preview"]`).
-- Student: `/exam/:examId/pre-check` → `/exam/:examId/take` → `/exam/:examId/result`.
+- Quản trị viên (Admin): `/admin/dashboard`, `/admin/users`, `/admin/courses`, `/admin/admin`, `/admin/security`.
+- Giảng viên (Teacher): `/admin/exams`, `/admin/analytics` (tab "Báo cáo thi", nút Excel/CSV/PDF).
+- Giám thị (Proctor): `/admin/proctoring` + `SessionDetailModal` (`img[data-testid="screen-snapshot-preview"]`).
+- Thí sinh (Student): `/exam/:examId/pre-check` → `/exam/:examId/take` → `/exam/:examId/result`.
 
 Regex bảo vệ route: `ProtectedRoute` + `RoleGate`, token lấy từ `localStorage.accessToken`.
+
+## 10. Kiến trúc nạp model AI
+
+YOLO và bộ phân loại hành vi được nạp theo cơ chế "tùy chọn có kiểm soát": trọng số tùy chỉnh chỉ được dùng khi tệp tồn tại, ngược lại hệ thống rơi về model nền an toàn.
+
+- **YOLO phát hiện hành vi thi.** `yoloModelConfig.js` (`Code-spark/services/proctoring-service/src/services/yoloModelConfig.js`) đọc biến `YOLO_CUSTOM_WEIGHTS` và trả cấu hình `{enabled, weights, fallback, baseWeights}`; `ai.service.js` gửi trường `yoloWeights` kèm frame sang AI service. Phía Python, `model_wrappers.resolve_weights(custom_path, base_path)` chỉ trả `fallback: false` khi `Path(custom_path).is_file()`, còn lại trả đường dẫn `yolov8n.pt` với `fallback: true` (COCO). `main.py` đọc `AI_YOLO_WEIGHTS` hoặc `YOLO_CUSTOM_WEIGHTS` khi khởi động và gọi `_apply_request_yolo()` nếu request có trọng số; response trả `yolo_weights` để truy vết lý do (`weights_not_found`, `applied`).
+- **ResNet18 phân loại hành vi.** `TorchBehaviorClassifier` (`Code-spark/services/proctoring-service/ai-service/behavior_classifier.py`) nạp checkpoint torchvision, nhận diện backbone theo tiền tố khóa (`classifier.` → MobileNetV3-Small, ngược lại → ResNet18), đọc class map từ `ckpt["classes"]` (mặc định 5 nhãn `cheating`, `giving code`, `giving object`, `looking friend`, `normal act`), tiền xử lý 224×224 với chuẩn hóa ImageNet và trả `{label, confidence, fallback, classes}`. Khi thiếu weight, wrapper trả `normal act` với `confidence 0.0`, `fallback: true` thay vì ném lỗi.
+
+Bằng chứng huấn luyện và checksum trọng số nằm ở [`../06_Datasets_and_Benchmarks/PHASE5_TRAINING_SUMMARY.md`](../06_Datasets_and_Benchmarks/PHASE5_TRAINING_SUMMARY.md); trọng số không được commit vào kho.
+
+## 11. Luồng chụp snapshot màn hình định kỳ 5 giây
+
+`screenShareManager.start()` gọi `getDisplayMedia({video:{displaySurface:'monitor'}, audio:false})`, từ chối nếu surface không phải `monitor`, khung hình được vẽ lên canvas và nén bằng `toDataURL('image/jpeg', 0.55)` (1280×720). Trong `useAICameraMonitor`, `setInterval(5000)` gọi `captureScreenSnapshot('SCREEN_PERIODIC')`; snapshot cũng được chụp ngay khi đổi tab (`TAB_SWITCH`), mất focus (`BLUR`) và khi track màn hình kết thúc (`SCREEN_SHARE_STOPPED`).
+
+```text
+getDisplayMedia (monitor, ~5 fps)
+  └─ canvas 1280×720 → toDataURL('image/jpeg', 0.55)  → chuỗi base64
+       └─ POST /api/proctoring/sessions/:id/screenshots  { imageData, label }
+            └─ authenticateToken → requireSessionOwnership
+                 └─ uploadScreenSnapshot → proctoringService.saveScreenSnapshot
+                      ├─ giới hạn payload ≤ 2 MB, ghi tệp uploads/screenshots/
+                      └─ INSERT media_captures (session_id, capture_type='SCREENSHOT', capture_url, timestamp)
+                           └─ khi vi phạm được ghi nhận: examBlockchain.service
+                                └─ computeScreenshotHash(screenshotPath) = SHA-256 hex
+                                     └─ ExamRecord.sol recordCheatingViolation(..., screenshotHash)
+```
+
+Chỉ **hash SHA-256** của ảnh được lưu on-chain trong struct `Violation.screenshotHash`; ảnh gốc ở lại hệ thống tệp/DB ngoài chuỗi. Hàm `computeScreenshotHash` nằm ở `Code-spark/services/online_exam_service/src/services/blockchain.service.js`.
+
+## 12. DTO request/response mẫu (JSON)
+
+**Đăng nhập** — `POST /identity/api/v1/auth/login`
+
+```json
+// Request
+{ "usernameOrEmail": "user@codespark.com", "password": "••••••" }
+// Response 200 (AuthResponse)
+{
+  "accessToken": "eyJhbGciOi...",
+  "refreshToken": "eyJhbGciOi...",
+  "tokenType": "Bearer",
+  "user": { "id": "uuid", "roles": ["STUDENT"], "permissions": [] }
+}
+```
+
+**Danh sách đề** — `GET /api/exam/quizzes`
+
+```json
+{ "success": true, "data": [{ "id": "uuid", "title": "Kiểm tra giữa kỳ", "status": "OPEN", "totalQuestions": 40 }] }
+```
+
+**Chi tiết đề** — `GET /api/exam/quizzes/:id` (đáp án đúng bị lược bỏ bởi `toQuizDetailResponse`)
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid", "title": "Kiểm tra giữa kỳ", "description": "...", "timeLimitMinutes": 60,
+    "questions": [{
+      "id": "uuid", "content": "Nội dung câu hỏi", "type": "MULTIPLE_CHOICE", "displayOrder": 1,
+      "options": [{ "id": "uuid-opt-0", "content": "Phương án A" }, { "id": "uuid-opt-1", "content": "Phương án B" }]
+    }]
+  }
+}
+```
+
+**Snapshot màn hình** — `POST /api/proctoring/sessions/:id/screenshots`
+
+```json
+// Request (JWT Bearer, imageData ≤ 2 MB)
+{ "imageData": "data:image/jpeg;base64,/9j/4AAQ...", "label": "SCREEN_PERIODIC" }
+// Response 201
+{ "id": "uuid", "captureUrl": "/uploads/screenshots/<uuid>.jpg", "createdAt": "2026-12-19T06:00:00.000Z" }
+```
+
+**Trùng đáp án** — `GET /analytics/answer-overlap?examId=&minShared=3&limit=20` (`AnswerOverlapResponse`)
+
+```json
+{
+  "examId": "uuid", "totalSubmissions": 120,
+  "pairs": [{
+    "submissionIdA": "uuid-a", "submissionIdB": "uuid-b",
+    "studentIdA": "uuid-sa", "studentIdB": "uuid-sb",
+    "sharedQuestions": 40, "matchingAnswers": 36, "wrongMatchingAnswers": 20,
+    "overlapRate": 0.9, "suspicionScore": 0.87,
+    "submittedAtA": "2026-12-19T05:40:00", "submittedAtB": "2026-12-19T05:41:30"
+  }]
+}
+```
+
+## 13. Sơ đồ trạng thái phiên thi
+
+Trạng thái phiên thi là góc nhìn tổng hợp từ nhiều tầng lưu trữ thật: `exam_sessions.status` (`ACTIVE`, `COMPLETED`, `TERMINATED`, `ABANDONED`), trạng thái chia sẻ màn hình ở giao diện (`IDLE`, `SHARING`, `STOPPED`, `RECOVERING`), trạng thái bản ghi blockchain (`PENDING`, `SUCCESS`, `FAILED`, `NOT_RECORDED`) và `exams.status` (`DRAFT`, `SCHEDULED`, `OPEN`/`PUBLISHED`, `CLOSED`).
+
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT: Giảng viên tạo đề (exams.status=DRAFT)
+    DRAFT --> SHARING: Thí sinh pre-check xong, getDisplayMedia(monitor)=OK
+    SHARING --> EXAMINING: POST /quizzes/:id/start → exam_sessions ACTIVE
+    EXAMINING --> SCREEN_SHARE_STOPPED: track ended / tab-switch / blur
+    SCREEN_SHARE_STOPPED --> SHARING: chia sẻ lại (RECOVERING → SHARING)
+    EXAMINING --> SUBMITTED: POST /submissions/:id/submit
+    SCREEN_SHARE_STOPPED --> SUBMITTED: nộp bài / hết giờ
+    EXAMINING --> TERMINATED: Giám thị dừng phiên / vượt ngưỡng vi phạm
+    SUBMITTED --> VERIFIED: blockchain record SUCCESS + đối soát hash khớp
+```
+
+| Trạng thái | Nguồn dữ liệu thật | Ý nghĩa |
+|---|---|---|
+| `DRAFT` | `exams.status` | Đề đang soạn, chưa mở cho thí sinh |
+| `SHARING` | `screenShareManager` (client) | Đã chia sẻ toàn màn hình, chưa bắt đầu làm bài |
+| `EXAMINING` | `exam_sessions.status = ACTIVE` | Phiên thi đang hoạt động |
+| `SCREEN_SHARE_STOPPED` | sự kiện `proctoring_events` | Mất chia sẻ màn hình, banner cảnh báo ở Giám thị |
+| `SUBMITTED` | `quiz_submissions.is_final` | Đã nộp, đang chờ ghi chuỗi |
+| `VERIFIED` | `exam_blockchain_records.status = SUCCESS` | Hash SHA-256/keccak256 khớp, đối soát thành công |
+
+## 14. Cấu hình `docker-compose.profiles.yml`
+
+Tệp `Code-spark/docker-compose.profiles.yml` bổ sung giới hạn tài nguyên cho stack gốc (`docker-compose.yml` giữ nguyên) theo 4 profile; chạy từ thư mục `Code-spark`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.profiles.yml --profile infra up -d
+docker compose -f docker-compose.yml -f docker-compose.profiles.yml --profile infra --profile core up -d
+docker compose -f docker-compose.yml -f docker-compose.profiles.yml --profile infra --profile ai-cpu up -d
+docker compose -f docker-compose.yml -f docker-compose.profiles.yml --profile infra --profile ai-gpu up -d
+```
+
+| Profile | Dịch vụ | Giới hạn RAM chính | Cổng |
+|---|---|---|---|
+| `infra` | postgres-db, redis, kafka, ganache, mongo-db, eureka-server, prometheus, grafana | PostgreSQL 1G, Kafka 768M, MongoDB 640M, Ganache/Redis/Prometheus 512M/256M/384M | `5433`, `6379`, `9092`, `7545` |
+| `core` | api-gateway, identity-service, exam-service, online-exam-service | Mỗi Java service 512M (JVM `-Xmx384m`); Node 384M | `8080`, `8081`, `8083`, `3005` |
+| `ai-cpu` | proctoring-service-cpu | 512M (`PROCTORING_DEVICE=cpu`) | `5001` |
+| `ai-gpu` | proctoring-service-gpu (CUDA 12.4 runtime) | 1G + 1 GPU (`nvidia` driver) | `5001` |
+
+Khuyến nghị cho máy 8–16 GB RAM: bật từng nhóm profile, không bật `ai-cpu` và `ai-gpu` đồng thời.
+
+## 15. Danh mục sơ đồ thiết kế
+
+Bảy sơ đồ 300 DPI (kèm mã `.dot` cùng thư mục) được sinh bởi [`scripts/generate_sdd_diagrams.py`](../../../../scripts/generate_sdd_diagrams.py):
+
+- [01_architecture.png](diagrams/01_architecture.png) — kiến trúc tổng thể (§1)
+- [02_use_case_4_actors.png](diagrams/02_use_case_4_actors.png) — use case 4 Actor (§2)
+- [03_erd_real_schema.png](diagrams/03_erd_real_schema.png) — ERD schema thật (§3)
+- [04_seq_exam_blockchain.png](diagrams/04_seq_exam_blockchain.png) — tuần tự nộp bài & blockchain (§5)
+- [05_seq_ai_proctoring_screen.png](diagrams/05_seq_ai_proctoring_screen.png) — tuần tự AI proctoring & chụp màn hình (§6, §11)
+- [06_algo_bloom_shuffle.png](diagrams/06_algo_bloom_shuffle.png) — thuật toán trộn đề theo Bloom (§7)
+- [07_algo_headpose_collusion.png](diagrams/07_algo_headpose_collusion.png) — head pose & collusion (§8)
