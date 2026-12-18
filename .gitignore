@@ -12,6 +12,10 @@
 .env.production
 .env.production.local
 
+# Dữ liệu thô (dataset nặng) — tuyệt đối không commit lên Git
+data/raw/**
+!data/raw/.gitkeep
+
 # File backup dễ chứa secret (hay bị commit nhầm)
 *.backup
 *.bak

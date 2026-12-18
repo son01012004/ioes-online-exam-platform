@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-18T13:47:27.464038+00:00",
+  "totals": {
+    "file_count": 143691,
+    "size_mb": 2461.18
+  },
+  "datasets": {
+    "cheating_networks": {
+      "description": "Mạng gian lận học thuật / AI detection (CSV)",
+      "file_count": 10,
+      "size_mb": 1.38,
+      "formats": {
+        ".csv": 9,
+        ".txt": 1
+      },
+      "classes_or_groups": []
+    },
+    "exam_cheating_dataset": {
+      "description": "Phát hiện hành vi gian lận thi (ảnh phân lớp)",
+      "file_count": 2058,
+      "size_mb": 57.83,
+      "formats": {
+        ".jpg": 2004,
+        ".png": 54
+      },
+      "classes_or_groups": [
+        "test",
+        "train"
+      ]
+    },
+    "eye_tracking_exam": {
+      "description": "Eye tracking theo tình trạng gian lận (CSV)",
+      "file_count": 150,
+      "size_mb": 430.66,
+      "formats": {
+        ".csv": 150
+      },
+      "classes_or_groups": [
+        "cheating",
+        "non_cheating"
+      ]
+    },
+    "hpe_360": {
+      "description": "Head Pose Estimation fisheye 360 (ảnh + nhãn yaw/roll/pitch/rho/theta)",
+      "file_count": 140156,
+      "size_mb": 1944.69,
+      "formats": {
+        ".jpg": 124450,
+        ".mat": 24,
+        ".png": 15678,
+        ".txt": 4
+      },
+      "classes_or_groups": [
+        "HPE-360"
+      ]
+    },
+    "mcq_collusion": {
+      "description": "MCQ collusion: responses / answer key / cheat pairs (CSV)",
+      "file_count": 3,
+      "size_mb": 0.07,
+      "formats": {
+        ".csv": 3
+      },
+      "classes_or_groups": []
+    },
+    "yolo_exam_cheating": {
+      "description": "Phát hiện gian lận thi bằng YOLO (ảnh + nhãn class)",
+      "file_count": 1314,
+      "size_mb": 26.55,
+      "formats": {
+        ".jpg": 656,
+        ".txt": 657,
+        ".yaml": 1
+      },
+      "classes_or_groups": [
+        "leaning to copy",
+        "looking around",
+        "sharing answers",
+        "using mobile"
+      ]
+    }
+  }
+}

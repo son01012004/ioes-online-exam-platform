@@ -1,0 +1,77 @@
+name: DevSecOps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Gitleaks (full repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan tracked files and history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "true"
+
+  cve-scan:
+    name: Trivy (HIGH/CRITICAL, fs mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.28.0
+        env:
+          TRIVY_NO_PROGRESS: "true"
+          TRIVY_CACHE_DIR: ".trivycache"
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+          skip-dirs: >-
+            data/raw,web-frontend/node_modules,Code-spark/services/**/node_modules,**/target
+          scanners: vuln
+
+  lightweight-checks:
+    name: Lint / unit tests (fast)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web-frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: web-frontend
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        working-directory: web-frontend
+        run: npx vitest run --config vitest.config.unit.ts
+      - name: Typecheck
+        working-directory: web-frontend
+        run: npm run build:check
+      - name: Lint (non-blocking)
+        continue-on-error: true
+        working-directory: web-frontend
+        run: npm run lint
+      - name: Validate Phase 1 scripts
+        run: |
+          python3 -m py_compile scripts/inspect_datasets.py
+          bash -n scripts/check_system_resources.sh
