@@ -1,0 +1,280 @@
+{
+  "dataset": "mcq_collusion",
+  "students": 600,
+  "questions": 60,
+  "known_cheat_pairs": 12,
+  "algorithms": [
+    {
+      "algorithm": "naive_exact_match",
+      "roc_auc": 0.9816,
+      "precision_at_k": {
+        "P@12": 0.0833,
+        "P@24": 0.0833,
+        "P@60": 0.0333
+      },
+      "recall_at_k": {
+        "R@12": 0.0833,
+        "R@24": 0.1667,
+        "R@60": 0.1667
+      },
+      "top_pairs": [
+        {
+          "source": 112,
+          "copier": 429,
+          "score": 0.95,
+          "is_known_cheat": false
+        },
+        {
+          "source": 416,
+          "copier": 592,
+          "score": 0.95,
+          "is_known_cheat": true
+        },
+        {
+          "source": 75,
+          "copier": 429,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 90,
+          "copier": 429,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 112,
+          "copier": 117,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 112,
+          "copier": 158,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 112,
+          "copier": 303,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 112,
+          "copier": 594,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 117,
+          "copier": 303,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 117,
+          "copier": 594,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 158,
+          "copier": 303,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 303,
+          "copier": 461,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 303,
+          "copier": 594,
+          "score": 0.9333,
+          "is_known_cheat": false
+        },
+        {
+          "source": 75,
+          "copier": 112,
+          "score": 0.9167,
+          "is_known_cheat": false
+        },
+        {
+          "source": 90,
+          "copier": 112,
+          "score": 0.9167,
+          "is_known_cheat": false
+        },
+        {
+          "source": 90,
+          "copier": 158,
+          "score": 0.9167,
+          "is_known_cheat": false
+        },
+        {
+          "source": 117,
+          "copier": 158,
+          "score": 0.9167,
+          "is_known_cheat": false
+        },
+        {
+          "source": 117,
+          "copier": 429,
+          "score": 0.9167,
+          "is_known_cheat": false
+        },
+        {
+          "source": 155,
+          "copier": 431,
+          "score": 0.9167,
+          "is_known_cheat": false
+        },
+        {
+          "source": 158,
+          "copier": 429,
+          "score": 0.9167,
+          "is_known_cheat": false
+        }
+      ]
+    },
+    {
+      "algorithm": "ability_conditioned_wrong_answer_zscore",
+      "roc_auc": 0.9876,
+      "precision_at_k": {
+        "P@12": 0.75,
+        "P@24": 0.375,
+        "P@60": 0.15
+      },
+      "recall_at_k": {
+        "R@12": 0.75,
+        "R@24": 0.75,
+        "R@60": 0.75
+      },
+      "top_pairs": [
+        {
+          "source": 416,
+          "copier": 592,
+          "score": 12.8395,
+          "is_known_cheat": true
+        },
+        {
+          "source": 172,
+          "copier": 181,
+          "score": 11.8825,
+          "is_known_cheat": true
+        },
+        {
+          "source": 85,
+          "copier": 118,
+          "score": 11.6624,
+          "is_known_cheat": true
+        },
+        {
+          "source": 217,
+          "copier": 291,
+          "score": 10.0844,
+          "is_known_cheat": true
+        },
+        {
+          "source": 387,
+          "copier": 408,
+          "score": 9.8869,
+          "is_known_cheat": true
+        },
+        {
+          "source": 191,
+          "copier": 302,
+          "score": 9.8264,
+          "is_known_cheat": true
+        },
+        {
+          "source": 191,
+          "copier": 310,
+          "score": 9.3125,
+          "is_known_cheat": false
+        },
+        {
+          "source": 171,
+          "copier": 551,
+          "score": 9.1692,
+          "is_known_cheat": true
+        },
+        {
+          "source": 66,
+          "copier": 111,
+          "score": 9.1659,
+          "is_known_cheat": true
+        },
+        {
+          "source": 155,
+          "copier": 431,
+          "score": 9.1569,
+          "is_known_cheat": false
+        },
+        {
+          "source": 132,
+          "copier": 186,
+          "score": 8.8803,
+          "is_known_cheat": true
+        },
+        {
+          "source": 214,
+          "copier": 516,
+          "score": 8.693,
+          "is_known_cheat": false
+        },
+        {
+          "source": 191,
+          "copier": 526,
+          "score": 8.4609,
+          "is_known_cheat": false
+        },
+        {
+          "source": 217,
+          "copier": 232,
+          "score": 8.447,
+          "is_known_cheat": false
+        },
+        {
+          "source": 192,
+          "copier": 233,
+          "score": 8.4425,
+          "is_known_cheat": false
+        },
+        {
+          "source": 246,
+          "copier": 281,
+          "score": 8.4405,
+          "is_known_cheat": false
+        },
+        {
+          "source": 302,
+          "copier": 347,
+          "score": 8.4086,
+          "is_known_cheat": false
+        },
+        {
+          "source": 97,
+          "copier": 129,
+          "score": 8.3761,
+          "is_known_cheat": false
+        },
+        {
+          "source": 97,
+          "copier": 306,
+          "score": 8.3761,
+          "is_known_cheat": false
+        },
+        {
+          "source": 33,
+          "copier": 393,
+          "score": 8.3704,
+          "is_known_cheat": false
+        }
+      ]
+    }
+  ]
+}

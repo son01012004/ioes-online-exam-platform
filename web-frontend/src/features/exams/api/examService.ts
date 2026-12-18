@@ -1,5 +1,6 @@
 import { ExamDetails, ExamQuestion, ExamSubmission, ExamResult } from '@/foundation/types';
 import onlineExamApi, { type Quiz, type Question as ApiQuestion, type SubmitAnswer } from './onlineExamApi';
+import { proctoringHttpClient } from '@/foundation/api/proctoringClient';
 
 class ExamService {
   private baseUrl: string;
@@ -171,9 +172,12 @@ class ExamService {
     }
   }
 
-  async sendMonitoringScreenshot(sessionId: string, imageData: string): Promise<void> {
+  async sendMonitoringScreenshot(sessionId: string, imageData: string, label = 'SCREEN_SNAPSHOT'): Promise<void> {
     try {
-      // Could send to proctoring service if needed
+      await proctoringHttpClient.post(`/sessions/${sessionId}/screenshots`, {
+        imageData,
+        label,
+      });
     } catch (error) {
       console.error('Error sending screenshot:', error);
     }

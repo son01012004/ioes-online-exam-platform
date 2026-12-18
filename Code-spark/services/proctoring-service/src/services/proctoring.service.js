@@ -1071,6 +1071,31 @@ async function getMediaBySession(sessionId) {
   }
 }
 
+/**
+ * Store a compressed screen snapshot (periodic or on tab switch / share stop).
+ * Read-only to business flows: only writes a MediaCapture row.
+ */
+async function saveScreenSnapshot(sessionId, imageData, label = 'SCREEN_SNAPSHOT') {
+  if (!sessionId || !imageData) return null;
+  if (typeof imageData !== 'string' || imageData.length > 2_000_000) {
+    console.warn('[ProctoringService] Snapshot payload invalid or too large');
+    return null;
+  }
+  const captureInfo = await persistScreenshotFile({ screenshotBase64: imageData, eventType: label });
+  if (!captureInfo) return null;
+  try {
+    return await db.MediaCapture.create({
+      sessionId,
+      captureType: 'SCREENSHOT',
+      captureUrl: captureInfo.storagePath,
+      timestamp: new Date(),
+    });
+  } catch (error) {
+    console.error('[ProctoringService] Không thể lưu media snapshot màn hình', error);
+    return null;
+  }
+}
+
 module.exports = {
   createSession,
   handleProctoringData,
@@ -1089,4 +1114,5 @@ module.exports = {
   getSessionById,
   reviewEvent,
   getMediaBySession,
+  saveScreenSnapshot,
 };

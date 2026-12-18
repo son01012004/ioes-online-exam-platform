@@ -1,10 +1,12 @@
 package com.dao.analyticsservice.service;
 
+import com.dao.analyticsservice.dto.response.AnswerOverlapResponse;
 import com.dao.analyticsservice.dto.response.BenchmarkResponse;
 import com.dao.analyticsservice.dto.response.ExamReportResponse;
 import com.dao.analyticsservice.dto.response.LearningGoalsResponse;
 import com.dao.analyticsservice.dto.response.PerformanceComparisonResponse;
 import com.dao.analyticsservice.dto.response.StudentSegmentsResponse;
+import com.dao.analyticsservice.entity.Answer;
 import com.dao.analyticsservice.entity.Exam;
 import com.dao.analyticsservice.entity.ExamBlockchainRecord;
 import com.dao.analyticsservice.entity.ExamSession;
@@ -523,6 +525,68 @@ public class AdvancedAnalyticsService {
                 })
                 .sorted(Comparator.comparingDouble(BenchmarkResponse.QuestionBenchmark::getCorrectRate))
                 .toList();
+    }
+
+    // ==================== PHÁT HIỆN TRÙNG ĐÁP ÁN (READ-ONLY) ====================
+
+    public AnswerOverlapResponse getAnswerOverlap(UUID examId, int minShared, int limit) {
+        List<QuizSubmission> submissions = quizSubmissionRepository.findByQuizId(examId).stream()
+                .filter(sub -> Boolean.TRUE.equals(sub.getIsFinal()))
+                .toList();
+        if (submissions.size() < 2) {
+            return AnswerOverlapResponse.builder().examId(examId).totalSubmissions(submissions.size())
+                    .pairs(List.of()).build();
+        }
+
+        Map<UUID, Map<UUID, Answer>> bySubmission = new LinkedHashMap<>();
+        List<UUID> ids = submissions.stream().map(QuizSubmission::getId).toList();
+        for (Answer answer : answerRepository.findBySubmissionIdIn(ids)) {
+            bySubmission.computeIfAbsent(answer.getSubmissionId(), k -> new LinkedHashMap<>())
+                    .putIfAbsent(answer.getQuestionId(), answer);
+        }
+        Map<UUID, QuizSubmission> submissionById = submissions.stream()
+                .collect(Collectors.toMap(QuizSubmission::getId, s -> s));
+
+        List<AnswerOverlapResponse.OverlapPair> pairs = new ArrayList<>();
+        for (int i = 0; i < ids.size(); i++) {
+            for (int j = i + 1; j < ids.size(); j++) {
+                UUID idA = ids.get(i), idB = ids.get(j);
+                Map<UUID, Answer> answersA = bySubmission.getOrDefault(idA, Map.of());
+                Map<UUID, Answer> answersB = bySubmission.getOrDefault(idB, Map.of());
+                long shared = 0, matching = 0, wrongMatching = 0;
+                for (Map.Entry<UUID, Answer> entry : answersA.entrySet()) {
+                    Answer other = answersB.get(entry.getKey());
+                    if (other == null || entry.getValue().getSelectedAnswer() == null) continue;
+                    shared++;
+                    if (entry.getValue().getSelectedAnswer().equals(other.getSelectedAnswer())) {
+                        matching++;
+                        if (!Boolean.TRUE.equals(entry.getValue().getIsCorrect())
+                                && !Boolean.TRUE.equals(other.getIsCorrect())) {
+                            wrongMatching++;
+                        }
+                    }
+                }
+                if (shared < minShared || matching == 0) continue;
+                QuizSubmission a = submissionById.get(idA), b = submissionById.get(idB);
+                double overlap = round((double) matching / shared * 100.0);
+                double suspicion = round((double) wrongMatching / shared * 100.0);
+                pairs.add(AnswerOverlapResponse.OverlapPair.builder()
+                        .submissionIdA(idA).submissionIdB(idB)
+                        .studentIdA(a.getStudentId()).studentIdB(b.getStudentId())
+                        .sharedQuestions(shared).matchingAnswers(matching)
+                        .wrongMatchingAnswers(wrongMatching)
+                        .overlapRate(overlap).suspicionScore(suspicion)
+                        .submittedAtA(a.getSubmittedAt()).submittedAtB(b.getSubmittedAt())
+                        .build());
+            }
+        }
+        pairs.sort(Comparator.comparingDouble(AnswerOverlapResponse.OverlapPair::getSuspicionScore).reversed()
+                .thenComparingDouble(AnswerOverlapResponse.OverlapPair::getOverlapRate).reversed());
+        return AnswerOverlapResponse.builder()
+                .examId(examId)
+                .totalSubmissions(submissions.size())
+                .pairs(pairs.stream().limit(limit).toList())
+                .build();
     }
 
     // ==================== BÁO CÁO TỔNG HỢP ====================

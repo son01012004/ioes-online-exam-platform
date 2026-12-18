@@ -1,6 +1,7 @@
 // app.js
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 
 const config = require('./src/config');
 const proctoringRoutes = require('./src/routes/proctoring.routes');
@@ -22,6 +23,7 @@ app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // API Gateway forward /api/proctoring/** (không strip prefix) vào đây.
+app.use('/api/proctoring/uploads', express.static(path.resolve(__dirname, 'uploads')));
 app.use('/api/proctoring', proctoringRoutes);
 
 app.get('/', (req, res) => {

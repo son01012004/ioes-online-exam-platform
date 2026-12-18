@@ -18,6 +18,7 @@ export type ViolationEventType =
 	| 'TALKING'
 	| 'SUSPICIOUS_BEHAVIOR'
 	| 'ADMIN_WARNING'
+	| 'SCREEN_SHARE_STOPPED'
 	| 'tab_switch'
 
 /** Mức độ nghiêm trọng (luôn lowercase khi hiển thị). */
@@ -63,6 +64,7 @@ export const VIOLATION_LABELS: Record<string, string> = {
 	TALKING: 'Phát hiện nói chuyện',
 	SUSPICIOUS_BEHAVIOR: 'Hành vi bất thường',
 	ADMIN_WARNING: 'Cảnh báo từ giám thị',
+	SCREEN_SHARE_STOPPED: 'Đã tắt chia sẻ toàn bộ màn hình',
 	tab_switch: 'Chuyển tab',
 }
 
@@ -101,6 +103,8 @@ export function severityForEventType(eventType: string): ViolationSeverity {
 			return 'high'
 		case 'MOBILE_PHONE_DETECTED':
 			return 'critical'
+		case 'SCREEN_SHARE_STOPPED':
+			return 'high'
 		case 'CAMERA_TAMPERED':
 		case 'LOOKING_AWAY':
 		case 'GAZE_AWAY':

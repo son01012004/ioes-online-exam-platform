@@ -26,6 +26,7 @@ export default function ExamTakingPage(): JSX.Element | null {
   const [isExamSubmitted, setIsExamSubmitted] = useState(false); // Flag để báo cho camera monitor biết exam đã submit
   const [connectionLost, setConnectionLost] = useState(false); // Trạng thái mất kết nối WebSocket
   const [proctoringError, setProctoringError] = useState<string | null>(null); // Lỗi hệ thống giám sát (vd: AI service không chạy)
+  const [screenShareStopped, setScreenShareStopped] = useState(false); // Thí sinh đã tắt chia sẻ màn hình giữa giờ thi
 
   const authUser = useSelector((state: RootState) => state.auth.user);
 
@@ -74,6 +75,9 @@ export default function ExamTakingPage(): JSX.Element | null {
   // Handle cheating detection with alert
   const handleViolationDetected = useCallback(async (detection: CheatingDetection) => {
     setViolations(prev => [...prev, detection]);
+    if (detection.type === 'SCREEN_SHARE_STOPPED') {
+      setScreenShareStopped(true);
+    }
     
     // Show alert for medium, high, and critical violations
     if (detection.severity === 'medium' || detection.severity === 'high' || detection.severity === 'critical') {
@@ -257,6 +261,19 @@ export default function ExamTakingPage(): JSX.Element | null {
           <div>
             <strong className={styles.proctoringErrorTitle}>Hệ thống giám sát đang gặp sự cố</strong>
             <span className={styles.proctoringErrorMessage}>{proctoringError}</span>
+          </div>
+        </div>
+      )}
+
+      {/* Screen share stopped banner */}
+      {screenShareStopped && !examStopped && !isExamSubmitted && (
+        <div className={styles.adminWarningBanner} role="alert" data-testid="screen-share-stopped-banner">
+          <span className={styles.adminWarningIcon}>⚠️</span>
+          <div>
+            <strong className={styles.adminWarningTitle}>Đã tắt chia sẻ toàn bộ màn hình</strong>
+            <span className={styles.adminWarningMessage}>
+              Sự kiện vi phạm mức HIGH đã được gửi tới giám thị. Vui lòng bật lại chia sẻ màn hình.
+            </span>
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ProctoringSession } from '@/foundation/types/proctoring'
+import proctoringApi from '@/features/proctoring/api/proctoringApi'
 import Badge from '@/features/admin/ui/common/Badge'
 import EventLog from './EventLog'
 import { 
@@ -15,7 +16,8 @@ import {
 	AlertTriangle,
 	Loader2,
 	RefreshCw,
-	WifiOff
+	WifiOff,
+	MonitorUp
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import { vi } from 'date-fns/locale'
@@ -41,8 +43,21 @@ export default function SessionDetailView({
 	streamState
 }: SessionDetailViewProps): JSX.Element {
 	const videoRef = useRef<HTMLVideoElement>(null)
+	const [screenSnapshot, setScreenSnapshot] = useState<string | null>(null)
 	const streamStatus = streamState?.status ?? 'idle'
 	const hasLiveStream = streamStatus === 'live' && !!streamState?.stream
+
+	useEffect(() => {
+		let cancelled = false
+		void proctoringApi.getMediaBySession(session.id).then(media => {
+			if (cancelled) return
+			const latestScreen = [...media]
+				.filter(item => item.captureType === 'SCREENSHOT')
+				.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
+			setScreenSnapshot(latestScreen ? proctoringApi.getMediaUrl(latestScreen.captureUrl) : null)
+		})
+		return () => { cancelled = true }
+	}, [session.id])
 
 	useEffect(() => {
 		const video = videoRef.current
@@ -448,6 +463,23 @@ export default function SessionDetailView({
 						Dừng phát
 					</button>
 				</div>
+			</div>
+
+			{/* Latest compressed screen snapshot (5s interval + instant on tab switch) */}
+			<div style={{ marginTop: '16px' }}>
+				<h4 style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+					<MonitorUp size={18} /> Screen Snapshot (mới nhất)
+				</h4>
+				{screenSnapshot ? (
+					<img
+						src={screenSnapshot}
+						alt="Ảnh chụp màn hình mới nhất của thí sinh"
+						data-testid="screen-snapshot-preview"
+						style={{ width: '100%', maxHeight: '320px', objectFit: 'contain', borderRadius: '8px', border: '1px solid var(--border)' }}
+					/>
+				) : (
+					<div className="admin-table-empty">Chưa có ảnh chụp màn hình nào được gửi về</div>
+				)}
 			</div>
 
 			{/* Progress Bar */}

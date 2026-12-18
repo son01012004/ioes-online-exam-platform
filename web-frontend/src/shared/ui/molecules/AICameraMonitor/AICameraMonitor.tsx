@@ -59,6 +59,7 @@ export const AICameraMonitor = React.memo(({
     sessionId,
     onAdminWarning,
     onExamTerminated,
+    onViolationDetected: (detection) => onViolationDetectedRef.current?.(detection),
     onError,
     onSocketConnected: () => {
       isSocketReadyRef.current = true;

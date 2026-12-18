@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { cameraManager } from '@/features/proctoring/api/cameraManager';
+import { screenShareManager } from '@/features/proctoring/api/screenShareManager';
+import { examService } from '@/features/exams/api/examService';
 import { useFrameStorage } from './useFrameStorage';
 import {
 	type ViolationEventType,
@@ -131,6 +133,10 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
   const frameProcessedTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const cameraUsageRef = useRef(false);
   const visibilityListenerRef = useRef<(() => void) | null>(null);
+  const windowBlurListenerRef = useRef<(() => void) | null>(null);
+  const screenShareIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const screenShareStartingRef = useRef(false);
+  const screenSnapshotPendingRef = useRef(false);
   const socketRef = useRef<Socket | null>(null);
   const peerConnectionsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const socketIdRef = useRef<string | null>(null); // Track current socket ID
@@ -151,6 +157,10 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
   }, []);
 
   const sessionIdRef = useRef<string | undefined>(props?.sessionId);
+
+  // Stable ref cho onViolationDetected - tránh tạo lại socket khi parent truyền callback mới
+  const onViolationDetectedRef = useRef(onViolationDetected);
+  onViolationDetectedRef.current = onViolationDetected;
 
   // Stable ref cho onError - tránh tạo lại socket khi parent truyền callback mới
   const onErrorRef = useRef(onError);
@@ -572,9 +582,7 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
         ...prev,
         detections: [...prev.detections, detection].slice(-50),
       }));
-      if (onViolationDetected) {
-        onViolationDetected(detection);
-      }
+      onViolationDetectedRef.current?.(detection);
     };
 
     // --- Handle AI result directly from proctoring-service (fast path) ---
@@ -610,7 +618,7 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
           detections: [...prev.detections, ...newDetections].slice(-50),
         }));
         lastDetectionTimeRef.current = now;
-        newDetections.forEach(d => onViolationDetected?.(d));
+        newDetections.forEach(d => onViolationDetectedRef.current?.(d));
       }
     };
 
@@ -711,7 +719,7 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
         socketRef.current = null;
       }
     };
-  }, [examId, studentId, onAdminWarning, onExamTerminated, onViolationDetected, respondToProctorOfferRequest, teardownAllPeers, teardownPeerConnection]);
+  }, [examId, studentId, onAdminWarning, onExamTerminated, respondToProctorOfferRequest, teardownAllPeers, teardownPeerConnection]);
 
   // Tab switch detection (vẫn giữ vì dùng Browser API, không cần backend)
   const detectTabSwitch = useCallback((): CheatingDetection | null => {
@@ -746,6 +754,44 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
 
     return dataUrl;
   }, []);
+
+  /**
+   * Compressed screen snapshot: 1280x720 JPEG q=0.55, gửi định kỳ 5s và
+   * ngay khi TAB_SWITCH/BLUR. Không giữ ảnh trong RAM sau khi gửi.
+   */
+  const captureScreenSnapshot = useCallback(async (label = 'SCREEN_SNAPSHOT') => {
+    if (screenSnapshotPendingRef.current || !isActiveRef.current) return;
+    const sessionId = sessionIdRef.current;
+    if (!sessionId) return;
+    const imageData = screenShareManager.captureCompressedFrame();
+    if (!imageData) return;
+    screenSnapshotPendingRef.current = true;
+    try {
+      await examService.sendMonitoringScreenshot(sessionId, imageData, label);
+    } finally {
+      screenSnapshotPendingRef.current = false;
+    }
+  }, []);
+
+  const reportScreenShareStopped = useCallback(() => {
+    if (!isActiveRef.current) return;
+    const detection: CheatingDetection = {
+      type: 'SCREEN_SHARE_STOPPED',
+      severity: 'high',
+      confidence: 100,
+      timestamp: Date.now(),
+      description: 'Thí sinh đã tắt chia sẻ toàn bộ màn hình giữa giờ thi',
+    };
+    setState(prev => ({ ...prev, detections: [...prev.detections, detection].slice(-50) }));
+    onViolationDetectedRef.current?.(detection);
+    socketRef.current?.emit('screen_share_stopped', {
+      sessionId: sessionIdRef.current,
+      examId,
+      timestamp: detection.timestamp,
+    });
+    // Ảnh cuối cùng trước khi dừng chia sẻ (nếu track vẫn còn frame).
+    void captureScreenSnapshot('SCREEN_SHARE_STOPPED');
+  }, [captureScreenSnapshot, examId]);
 
   const updateCameraMetrics = useCallback(() => {
     const dimensions = cameraManager.getVideoDimensions();
@@ -864,16 +910,44 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
       console.log('[AICameraMonitor] Goi analyzeFrame() dau tien...');
       analyzeFrame();
 
-      // Tab switch detection: dùng ref để tránh tạo closure mới
-      // enabledDetectionsRef được cập nhật khi state thay đổi
+      // Full-screen monitoring: chi bat trong phien thi that (khong phai pre-check camera).
+      if (examId !== 'camera-check') {
+        if (!screenShareStartingRef.current && !screenShareManager.active) {
+          screenShareStartingRef.current = true;
+          void screenShareManager.start(reportScreenShareStopped)
+            .catch((error: unknown) => {
+              const message = error instanceof Error ? error.message : 'Không thể chia sẻ toàn bộ màn hình';
+              console.error('[AICameraMonitor] Screen share error:', message);
+              onErrorRef.current?.(message);
+            })
+            .finally(() => { screenShareStartingRef.current = false; });
+        } else if (screenShareManager.active) {
+          // Pre-check đã xin quyền; chuyển handler sang phiên thi để báo vi phạm.
+          screenShareManager.setOnEnded(reportScreenShareStopped);
+        }
+        if (!screenShareIntervalRef.current) {
+          screenShareIntervalRef.current = setInterval(() => {
+            void captureScreenSnapshot('SCREEN_PERIODIC');
+          }, 5000);
+        }
+      }
+
+      // Tab switch / blur detection: chụpsnapshot ngay, đồng thời phân tích webcam.
       const handleVisibilityChange = () => {
         if (enabledDetectionsRef.current.has('tab_switch')) {
           analyzeFrame();
+          void captureScreenSnapshot('TAB_SWITCH');
         }
+      };
+      const handleWindowBlur = () => {
+        analyzeFrame();
+        void captureScreenSnapshot('BLUR');
       };
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('blur', handleWindowBlur);
       visibilityListenerRef.current = handleVisibilityChange;
+      windowBlurListenerRef.current = handleWindowBlur;
     } catch (err) {
       console.error('Error starting camera monitoring:', err);
       let errorMessage = 'Không thể khởi động camera AI';
@@ -898,7 +972,7 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
       updateState({ error: errorMessage, isAnalyzing: false });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [analyzeFrame]); // Chỉ phụ thuộc analyzeFrame (stable), KHÔNG phụ thuộc state
+  }, [analyzeFrame, captureScreenSnapshot, examId, reportScreenShareStopped]); // Stable refs only
 
   const stopMonitoring = useCallback(() => {
     // Guard để ngăn gọi liên tục
@@ -915,6 +989,11 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
       clearInterval(analysisIntervalRef.current);
       analysisIntervalRef.current = null;
     }
+    if (screenShareIntervalRef.current) {
+      clearInterval(screenShareIntervalRef.current);
+      screenShareIntervalRef.current = null;
+    }
+    screenShareManager.stop();
 
     if (frameProcessedTimeoutRef.current) {
       clearTimeout(frameProcessedTimeoutRef.current);
@@ -926,6 +1005,10 @@ export const useAICameraMonitor = (props?: UseAICameraMonitorProps): AICameraMon
     if (visibilityListenerRef.current) {
       document.removeEventListener('visibilitychange', visibilityListenerRef.current);
       visibilityListenerRef.current = null;
+    }
+    if (windowBlurListenerRef.current) {
+      window.removeEventListener('blur', windowBlurListenerRef.current);
+      windowBlurListenerRef.current = null;
     }
 
     // Stop camera usage

@@ -1,0 +1,128 @@
+{
+  "dataset": "cheating_networks",
+  "nodes": 200,
+  "edges": 102,
+  "edge_types": {
+    "code_copying": 36,
+    "exam_sharing": 34,
+    "answer_distribution": 40,
+    "essay_sharing": 25
+  },
+  "top_central_nodes": [
+    {
+      "node": "S102",
+      "degree": 0.05025,
+      "degree_centrality": 0.05025,
+      "betweenness_centrality": 0.01177,
+      "pagerank": 0.02613
+    },
+    {
+      "node": "S041",
+      "degree": 0.0402,
+      "degree_centrality": 0.0402,
+      "betweenness_centrality": 0.01736,
+      "pagerank": 0.02672
+    },
+    {
+      "node": "S156",
+      "degree": 0.0402,
+      "degree_centrality": 0.0402,
+      "betweenness_centrality": 0.01846,
+      "pagerank": 0.02158
+    },
+    {
+      "node": "S001",
+      "degree": 0.03518,
+      "degree_centrality": 0.03518,
+      "betweenness_centrality": 0.00429,
+      "pagerank": 0.01777
+    },
+    {
+      "node": "S010",
+      "degree": 0.03518,
+      "degree_centrality": 0.03518,
+      "betweenness_centrality": 0.00076,
+      "pagerank": 0.02224
+    },
+    {
+      "node": "S140",
+      "degree": 0.03015,
+      "degree_centrality": 0.03015,
+      "betweenness_centrality": 0.00644,
+      "pagerank": 0.01729
+    },
+    {
+      "node": "S013",
+      "degree": 0.02513,
+      "degree_centrality": 0.02513,
+      "betweenness_centrality": 0.00071,
+      "pagerank": 0.01866
+    },
+    {
+      "node": "S169",
+      "degree": 0.02513,
+      "degree_centrality": 0.02513,
+      "betweenness_centrality": 0.00015,
+      "pagerank": 0.01577
+    },
+    {
+      "node": "S004",
+      "degree": 0.0201,
+      "degree_centrality": 0.0201,
+      "betweenness_centrality": 0.00065,
+      "pagerank": 0.01145
+    },
+    {
+      "node": "S018",
+      "degree": 0.0201,
+      "degree_centrality": 0.0201,
+      "betweenness_centrality": 0.00036,
+      "pagerank": 0.01385
+    }
+  ],
+  "connected_components": 138,
+  "largest_component_size": 39,
+  "communities": 143,
+  "largest_communities": [
+    [
+      "S024",
+      "S034",
+      "S041",
+      "S084",
+      "S087",
+      "S090",
+      "S094",
+      "S106",
+      "S118",
+      "S122",
+      "S134",
+      "S158",
+      "S199"
+    ],
+    [
+      "S001",
+      "S004",
+      "S020",
+      "S038",
+      "S043",
+      "S092",
+      "S096",
+      "S102",
+      "S139",
+      "S140",
+      "S156"
+    ],
+    [
+      "S005",
+      "S010",
+      "S018",
+      "S068",
+      "S141",
+      "S165",
+      "S169",
+      "S181",
+      "S182"
+    ]
+  ],
+  "modularity": 0.7667
+}

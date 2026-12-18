@@ -64,6 +64,12 @@
       "savable": true,
       "severe": false,
       "description": "Giam thi gui canh bao"
+    },
+    "SCREEN_SHARE_STOPPED": {
+      "severity": "HIGH",
+      "savable": true,
+      "severe": true,
+      "description": "Thi sinh tat chia se toan bo man hinh giua bai thi"
     }
   },
 

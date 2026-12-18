@@ -25,4 +25,5 @@ public interface AnalyticsService {
     LearningGoalsResponse getLearningGoals(UUID userId);
     BenchmarkResponse getBenchmark(UUID examId, int limit);
     ExamReportResponse getExamReport(UUID examId);
+    AnswerOverlapResponse getAnswerOverlap(UUID examId, int minShared, int limit);
 }

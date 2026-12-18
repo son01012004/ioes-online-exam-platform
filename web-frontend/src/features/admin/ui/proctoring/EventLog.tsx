@@ -47,6 +47,7 @@ export default function EventLog({ violations, onResolve }: EventLogProps): JSX.
 			connection_lost: 'Mất kết nối',
 			unauthorized_device: 'Thiết bị không được phép',
 			screen_share_detected: 'Phát hiện chia sẻ màn hình',
+			screen_share_stopped: 'Tắt chia sẻ toàn bộ màn hình',
 			camera_status: 'Trạng thái camera',
 			other: 'Khác'
 		}
@@ -83,6 +84,13 @@ export default function EventLog({ violations, onResolve }: EventLogProps): JSX.
 					<div className="item-content">
 						<div className="item-title">{getViolationTypeLabel(violation.type)}</div>
 						<div className="item-description">{violation.description}</div>
+						{violation.evidenceUrl && (
+							<img
+								src={violation.evidenceUrl}
+								alt="Ảnh bằng chứng vi phạm"
+								style={{ maxWidth: '240px', maxHeight: '140px', marginTop: '8px', borderRadius: '6px' }}
+							/>
+						)}
 					</div>
 					<div className="item-meta">
 						<div className="item-time">{formatTime(violation.timestamp)}</div>

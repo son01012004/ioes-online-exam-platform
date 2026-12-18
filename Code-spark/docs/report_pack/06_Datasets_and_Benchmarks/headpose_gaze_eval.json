@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "head_pose": {
+    "seed": 42,
+    "requested_samples": 1500,
+    "processed_samples": 1500,
+    "camera_model": "focal=image width (same as production ai-service/main.py)",
+    "method": "GT angles projected onto 6 canonical landmarks, recovered via cv2.solvePnP",
+    "caveat": "Surrogate calibration: HPE-360 has angle labels, not MediaPipe landmark coordinates. GT order is yaw/pitch/roll.",
+    "mae_degrees": {
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "roll": 0.0
+    },
+    "interpretation": "MAE is near zero by construction: landmarks are synthesized from GT angles. This validates the solvePnP angle convention, not real landmark detection accuracy.",
+    "recommended_thresholds_degrees": {
+      "yaw_side": 30.0,
+      "pitch_down": 25.0,
+      "roll_tilt": 25.0
+    }
+  },
+  "gaze": {
+    "files": 150,
+    "cheating_files": 97,
+    "non_cheating_files": 53,
+    "feature": "std(Gaze X) + std(Gaze Y) per CSV session",
+    "roc_auc": 0.5182,
+    "best_threshold": 616.467624,
+    "youden_j": 0.0844,
+    "interpretation": "Gaze dispersion alone is weak; combine with head pose and temporal debounce in production."
+  }
+}

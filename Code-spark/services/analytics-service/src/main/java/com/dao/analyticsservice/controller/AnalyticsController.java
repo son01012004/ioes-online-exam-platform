@@ -137,4 +137,18 @@ public class AnalyticsController {
         ExamReportResponse report = analyticsService.getExamReport(examId);
         return ResponseEntity.ok(ApiResponse.success("Exam report fetched successfully", report));
     }
+
+    /**
+     * Cặp bài nộp trùng đáp án đáng ngờ — read-only, dành cho Giảng viên/Admin.
+     */
+    @GetMapping("/answer-overlap")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TEACHER', 'ROLE_INSTRUCTOR')")
+    public ResponseEntity<ApiResponse<AnswerOverlapResponse>> getAnswerOverlap(
+            @RequestParam UUID examId,
+            @RequestParam(value = "minShared", defaultValue = "3") int minShared,
+            @RequestParam(value = "limit", defaultValue = "20") int limit) {
+        AnswerOverlapResponse result = analyticsService.getAnswerOverlap(
+                examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100));
+        return ResponseEntity.ok(ApiResponse.success("Answer overlap fetched successfully", result));
+    }
 }

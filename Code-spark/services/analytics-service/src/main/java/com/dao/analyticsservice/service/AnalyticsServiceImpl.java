@@ -357,6 +357,11 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     }
 
     @Override
+    public AnswerOverlapResponse getAnswerOverlap(UUID examId, int minShared, int limit) {
+        return advancedAnalyticsService.getAnswerOverlap(examId, minShared, limit);
+    }
+
+    @Override
     public DashboardResponse getDashboard() {
         AnalyticsOverviewResponse stats = getAnalyticsOverview();
         List<UserGrowthResponse> userGrowth = getUserGrowth(30);

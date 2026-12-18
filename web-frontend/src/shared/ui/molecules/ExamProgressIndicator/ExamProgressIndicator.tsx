@@ -1,15 +1,16 @@
 import React from 'react';
-import { CheckCircle, FileText, Video } from 'lucide-react';
+import { CheckCircle, FileText, MonitorUp, Video } from 'lucide-react';
 import styles from './ExamProgressIndicator.module.css';
 
 interface ExamProgressIndicatorProps {
-  currentStep: 'loading' | 'instructions' | 'camera-check' | 'ready';
+  currentStep: 'loading' | 'instructions' | 'camera-check' | 'screen-check' | 'ready';
 }
 
 export const ExamProgressIndicator: React.FC<ExamProgressIndicatorProps> = ({ currentStep }) => {
   const steps = [
     { key: 'instructions', label: 'Hướng dẫn', icon: FileText },
     { key: 'camera-check', label: 'Kiểm tra camera', icon: Video },
+    { key: 'screen-check', label: 'Chia sẻ màn hình', icon: MonitorUp },
     { key: 'ready', label: 'Sẵn sàng', icon: CheckCircle }
   ];
 
@@ -19,7 +20,7 @@ export const ExamProgressIndicator: React.FC<ExamProgressIndicatorProps> = ({ cu
         {steps.map((step, index) => {
           const Icon = step.icon;
           const isActive = currentStep === step.key;
-          const isCompleted = ['instructions', 'camera-check', 'ready'].indexOf(currentStep) > index;
+          const isCompleted = ['instructions', 'camera-check', 'screen-check', 'ready'].indexOf(currentStep) > index;
           
           return (
             <React.Fragment key={step.key}>

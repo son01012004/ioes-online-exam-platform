@@ -299,6 +299,24 @@ async function getMediaBySession(req, res) {
   }
 }
 
+async function uploadScreenSnapshot(req, res) {
+  try {
+    const { sessionId } = req.params;
+    const { imageData, label } = req.body || {};
+    if (!sessionId || !imageData) {
+      return res.status(400).json({ message: 'sessionId va imageData la bat buoc.' });
+    }
+    const capture = await proctoringService.saveScreenSnapshot(sessionId, imageData, label);
+    if (!capture) {
+      return res.status(500).json({ message: 'Không thể lưu snapshot màn hình.' });
+    }
+    res.status(201).json({ id: capture.id, captureUrl: capture.captureUrl, createdAt: capture.created_at });
+  } catch (error) {
+    console.error('Error in uploadScreenSnapshot controller:', error);
+    res.status(500).json({ message: 'Không thể lưu snapshot màn hình.' });
+  }
+}
+
 module.exports = {
   getEventsBySession,
   startProctoringSession,
@@ -311,4 +329,5 @@ module.exports = {
   getSessionById,
   reviewEvent,
   getMediaBySession,
+  uploadScreenSnapshot,
 };

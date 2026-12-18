@@ -117,6 +117,37 @@ function initializeWebSocket(httpServer) {
       }
     })();
 
+    // === SỰ KIỆN DỪNG CHIA SÈ MÀN HÌNH (HIGH) ===
+    socket.on('screen_share_stopped', async (data = {}) => {
+      const { sessionId, examId, timestamp } = data;
+      if (!sessionId) {
+        console.warn('[WS] screen_share_stopped: thieu sessionId');
+        return;
+      }
+      try {
+        const saved = await proctoringService.saveDetectionsAsEvents({
+          sessionId,
+          examId,
+          studentId: socket.data.userId,
+          detections: [{
+            event_type: 'SCREEN_SHARE_STOPPED',
+            severity: 'HIGH',
+            metadata: { source: 'screen_share', timestamp: timestamp || Date.now() },
+          }],
+        });
+        console.log(`[WS] Đã ghi nhận SCREEN_SHARE_STOPPED cho session=${sessionId}, saved=${saved.length}`);
+        io.to(String(examId)).emit('proctoring_alert', {
+          sessionId,
+          eventType: 'SCREEN_SHARE_STOPPED',
+          severity: 'HIGH',
+          description: 'Thí sinh đã tắt chia sẻ toàn bộ màn hình giữa giờ thi',
+          timestamp: timestamp || Date.now(),
+        });
+      } catch (error) {
+        console.error('[WS] Lỗi khi lưu SCREEN_SHARE_STOPPED:', error);
+      }
+    });
+
     // === BƯỚC 2: NHẬN FRAME ẢNH TỪ SINH VIÊN (CHO AI) ===
     // image: base64 Data URL (frontend captureFrame tra ve)
     // === BƯỚC 3: XỬ LÝ LIVE STREAMING (WEBRTC SIGNALING) - OPTIMIZED ===

@@ -31,6 +31,9 @@ router.post('/sessions/:sessionId/warning', authenticateToken, checkPermission('
 // Route: Danh dau su kien da review
 router.patch('/events/:eventId/review', authenticateToken, checkPermission('proctoring:events:read'), proctoringController.reviewEvent);
 
+// Route: Luu snapshot man hinh nen (5s/lan, hoac khi chuyen tab / dung chia se)
+router.post('/sessions/:sessionId/screenshots', authenticateToken, requireSessionOwnership, proctoringController.uploadScreenSnapshot);
+
 // Route: Lay media (screenshot/video) cua mot phien thi
 router.get('/sessions/:sessionId/media', authenticateToken, requireSessionOwnership, proctoringController.getMediaBySession);
 

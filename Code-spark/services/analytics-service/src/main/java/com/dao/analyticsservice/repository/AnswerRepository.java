@@ -14,6 +14,8 @@ public interface AnswerRepository extends JpaRepository<Answer, UUID> {
 
     List<Answer> findBySubmissionId(UUID submissionId);
 
+    List<Answer> findBySubmissionIdIn(List<UUID> submissionIds);
+
     /**
      * Tỉ lệ đúng theo mức độ nhận thức, chỉ tính trong một đề thi.
      */

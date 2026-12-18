@@ -32,6 +32,8 @@ import numpy as np
 import cv2
 import mediapipe as mp
 
+from temporal import TemporalDebouncer
+
 warnings.filterwarnings('ignore', message='.*Trying to unpickle.*')
 warnings.filterwarnings('ignore', category=UserWarning, module='sklearn')
 
@@ -83,6 +85,12 @@ GAZE_MEDIUM_DEVIATION = float(
 GAZE_HIGH_DEVIATION = float(
     os.getenv("AI_GAZE_HIGH_DEVIATION", _GAZE.get("severityByDeviation", {}).get("highDeviation", 0.28)))
 GAZE_SEVERITY_MAP = _GAZE.get("severity", {"low": "LOW", "medium": "MEDIUM", "high": "HIGH"})
+
+DEBOUNCE_SECONDS = {
+    "GAZE_AWAY": float(os.getenv("AI_DEBOUNCE_GAZE_AWAY", "2.5")),
+    "LOOKING_AWAY": float(os.getenv("AI_DEBOUNCE_HEAD_TURN", "2.5")),
+    "FACE_NOT_DETECTED": float(os.getenv("AI_DEBOUNCE_FACE_MISSING", "3.0")),
+}
 
 DEFAULT_SEVERITY = _SEV.get("default", "MEDIUM")
 
@@ -170,8 +178,11 @@ def get_head_pose(landmarks, shape):
         return None
     R, _ = cv2.Rodrigues(rvec)
     sy = np.sqrt(R[0, 0] ** 2 + R[1, 0] ** 2)
-    return {"pitch": np.degrees(np.arctan2(R[2, 1], R[2, 2])),
-            "yaw": np.degrees(np.arctan2(-R[2, 0], sy))}
+    return {
+        "pitch": float(np.degrees(np.arctan2(R[2, 1], R[2, 2]))),
+        "yaw": float(np.degrees(np.arctan2(-R[2, 0], sy))),
+        "roll": float(np.degrees(np.arctan2(R[1, 0], R[0, 0]))),
+    }
 
 
 def _iris_center(landmarks, ring_ids, scale_x=1.0, scale_y=1.0):
@@ -374,6 +385,7 @@ class BatchProcessor:
     """
     def __init__(self):
         self._lock = threading.RLock()
+        self._debouncer = TemporalDebouncer(DEBOUNCE_SECONDS)
         # session_id -> list of pending frames
         self._pending: Dict[str, deque] = defaultdict(lambda: deque(maxlen=QUEUE_MAX))
         # session_id -> batch timer handle
@@ -412,7 +424,7 @@ class BatchProcessor:
         except FileNotFoundError:
             print("[ML] violation_model.pkl not found - ML disabled.")
 
-    def process_frame(self, frame: np.ndarray) -> List[Dict]:
+    def process_frame(self, frame: np.ndarray, sid: str = "default") -> List[Dict]:
         """Process 1 frame. Phai chay trong executor (khong chay truc tiep tren event loop)."""
         try:
             frame_small = resize_frame(frame)
@@ -442,7 +454,28 @@ class BatchProcessor:
 
             # Rule-based detection
             feats = extract_features(frame_small, head_angles, yolo_results, gaze)
-            events = detect_rule(feats, head_angles, gaze) if ENABLE_RULE else []
+            rule_events = detect_rule(feats, head_angles, gaze) if ENABLE_RULE else []
+            events = []
+            raw_by_type: Dict[str, Dict] = {}
+            for e in rule_events:
+                etype = e["event_type"]
+                if etype not in DEBOUNCE_SECONDS:
+                    events.append(e)
+                else:
+                    raw_by_type.setdefault(etype, e)
+
+            # Temporal debounce: chi phat event khi dieu kien duy tri lien tuc
+            # toi thieu N giay (tranh noise 1-2 frame le).
+            now = time.monotonic()
+            for etype, raw in raw_by_type.items():
+                if self._debouncer.update(etype, True, now, session=sid) == etype:
+                    raw.setdefault("metadata", {})["debouncedSeconds"] = DEBOUNCE_SECONDS[etype]
+                    if etype == "LOOKING_AWAY" and head_angles:
+                        raw["metadata"]["roll"] = round(float(head_angles.get("roll", 0.0)), 2)
+                    events.append(raw)
+            for etype in list(DEBOUNCE_SECONDS):
+                if etype not in raw_by_type:
+                    self._debouncer.update(etype, False, now, session=sid)
 
             # ML detection
             if self._clf and ENABLE_ML:
@@ -464,19 +497,20 @@ class BatchProcessor:
             traceback.print_exc()
             return []
 
-    def _process_batch_sync(self, batch: List[tuple]) -> List[List[Dict]]:
+    def _process_batch_sync(self, batch: List[tuple], sids: List[str]) -> List[List[Dict]]:
         """Process 1 batch (blocking, chay trong thread pool)."""
         results = []
-        for frame, _ in batch:
-            events = self.process_frame(frame)
+        for i, (frame, _) in enumerate(batch):
+            sid = sids[i] if i < len(sids) else "default"
+            events = self.process_frame(frame, sid=sid)
             results.append(events)
         return results
 
-    async def _run_batch(self, all_frames: List[np.ndarray]):
+    async def _run_batch(self, all_frames: List[np.ndarray], sids: Optional[List[str]] = None):
         """Chay batch qua executor - event loop khong bao gio block."""
         t0 = time.time()
         results = await self._loop.run_in_executor(
-            self._executor, self._process_batch_sync, all_frames)
+            self._executor, self._process_batch_sync, all_frames, sids or [])
         batch_time = time.time() - t0
 
         yolo_time = batch_time * 0.6
@@ -531,7 +565,7 @@ class BatchProcessor:
             if not all_frames:
                 return
 
-        results, stats = await self._run_batch(all_frames)
+        results, stats = await self._run_batch(all_frames, [sid for sid, _ in all_meta])
 
         for i, events in enumerate(results):
             _, callback = all_meta[i]
@@ -557,7 +591,7 @@ class BatchProcessor:
         if not all_frames:
             return
 
-        results, stats = await self._run_batch(all_frames)
+        results, stats = await self._run_batch(all_frames, [sid for sid, _ in all_meta])
 
         for i, events in enumerate(results):
             _, callback = all_meta[i]
