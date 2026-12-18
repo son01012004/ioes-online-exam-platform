@@ -158,6 +158,13 @@ async function getQuizDetails(req, res) {
     });
   } catch (error) {
     console.error("Lỗi trong getQuizDetails controller:", error);
+    const message = String(error.message || error);
+    if (/invalid input syntax|must be of type uuid|invalid uuid/i.test(message)) {
+      return res.status(400).json({ success: false, message: 'Quiz ID không hợp lệ' });
+    }
+    if (/khong tim thay|not found/i.test(message)) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy bài quiz' });
+    }
     res.status(500).json({ success: false, message: error.message });
   }
 }

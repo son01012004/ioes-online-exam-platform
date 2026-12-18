@@ -32,6 +32,14 @@ router.get('/blockchain/status', copyrightController.getBlockchainStatus);
 router.get('/search', copyrightController.searchCopyrights);
 
 // GET /:id/download - Download document file (MUST be before /:id)
+// Route: export không nhận arbitrary file path — chặn path traversal trước khi khớp /:id
+router.get('/export', (req, res) => {
+  return res.status(400).json({
+    success: false,
+    message: 'Endpoint export không hỗ trợ tham số file/path.'
+  });
+});
+
 router.get('/:id/download', copyrightController.downloadDocument);
 
 // GET /:id - Get copyright by ID

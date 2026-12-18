@@ -1,0 +1,342 @@
+[
+  {
+    "id": "WB-BE-001",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "correctAnswer=0",
+    "expected": "index 0",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-001"
+  },
+  {
+    "id": "WB-BE-002",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "correctAnswer=3",
+    "expected": "index 3",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-002"
+  },
+  {
+    "id": "WB-BE-003",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "correctAnswer=\"2\"",
+    "expected": "index 2",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-003"
+  },
+  {
+    "id": "WB-BE-004",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "correctAnswer=\"B\"",
+    "expected": "index 1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-004"
+  },
+  {
+    "id": "WB-BE-005",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "correctAnswer=\"d\"",
+    "expected": "index 3",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-005"
+  },
+  {
+    "id": "WB-BE-006",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "correctAnswer=null",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-006"
+  },
+  {
+    "id": "WB-BE-007",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "options=null",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-007"
+  },
+  {
+    "id": "WB-BE-008",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "index vượt số option",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-008"
+  },
+  {
+    "id": "WB-BE-009",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "index âm",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-009"
+  },
+  {
+    "id": "WB-BE-010",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "ký tự không A-D",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-010"
+  },
+  {
+    "id": "WB-BE-011",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "chuỗi rỗng",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-011"
+  },
+  {
+    "id": "WB-BE-012",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "khớp nội dung option",
+    "expected": "index nội dung",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-012"
+  },
+  {
+    "id": "WB-BE-013",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "options rỗng",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-013"
+  },
+  {
+    "id": "WB-BE-014",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "ký tự unicode",
+    "expected": "-1",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-014"
+  },
+  {
+    "id": "WB-BE-015",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "seededShuffle cùng seed",
+    "expected": "cùng hoán vị",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-015"
+  },
+  {
+    "id": "WB-BE-016",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "seededShuffle khác seed",
+    "expected": "khác hoán vị (xác suất cao)",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-016"
+  },
+  {
+    "id": "WB-BE-017",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "seededShuffle giữ số phần tử",
+    "expected": "5 phần tử",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-017"
+  },
+  {
+    "id": "WB-BE-018",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "seededShuffle giữ tập phần tử",
+    "expected": "đủ q1..q5",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-018"
+  },
+  {
+    "id": "WB-BE-019",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "seededShuffle mảng rỗng",
+    "expected": "rỗng",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-019"
+  },
+  {
+    "id": "WB-BE-020",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "seededShuffle 1 phần tử",
+    "expected": "giữ nguyên",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-020"
+  },
+  {
+    "id": "WB-BE-021",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "extractOptionIds JSONB content",
+    "expected": "3 id theo index",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-021"
+  },
+  {
+    "id": "WB-BE-022",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "extractOptionIds options relation",
+    "expected": "id gốc",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-022"
+  },
+  {
+    "id": "WB-BE-023",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "extractOptionIds content string",
+    "expected": "parse JSON",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-023"
+  },
+  {
+    "id": "WB-BE-024",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "extractOptionIds thiếu dữ liệu",
+    "expected": "mảng rỗng",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-024"
+  },
+  {
+    "id": "WB-BE-025",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "computeResultSha256 64 hex",
+    "expected": "64 ky tu hex",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-025"
+  },
+  {
+    "id": "WB-BE-026",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "hash lặp lại",
+    "expected": "ổn định",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-026"
+  },
+  {
+    "id": "WB-BE-027",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "tamper 60 → 100",
+    "expected": "hash đổi",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-027"
+  },
+  {
+    "id": "WB-BE-028",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "tamper rồi khôi phục 60",
+    "expected": "hash về cũ",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-028"
+  },
+  {
+    "id": "WB-BE-029",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "thiếu field",
+    "expected": "dùng giá trị mặc định",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-029"
+  },
+  {
+    "id": "WB-BE-030",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "Unicode trong title",
+    "expected": "hash hợp lệ",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-030"
+  },
+  {
+    "id": "WB-BE-031",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "screenshot Buffer hash",
+    "expected": "64 hex",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-031"
+  },
+  {
+    "id": "WB-BE-032",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "screenshot string hash",
+    "expected": "bằng Buffer cùng nội dung",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-032"
+  },
+  {
+    "id": "WB-BE-033",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "screenshot rỗng",
+    "expected": "chuỗi rỗng",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-033"
+  },
+  {
+    "id": "WB-BE-034",
+    "layer": "white_box",
+    "actor": "Backend Engine",
+    "input": "screenshot khác nội dung",
+    "expected": "hash khác",
+    "actual": "Khớp kỳ vọng",
+    "status": "PASS",
+    "evidence": "node:test WB-BE-034"
+  }
+]

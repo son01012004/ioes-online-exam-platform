@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-18T21:50:04.274295+00:00",
+  "baseline": "68759a3",
+  "unique_case_ids": 474,
+  "layers": {
+    "white_box/WHITE_BOX_EXTENDED_RESULTS.md": {
+      "cases": 210,
+      "pass": 210,
+      "fail": 0,
+      "skip": 0
+    },
+    "black_box/E2E_EXPERIENCE_REPORT.md": {
+      "cases": 87,
+      "pass": 87,
+      "fail": 0,
+      "skip": 0
+    },
+    "black_box/API_MATRIX_RESULTS.md": {
+      "cases": 134,
+      "pass": 134,
+      "fail": 0,
+      "skip": 0
+    },
+    "security_jwt_devsecops/SECURITY_EXTENDED_REPORT.md": {
+      "cases": 43,
+      "pass": 43,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "screenshots_phase6": 44
+}

@@ -40,8 +40,19 @@ const getAllWallets = asyncHandler(async (req, res) => {
 // GET /api/v1/multisig/users/available
 const getAvailableUsers = asyncHandler(async (req, res) => {
     const authHeader = req.headers['authorization'];
-    const users = await multisigService.getAvailableUsersForWallet(authHeader);
-    res.status(200).json(users);
+    try {
+        const users = await multisigService.getAvailableUsersForWallet(authHeader);
+        return res.status(200).json(users);
+    } catch (error) {
+        // Identity service trả 403 cho actor không có quyền xem danh sách user.
+        // Không để lỗi authorization bị asyncHandler biến thành 500.
+        const status = error.response?.status || error.status;
+        const message = String(error.message || error);
+        if (status === 403 || /access denied|forbidden/i.test(message)) {
+            return res.status(403).json({ success: false, message: 'Access denied: Access Denied' });
+        }
+        throw error;
+    }
 });
 
 // GET /api/v1/multisig/:walletId/transactions

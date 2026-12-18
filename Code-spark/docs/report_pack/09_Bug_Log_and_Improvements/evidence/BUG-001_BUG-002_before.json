@@ -1,0 +1,1342 @@
+[
+  {
+    "id": "API-AUTH-001",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "Đăng nhập admin@codespark.com",
+    "expected": "200 + accessToken",
+    "actual": "HTTP 200",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-AUTH-002",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "Đăng nhập teacher@codespark.com",
+    "expected": "200 + accessToken",
+    "actual": "HTTP 200",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-AUTH-003",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "Đăng nhập proctor@codespark.com",
+    "expected": "200 + accessToken",
+    "actual": "HTTP 200",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-AUTH-004",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "Đăng nhập user@codespark.com",
+    "expected": "200 + accessToken",
+    "actual": "HTTP 200",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-RBAC-001",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Users",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page"
+  },
+  {
+    "id": "API-RBAC-002",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Users",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page"
+  },
+  {
+    "id": "API-RBAC-003",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Users",
+    "expected": "HTTP 200",
+    "actual": "HTTP 403; {\"success\":false,\"message\":\"Access denied: Access Denied\",\"error\":{\"path\":\"uri=/api/v1/users/page\",\"timestamp\":\"2026-12-19T04:29:58.277316566\"}}",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/page"
+  },
+  {
+    "id": "API-RBAC-004",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Users",
+    "expected": "HTTP 200",
+    "actual": "HTTP 403; {\"success\":false,\"message\":\"Access denied: Access Denied\",\"error\":{\"path\":\"uri=/api/v1/users/page\",\"timestamp\":\"2026-12-19T04:29:58.294103223\"}}",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/page"
+  },
+  {
+    "id": "API-RBAC-005",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Roles",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Roles retrieved successfully\",\"data\":[{\"id\":\"87a2259d-4967-4387-89a5-7831e22b14ad\",\"name\":\"ADMIN\",\"description\":\"Administrator role (super_admin)\",\"permi",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/roles"
+  },
+  {
+    "id": "API-RBAC-006",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Roles",
+    "expected": "HTTP 200",
+    "actual": "HTTP 403; {\"success\":false,\"message\":\"Access denied: Access Denied\",\"error\":{\"path\":\"uri=/api/v1/roles\",\"timestamp\":\"2026-12-19T04:29:58.347431077\"}}",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/roles"
+  },
+  {
+    "id": "API-RBAC-007",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Roles",
+    "expected": "HTTP 200",
+    "actual": "HTTP 403; {\"success\":false,\"message\":\"Access denied: Access Denied\",\"error\":{\"path\":\"uri=/api/v1/roles\",\"timestamp\":\"2026-12-19T04:29:58.362647057\"}}",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/roles"
+  },
+  {
+    "id": "API-RBAC-008",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Roles",
+    "expected": "HTTP 200",
+    "actual": "HTTP 403; {\"success\":false,\"message\":\"Access denied: Access Denied\",\"error\":{\"path\":\"uri=/api/v1/roles\",\"timestamp\":\"2026-12-19T04:29:58.378628908\"}}",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/roles"
+  },
+  {
+    "id": "API-RBAC-009",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Me",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"User profile retrieved successfully\",\"data\":{\"id\":\"8b4b47fd-a715-4bc4-8033-73ca8e8ef181\",\"username\":\"admin\",\"email\":\"admin@codespark.com\",\"firstName\":\"Ad",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "API-RBAC-010",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Me",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"User profile retrieved successfully\",\"data\":{\"id\":\"96bf2123-288b-4772-be04-68b107af90da\",\"username\":\"teacher\",\"email\":\"teacher@codespark.com\",\"firstName\"",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "API-RBAC-011",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Me",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"User profile retrieved successfully\",\"data\":{\"id\":\"897966a3-a4ce-46af-a348-10cda5f9926b\",\"username\":\"proctor\",\"email\":\"proctor@codespark.com\",\"firstName\"",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "API-RBAC-012",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Me",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"User profile retrieved successfully\",\"data\":{\"id\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"username\":\"user\",\"email\":\"user@codespark.com\",\"firstName\":\"Norm",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "API-RBAC-013",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Questions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions"
+  },
+  {
+    "id": "API-RBAC-014",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Questions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions"
+  },
+  {
+    "id": "API-RBAC-015",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Questions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions"
+  },
+  {
+    "id": "API-RBAC-016",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Questions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions"
+  },
+  {
+    "id": "API-RBAC-017",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Exams",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams"
+  },
+  {
+    "id": "API-RBAC-018",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Exams",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams"
+  },
+  {
+    "id": "API-RBAC-019",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Exams",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams"
+  },
+  {
+    "id": "API-RBAC-020",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Exams",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams"
+  },
+  {
+    "id": "API-RBAC-021",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Analytics",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Analytics overview fetched successfully\",\"data\":{\"totalUsers\":0,\"activeUsers\":4,\"totalCourses\":0,\"totalExams\":7,\"totalExamSubmissions\":17,\"averageScore\":",
+    "status": "PASS",
+    "evidence": "GET /analytics/overview"
+  },
+  {
+    "id": "API-RBAC-022",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Analytics",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Analytics overview fetched successfully\",\"data\":{\"totalUsers\":0,\"activeUsers\":4,\"totalCourses\":0,\"totalExams\":7,\"totalExamSubmissions\":17,\"averageScore\":",
+    "status": "PASS",
+    "evidence": "GET /analytics/overview"
+  },
+  {
+    "id": "API-RBAC-023",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Analytics",
+    "expected": "HTTP 403",
+    "actual": "HTTP 403; ",
+    "status": "PASS",
+    "evidence": "GET /analytics/overview"
+  },
+  {
+    "id": "API-RBAC-024",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Analytics",
+    "expected": "HTTP 403",
+    "actual": "HTTP 403; ",
+    "status": "PASS",
+    "evidence": "GET /analytics/overview"
+  },
+  {
+    "id": "API-RBAC-025",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Quizzes",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"05bac3ad-66c2-4965-ac60-a6cc4980b999\",\"title\":\"Bai kiem tra thu nghiem WebAuthn + Proctoring\",\"description\":\"Bai kiem tra 5 cau hoi de thu tinh nang ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes"
+  },
+  {
+    "id": "API-RBAC-026",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Quizzes",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"05bac3ad-66c2-4965-ac60-a6cc4980b999\",\"title\":\"Bai kiem tra thu nghiem WebAuthn + Proctoring\",\"description\":\"Bai kiem tra 5 cau hoi de thu tinh nang ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes"
+  },
+  {
+    "id": "API-RBAC-027",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Quizzes",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"05bac3ad-66c2-4965-ac60-a6cc4980b999\",\"title\":\"Bai kiem tra thu nghiem WebAuthn + Proctoring\",\"description\":\"Bai kiem tra 5 cau hoi de thu tinh nang ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes"
+  },
+  {
+    "id": "API-RBAC-028",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Quizzes",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"05bac3ad-66c2-4965-ac60-a6cc4980b999\",\"title\":\"Bai kiem tra thu nghiem WebAuthn + Proctoring\",\"description\":\"Bai kiem tra 5 cau hoi de thu tinh nang ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes"
+  },
+  {
+    "id": "API-RBAC-029",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Submissions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"86165667-0865-4af3-a98f-2b1bbfe64f40\",\"organizationId\":null,\"quizId\":\"85fdd715-c7d4-459b-b668-35f70e1fe853\",\"studentId\":\"8b4b47fd-a715-4bc4-8033-73ca",
+    "status": "PASS",
+    "evidence": "GET /api/exam/my-submissions"
+  },
+  {
+    "id": "API-RBAC-030",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Submissions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[]}",
+    "status": "PASS",
+    "evidence": "GET /api/exam/my-submissions"
+  },
+  {
+    "id": "API-RBAC-031",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Submissions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[]}",
+    "status": "PASS",
+    "evidence": "GET /api/exam/my-submissions"
+  },
+  {
+    "id": "API-RBAC-032",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Submissions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"f15f96e7-575c-400d-9641-3236da576a3d\",\"organizationId\":null,\"quizId\":\"f7e08502-7be2-4d48-b8dd-348b8ecf685d\",\"studentId\":\"577a8539-bb19-4efa-a746-118b",
+    "status": "PASS",
+    "evidence": "GET /api/exam/my-submissions"
+  },
+  {
+    "id": "API-RBAC-033",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Blockchain",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"enabled\":true,\"available\":true,\"error\":null,\"contractAddress\":\"0xe451d04dc077d599cd633c9070c30bf119704166\",\"rpcUrl\":\"http://127.0.0.1:7545\",\"network\":\"gana",
+    "status": "PASS",
+    "evidence": "GET /api/exam/blockchain/status"
+  },
+  {
+    "id": "API-RBAC-034",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Blockchain",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"enabled\":true,\"available\":true,\"error\":null,\"contractAddress\":\"0xe451d04dc077d599cd633c9070c30bf119704166\",\"rpcUrl\":\"http://127.0.0.1:7545\",\"network\":\"gana",
+    "status": "PASS",
+    "evidence": "GET /api/exam/blockchain/status"
+  },
+  {
+    "id": "API-RBAC-035",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Blockchain",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"enabled\":true,\"available\":true,\"error\":null,\"contractAddress\":\"0xe451d04dc077d599cd633c9070c30bf119704166\",\"rpcUrl\":\"http://127.0.0.1:7545\",\"network\":\"gana",
+    "status": "PASS",
+    "evidence": "GET /api/exam/blockchain/status"
+  },
+  {
+    "id": "API-RBAC-036",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Blockchain",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"enabled\":true,\"available\":true,\"error\":null,\"contractAddress\":\"0xe451d04dc077d599cd633c9070c30bf119704166\",\"rpcUrl\":\"http://127.0.0.1:7545\",\"network\":\"gana",
+    "status": "PASS",
+    "evidence": "GET /api/exam/blockchain/status"
+  },
+  {
+    "id": "API-RBAC-037",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Sessions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"f9f3b9c4-da3b-4254-966f-916f0286e5bc\",\"organizationId\":null,\"userId\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"examId\":\"d20a9399-5d4c-4400-9c3e-0724c4efe7b1\",\"submissionId\":n",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/sessions"
+  },
+  {
+    "id": "API-RBAC-038",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Sessions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"f9f3b9c4-da3b-4254-966f-916f0286e5bc\",\"organizationId\":null,\"userId\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"examId\":\"d20a9399-5d4c-4400-9c3e-0724c4efe7b1\",\"submissionId\":n",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/sessions"
+  },
+  {
+    "id": "API-RBAC-039",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Sessions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"f9f3b9c4-da3b-4254-966f-916f0286e5bc\",\"organizationId\":null,\"userId\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"examId\":\"d20a9399-5d4c-4400-9c3e-0724c4efe7b1\",\"submissionId\":n",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/sessions"
+  },
+  {
+    "id": "API-RBAC-040",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Sessions",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; [{\"id\":\"f9f3b9c4-da3b-4254-966f-916f0286e5bc\",\"organizationId\":null,\"userId\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"examId\":\"d20a9399-5d4c-4400-9c3e-0724c4efe7b1\",\"submissionId\":n",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/sessions"
+  },
+  {
+    "id": "API-RBAC-041",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Tokens",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalSupply\":351,\"totalUsers\":12,\"totalTransactions\":4,\"totalRewardsIssued\":351,\"totalRedeemed\":0,\"todayTransactions\":0,\"todayTokensDistributed\":0,\"asOf\":\"",
+    "status": "PASS",
+    "evidence": "GET /api/tokens/stats"
+  },
+  {
+    "id": "API-RBAC-042",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Tokens",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalSupply\":351,\"totalUsers\":12,\"totalTransactions\":4,\"totalRewardsIssued\":351,\"totalRedeemed\":0,\"todayTransactions\":0,\"todayTokensDistributed\":0,\"asOf\":\"",
+    "status": "PASS",
+    "evidence": "GET /api/tokens/stats"
+  },
+  {
+    "id": "API-RBAC-043",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Tokens",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalSupply\":351,\"totalUsers\":12,\"totalTransactions\":4,\"totalRewardsIssued\":351,\"totalRedeemed\":0,\"todayTransactions\":0,\"todayTokensDistributed\":0,\"asOf\":\"",
+    "status": "PASS",
+    "evidence": "GET /api/tokens/stats"
+  },
+  {
+    "id": "API-RBAC-044",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Tokens",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalSupply\":351,\"totalUsers\":12,\"totalTransactions\":4,\"totalRewardsIssued\":351,\"totalRedeemed\":0,\"todayTransactions\":0,\"todayTokensDistributed\":0,\"asOf\":\"",
+    "status": "PASS",
+    "evidence": "GET /api/tokens/stats"
+  },
+  {
+    "id": "API-RBAC-045",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Copyright",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights"
+  },
+  {
+    "id": "API-RBAC-046",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Copyright",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights"
+  },
+  {
+    "id": "API-RBAC-047",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Copyright",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights"
+  },
+  {
+    "id": "API-RBAC-048",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Copyright",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights"
+  },
+  {
+    "id": "API-RBAC-049",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Multisig",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; []",
+    "status": "PASS",
+    "evidence": "GET /api/v1/multisig/"
+  },
+  {
+    "id": "API-RBAC-050",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Multisig",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; []",
+    "status": "PASS",
+    "evidence": "GET /api/v1/multisig/"
+  },
+  {
+    "id": "API-RBAC-051",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Multisig",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; []",
+    "status": "PASS",
+    "evidence": "GET /api/v1/multisig/"
+  },
+  {
+    "id": "API-RBAC-052",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Multisig",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; []",
+    "status": "PASS",
+    "evidence": "GET /api/v1/multisig/"
+  },
+  {
+    "id": "API-RBAC-053",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "RBAC Validate",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Token is valid\"}",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/auth/validate"
+  },
+  {
+    "id": "API-RBAC-054",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "RBAC Validate",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Token is valid\"}",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/auth/validate"
+  },
+  {
+    "id": "API-RBAC-055",
+    "layer": "black_box",
+    "actor": "Giám thị",
+    "input": "RBAC Validate",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Token is valid\"}",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/auth/validate"
+  },
+  {
+    "id": "API-RBAC-056",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "RBAC Validate",
+    "expected": "HTTP 200",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Token is valid\"}",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/auth/validate"
+  },
+  {
+    "id": "API-BND-001",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId="
+  },
+  {
+    "id": "API-BND-002",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=0",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=0"
+  },
+  {
+    "id": "API-BND-003",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=-1",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=-1"
+  },
+  {
+    "id": "API-BND-004",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=99999999999999999999",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"6203f507-4d78-4961-8d25-dccaf9cfd9d7\",\"courseId\":null,\"title\":\"De thi Lap trinh Web - Ky thuat\"",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=99999999999999999999"
+  },
+  {
+    "id": "API-BND-005",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=abc",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=abc"
+  },
+  {
+    "id": "API-BND-006",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=1'; DROP TABLE users--",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=1%27%3B%20DROP%20TABLE%20users--"
+  },
+  {
+    "id": "API-BND-007",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=Tiếng Việt",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=Ti%E1%BA%BFng%20Vi%E1%BB%87t"
+  },
+  {
+    "id": "API-BND-008",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=%E4%BD%A0%E5%A5%BD",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=%25E4%25BD%25A0%25E5%25A5%25BD"
+  },
+  {
+    "id": "API-BND-009",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "examId boundary | examId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?examId=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+    "id": "API-BND-010",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=&size="
+  },
+  {
+    "id": "API-BND-011",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=0",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=0&size=0"
+  },
+  {
+    "id": "API-BND-012",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=-5",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=-5&size=-5"
+  },
+  {
+    "id": "API-BND-013",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=1",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":9,\"totalElements\":9,\"size\":1,\"content\":[{\"id\":\"8b4b47fd-a715-4bc4-8033-73ca8e8ef181\",\"username\":\"admin",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=1&size=1"
+  },
+  {
+    "id": "API-BND-014",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=2",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":5,\"totalElements\":9,\"size\":2,\"content\":[{\"id\":\"d52302fb-1dbd-4d09-b25d-02c8f2b541fa\",\"username\":\"lê.th",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=2&size=2"
+  },
+  {
+    "id": "API-BND-015",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=1000",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":1000,\"content\":[],\"number\":1000,\"pageable\":{\"pageNumber\":1000,\"pageSize\":10",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=1000&size=1000"
+  },
+  {
+    "id": "API-BND-016",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "pagination boundary | page,size=999999",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":2000,\"content\":[],\"number\":999999,\"pageable\":{\"pageNumber\":999999,\"pageSize",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?page=999999&size=999999"
+  },
+  {
+    "id": "API-BND-017",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "question limit boundary | limit=",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?limit="
+  },
+  {
+    "id": "API-BND-018",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "question limit boundary | limit=0",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?limit=0"
+  },
+  {
+    "id": "API-BND-019",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "question limit boundary | limit=1",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?limit=1"
+  },
+  {
+    "id": "API-BND-020",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "question limit boundary | limit=501",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?limit=501"
+  },
+  {
+    "id": "API-BND-021",
+    "layer": "black_box",
+    "actor": "Giảng viên",
+    "input": "question limit boundary | limit=100000",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?limit=100000"
+  },
+  {
+    "id": "API-BND-022",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"User profile retrieved successfully\",\"data\":{\"id\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"username\":\"user\",\"email\":\"user@codespark.com\",\"firstName\":\"Norm",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "API-BND-023",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 403; ",
+    "status": "PASS",
+    "evidence": "GET /analytics/segments"
+  },
+  {
+    "id": "API-BND-024",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 403; ",
+    "status": "PASS",
+    "evidence": "GET /analytics/benchmarks?examId="
+  },
+  {
+    "id": "API-BND-025",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"categoryDistribution\":[],\"registrationTrends\":[],\"topAuthors\":[],\"monthlyStats\":[],\"fileTypeDistribution\":[]}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights/analytics"
+  },
+  {
+    "id": "API-BND-026",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 500; {\"success\":false,\"message\":\"Lỗi máy chủ nội bộ\",\"error\":\"Access denied: Access Denied\"}",
+    "status": "FAIL",
+    "evidence": "GET /api/v1/multisig/users/available"
+  },
+  {
+    "id": "API-BND-027",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"f9f3b9c4-da3b-4254-966f-916f0286e5bc\",\"organizationId\":null,\"userId\":\"577a8539-bb19-4efa-a746-118b6e23c0d3\",\"examId\":\"d20a9399-5d4c-4400-9c3e-0724c4efe7b1\",\"submissionId\":n",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/sessions"
+  },
+  {
+    "id": "API-BND-028",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"05bac3ad-66c2-4965-ac60-a6cc4980b999\",\"title\":\"Bai kiem tra thu nghiem WebAuthn + Proctoring\",\"description\":\"Bai kiem tra 5 cau hoi de thu tinh nang ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes"
+  },
+  {
+    "id": "API-BND-029",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "cross-role read | actor=Thí sinh",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalSupply\":351,\"totalUsers\":12,\"totalTransactions\":4,\"totalRewardsIssued\":351,\"totalRedeemed\":0,\"todayTransactions\":0,\"todayTokensDistributed\":0,\"asOf\":\"",
+    "status": "PASS",
+    "evidence": "GET /api/tokens/stats"
+  },
+  {
+    "id": "API-BND-030",
+    "layer": "black_box",
+    "actor": "Khách",
+    "input": "login boundary | {'usernameOrEmail': '', 'password': ''}",
+    "expected": "401/400, không 5xx",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:29:59.886948228\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-BND-031",
+    "layer": "black_box",
+    "actor": "Khách",
+    "input": "login boundary | {'usernameOrEmail': 'admin@codespark.com', 'password': 'wron",
+    "expected": "401/400, không 5xx",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:29:59.958797364\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-BND-032",
+    "layer": "black_box",
+    "actor": "Khách",
+    "input": "login boundary | {'usernameOrEmail': 12345, 'password': True}",
+    "expected": "401/400, không 5xx",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:29:59.970121548\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-BND-033",
+    "layer": "black_box",
+    "actor": "Khách",
+    "input": "login boundary | {'usernameOrEmail': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expected": "401/400, không 5xx",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:29:59.981363057\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-BND-034",
+    "layer": "black_box",
+    "actor": "Khách",
+    "input": "login boundary | {'usernameOrEmail': \"admin@codespark.com' OR '1'='1\", 'passw",
+    "expected": "401/400, không 5xx",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:29:59.991791496\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "API-BND-035",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "quiz id boundary | id=",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":[{\"id\":\"05bac3ad-66c2-4965-ac60-a6cc4980b999\",\"title\":\"Bai kiem tra thu nghiem WebAuthn + Proctoring\",\"description\":\"Bai kiem tra 5 cau hoi de thu tinh nang ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes/"
+  },
+  {
+    "id": "API-BND-036",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "quiz id boundary | id=00000000-0000-0000-0000-000000000000",
+    "expected": "Không 5xx",
+    "actual": "HTTP 500; {\"success\":false,\"message\":\"Khong tim thay bai quiz voi ID: 00000000-0000-0000-0000-000000000000\"}",
+    "status": "FAIL",
+    "evidence": "GET /api/exam/quizzes/00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "id": "API-BND-037",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "quiz id boundary | id=not-a-uuid",
+    "expected": "Không 5xx",
+    "actual": "HTTP 500; {\"success\":false,\"message\":\"invalid input syntax for type uuid: \\\"not-a-uuid\\\"\"}",
+    "status": "FAIL",
+    "evidence": "GET /api/exam/quizzes/not-a-uuid"
+  },
+  {
+    "id": "API-BND-038",
+    "layer": "black_box",
+    "actor": "Thí sinh",
+    "input": "quiz id boundary | id=59c3703a-abe2-46f2-8725-c7f5622da783",
+    "expected": "Không 5xx",
+    "actual": "HTTP 500; {\"success\":false,\"message\":\"Khong tim thay bai quiz voi ID: 59c3703a-abe2-46f2-8725-c7f5622da783\"}",
+    "status": "FAIL",
+    "evidence": "GET /api/exam/quizzes/59c3703a-abe2-46f2-8725-c7f5622da783"
+  },
+  {
+    "id": "API-BND-039",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=<script>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%3Cscript%3E"
+  },
+  {
+    "id": "API-BND-040",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=<script>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%3Cscript%3E"
+  },
+  {
+    "id": "API-BND-041",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=<script>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=%3Cscript%3E"
+  },
+  {
+    "id": "API-BND-042",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=../../etc/passwd",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=../../etc/passwd"
+  },
+  {
+    "id": "API-BND-043",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=../../etc/passwd",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=../../etc/passwd"
+  },
+  {
+    "id": "API-BND-044",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=../../etc/passwd",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=../../etc/passwd"
+  },
+  {
+    "id": "API-BND-045",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=%00",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%2500"
+  },
+  {
+    "id": "API-BND-046",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=%00",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%2500"
+  },
+  {
+    "id": "API-BND-047",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=%00",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=%2500"
+  },
+  {
+    "id": "API-BND-048",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=undefined",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=undefined"
+  },
+  {
+    "id": "API-BND-049",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=undefined",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=undefined"
+  },
+  {
+    "id": "API-BND-050",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=undefined",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=undefined"
+  },
+  {
+    "id": "API-BND-051",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=null",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=null"
+  },
+  {
+    "id": "API-BND-052",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=null",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=null"
+  },
+  {
+    "id": "API-BND-053",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=null",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=null"
+  },
+  {
+    "id": "API-BND-054",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=[]",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%5B%5D"
+  },
+  {
+    "id": "API-BND-055",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=[]",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%5B%5D"
+  },
+  {
+    "id": "API-BND-056",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=[]",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=%5B%5D"
+  },
+  {
+    "id": "API-BND-057",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q={}",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%7B%7D"
+  },
+  {
+    "id": "API-BND-058",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q={}",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%7B%7D"
+  },
+  {
+    "id": "API-BND-059",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q={}",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=%7B%7D"
+  },
+  {
+    "id": "API-BND-060",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=1e999",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=1e999"
+  },
+  {
+    "id": "API-BND-061",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=1e999",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=1e999"
+  },
+  {
+    "id": "API-BND-062",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=1e999",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=1e999"
+  },
+  {
+    "id": "API-BND-063",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=  spaces  ",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%20%20spaces%20%20"
+  },
+  {
+    "id": "API-BND-064",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=  spaces  ",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%20%20spaces%20%20"
+  },
+  {
+    "id": "API-BND-065",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=  spaces  ",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=%20%20spaces%20%20"
+  },
+  {
+    "id": "API-BND-066",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=cm⭐",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=cm%E2%AD%90"
+  },
+  {
+    "id": "API-BND-067",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=cm⭐",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=cm%E2%AD%90"
+  },
+  {
+    "id": "API-BND-068",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=cm⭐",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=cm%E2%AD%90"
+  },
+  {
+    "id": "API-BND-069",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=a,b;c",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=a%2Cb%3Bc"
+  },
+  {
+    "id": "API-BND-070",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=a,b;c",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=a%2Cb%3Bc"
+  },
+  {
+    "id": "API-BND-071",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q=a,b;c",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=a%2Cb%3Bc"
+  },
+  {
+    "id": "API-BND-072",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q='\"",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%27%22"
+  },
+  {
+    "id": "API-BND-073",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q='\"",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%27%22"
+  },
+  {
+    "id": "API-BND-074",
+    "layer": "black_box",
+    "actor": "Admin",
+    "input": "filter partition | q='\"",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Lấy danh sách thành công\",\"data\":{\"items\":[],\"pagination\":{\"total\":0,\"page\":1,\"limit\":10,\"totalPages\":0}}}",
+    "status": "PASS",
+    "evidence": "GET /api/copyrights?q=%27%22"
+  }
+]

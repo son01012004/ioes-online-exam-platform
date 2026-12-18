@@ -1,0 +1,2696 @@
+[
+  {
+    "id": "WB-PY-001",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.4,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-001] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-001]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-002",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-002] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-002]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-003",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.6,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-003] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-003]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-004",
+    "actor": "AI Engine",
+    "input": {
+      "durations": {
+        "X": 1.0
+      },
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          1.0,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-004] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-004]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-005",
+    "actor": "AI Engine",
+    "input": {
+      "now_values": [
+        10.0,
+        12.5
+      ],
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          null,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          null,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-005] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-005]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-006",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          9.0,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X",
+      null
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-006] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-006]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-007",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          false,
+          3.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          3.5,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          6.0,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X",
+      null,
+      null,
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-007] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-007]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-008",
+    "actor": "AI Engine",
+    "input": {
+      "durations": {
+        "X": 1.0,
+        "Y": 1.0
+      },
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "Y",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          1.0,
+          "s"
+        ],
+        [
+          "u",
+          "Y",
+          true,
+          1.0,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null,
+      "X",
+      "Y"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-008] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-008]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-009",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          false,
+          2.2,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.3,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-009] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-009]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-010",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          false,
+          3.0,
+          "s"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          5.5,
+          "s"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X",
+      null,
+      null
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-010] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-010]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-011",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "B"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "B"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null,
+      "X",
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-011] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-011]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-012",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "B"
+        ],
+        [
+          "reset",
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "B"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null,
+      "RESET",
+      null,
+      "X"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-012] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-012]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-013",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "B"
+        ],
+        [
+          "reset",
+          null
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "A"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      null,
+      "RESET",
+      null
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-013] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-013]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-014",
+    "actor": "AI Engine",
+    "input": {
+      "steps": [
+        [
+          "u",
+          "X",
+          true,
+          0.0,
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          2.5,
+          "A"
+        ],
+        [
+          "reset",
+          "A"
+        ],
+        [
+          "u",
+          "X",
+          true,
+          6.0,
+          "A"
+        ]
+      ]
+    },
+    "expected": [
+      null,
+      "X",
+      "RESET",
+      null
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_temporal_debouncer[WB-PY-014] | scripts/tests/test_phase6_white_box_extended.py::test_temporal_debouncer[WB-PY-014]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-015",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 0.0,
+      "threshold": 30.0
+    },
+    "expected": false,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-015] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-015]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-016",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 30.0,
+      "threshold": 30.0
+    },
+    "expected": false,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-016] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-016]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-017",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 30.001,
+      "threshold": 30.0
+    },
+    "expected": true,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-017] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-017]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-018",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": -30.001,
+      "threshold": 30.0
+    },
+    "expected": true,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-018] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-018]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-019",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 180.0,
+      "threshold": 30.0
+    },
+    "expected": true,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-019] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-019]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-020",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": -180.0,
+      "threshold": 30.0
+    },
+    "expected": true,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-020] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-020]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-021",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 179.999,
+      "threshold": 180.0
+    },
+    "expected": false,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-021] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-021]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-022",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 0.001,
+      "threshold": 0.0
+    },
+    "expected": true,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_is_head_turn_over_threshold[WB-PY-022] | scripts/tests/test_phase6_white_box_extended.py::test_is_head_turn_over_threshold[WB-PY-022]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-023",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 0,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": {
+      "yaw": [
+        "approx",
+        0,
+        2
+      ],
+      "pitch": [
+        "approx",
+        0,
+        2
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-023] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-023]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-024",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": -15,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": {
+      "yaw": [
+        "approx",
+        -15,
+        2
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-024] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-024]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-025",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 45,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": {
+      "yaw": [
+        "approx",
+        45,
+        3
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-025] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-025]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-026",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": -45,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": {
+      "yaw": [
+        "approx",
+        -45,
+        3
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-026] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-026]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-027",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 0,
+      "pitch": 20,
+      "roll": 0
+    },
+    "expected": {
+      "pitch": [
+        "approx",
+        20,
+        3
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-027] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-027]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-028",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 0,
+      "pitch": 0,
+      "roll": 30
+    },
+    "expected": {
+      "roll": [
+        "approx",
+        30,
+        3
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-028] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-028]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-029",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 89,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": {
+      "yaw": [
+        "approx",
+        89,
+        5
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-029] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-029]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-030",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": 180,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": "finite",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-030] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-030]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-031",
+    "actor": "AI Engine",
+    "input": {
+      "yaw": -180,
+      "pitch": 0,
+      "roll": 0
+    },
+    "expected": "finite",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-031] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-031]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-032",
+    "actor": "AI Engine",
+    "input": {
+      "degenerate": true
+    },
+    "expected": "cv2_error",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-032] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-032]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-033",
+    "actor": "AI Engine",
+    "input": {
+      "missing": true
+    },
+    "expected": "IndexError",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-033] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-033]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-034",
+    "actor": "AI Engine",
+    "input": {
+      "landmarks": null
+    },
+    "expected": "TypeError",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_get_head_pose[WB-PY-034] | scripts/tests/test_phase6_white_box_extended.py::test_get_head_pose[WB-PY-034]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-035",
+    "actor": "AI Engine",
+    "input": {
+      "names": {
+        "0": "person",
+        "1": "face"
+      }
+    },
+    "expected": [
+      "person",
+      "face"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-035] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-035]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-036",
+    "actor": "AI Engine",
+    "input": {
+      "names": {
+        "2": "face",
+        "0": "person",
+        "1": "phone"
+      }
+    },
+    "expected": [
+      "person",
+      "phone",
+      "face"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-036] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-036]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-037",
+    "actor": "AI Engine",
+    "input": {
+      "names": [
+        "a",
+        "b"
+      ]
+    },
+    "expected": [
+      "a",
+      "b"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-037] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-037]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-038",
+    "actor": "AI Engine",
+    "input": {
+      "names": [
+        "x",
+        "y"
+      ]
+    },
+    "expected": [
+      "x",
+      "y"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-038] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-038]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-039",
+    "actor": "AI Engine",
+    "input": {
+      "names": []
+    },
+    "expected": [],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-039] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-039]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-040",
+    "actor": "AI Engine",
+    "input": {
+      "names": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "expected": "TypeError",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-040] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-040]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-041",
+    "actor": "AI Engine",
+    "input": {
+      "names": null
+    },
+    "expected": "TypeError",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_parse_yolo_class_names[WB-PY-041] | scripts/tests/test_phase6_white_box_extended.py::test_parse_yolo_class_names[WB-PY-041]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-042",
+    "actor": "AI Engine",
+    "input": {
+      "custom": "EXISTS",
+      "base": "/models/base.pt"
+    },
+    "expected": {
+      "fallback": false,
+      "path_ends": "custom.pt"
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_resolve_weights[WB-PY-042] | scripts/tests/test_phase6_white_box_extended.py::test_resolve_weights[WB-PY-042]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-043",
+    "actor": "AI Engine",
+    "input": {
+      "custom": "MISSING",
+      "base": "/models/base.pt"
+    },
+    "expected": {
+      "fallback": true,
+      "path": "/models/base.pt"
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_resolve_weights[WB-PY-043] | scripts/tests/test_phase6_white_box_extended.py::test_resolve_weights[WB-PY-043]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-044",
+    "actor": "AI Engine",
+    "input": {
+      "custom": null,
+      "base": "/models/base.pt"
+    },
+    "expected": {
+      "fallback": true,
+      "path": "/models/base.pt"
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_resolve_weights[WB-PY-044] | scripts/tests/test_phase6_white_box_extended.py::test_resolve_weights[WB-PY-044]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-045",
+    "actor": "AI Engine",
+    "input": {
+      "custom": "",
+      "base": "/models/base.pt"
+    },
+    "expected": {
+      "fallback": true,
+      "path": "/models/base.pt"
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_resolve_weights[WB-PY-045] | scripts/tests/test_phase6_white_box_extended.py::test_resolve_weights[WB-PY-045]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-046",
+    "actor": "AI Engine",
+    "input": {
+      "custom": "DIR",
+      "base": "/models/base.pt"
+    },
+    "expected": {
+      "fallback": true,
+      "path": "/models/base.pt"
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_resolve_weights[WB-PY-046] | scripts/tests/test_phase6_white_box_extended.py::test_resolve_weights[WB-PY-046]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-047",
+    "actor": "AI Engine",
+    "input": {
+      "op": "classes_len"
+    },
+    "expected": 5,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-047] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-047]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-048",
+    "actor": "AI Engine",
+    "input": {
+      "op": "classes"
+    },
+    "expected": [
+      "cheating",
+      "giving code",
+      "giving object",
+      "looking friend",
+      "normal act"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-048] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-048]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-049",
+    "actor": "AI Engine",
+    "input": {
+      "op": "fallback_predict",
+      "path": null
+    },
+    "expected": {
+      "label": "normal act",
+      "confidence": 0.0,
+      "fallback": true
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-049] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-049]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-050",
+    "actor": "AI Engine",
+    "input": {
+      "op": "fallback_predict",
+      "path": "MISSING"
+    },
+    "expected": {
+      "label": "normal act",
+      "confidence": 0.0,
+      "fallback": true
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-050] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-050]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-051",
+    "actor": "AI Engine",
+    "input": {
+      "op": "preprocess_rgb"
+    },
+    "expected": [
+      "shape",
+      [
+        1,
+        3,
+        12,
+        10
+      ]
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-051] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-051]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-052",
+    "actor": "AI Engine",
+    "input": {
+      "op": "preprocess_gray"
+    },
+    "expected": [
+      "shape",
+      [
+        1,
+        3,
+        12,
+        10
+      ]
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-052] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-052]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-053",
+    "actor": "AI Engine",
+    "input": {
+      "op": "torch_missing",
+      "path": "MISSING"
+    },
+    "expected": {
+      "fallback": true,
+      "classes": [
+        "cheating",
+        "giving code",
+        "giving object",
+        "looking friend",
+        "normal act"
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_behavior_classifier[WB-PY-053] | scripts/tests/test_phase6_white_box_extended.py::test_behavior_classifier[WB-PY-053]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-054",
+    "actor": "AI Engine",
+    "input": {
+      "classes": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "expected": [
+      "a",
+      "b",
+      "c"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_torch_behavior_classifier_parses_checkpoint[WB-PY-054] | scripts/tests/test_phase6_white_box_extended.py::test_torch_behavior_classifier_parses_checkpoint[WB-PY-054]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-055",
+    "actor": "AI Engine",
+    "input": {
+      "classes": null
+    },
+    "expected": [
+      "cheating",
+      "giving code",
+      "giving object",
+      "looking friend",
+      "normal act"
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_torch_behavior_classifier_parses_checkpoint[WB-PY-055] | scripts/tests/test_phase6_white_box_extended.py::test_torch_behavior_classifier_parses_checkpoint[WB-PY-055]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-056",
+    "actor": "AI Engine",
+    "input": {
+      "times": [],
+      "xs": [],
+      "ys": []
+    },
+    "expected": {
+      "n": 0,
+      "mean_x": 0.0,
+      "std_x": 0.0,
+      "dxdt": 0.0,
+      "offscreen_ratio": 0.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-056] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-056]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-057",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0
+      ],
+      "xs": [
+        0.2
+      ],
+      "ys": [
+        0.3
+      ]
+    },
+    "expected": {
+      "n": 1,
+      "std_x": 0.0,
+      "skew_x": 0.0,
+      "dxdt": 0.0,
+      "offscreen_ratio": 0.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-057] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-057]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-058",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1
+      ],
+      "xs": [
+        0,
+        10
+      ],
+      "ys": [
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "n": 2,
+      "dxdt": 10.0,
+      "std_x": 5.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-058] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-058]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-059",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2
+      ],
+      "xs": [
+        5,
+        5,
+        5
+      ],
+      "ys": [
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "n": 3,
+      "std_x": 0.0,
+      "skew_x": 0.0,
+      "dxdt": 0.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-059] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-059]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-060",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2
+      ],
+      "xs": [
+        -1,
+        0,
+        1
+      ],
+      "ys": [
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "skew_x": [
+        "approx",
+        0.0,
+        1e-09
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-060] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-060]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-061",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "xs": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "ys": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "skew_x": [
+        "gt",
+        0
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-061] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-061]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-062",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "xs": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "ys": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "skew_x": [
+        "lt",
+        0
+      ]
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-062] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-062]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-063",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2
+      ],
+      "xs": [
+        0,
+        NaN,
+        2
+      ],
+      "ys": [
+        0,
+        1,
+        2
+      ]
+    },
+    "expected": {
+      "n": 2
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-063] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-063]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-064",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2
+      ],
+      "xs": [
+        0,
+        Infinity,
+        2
+      ],
+      "ys": [
+        0,
+        1,
+        2
+      ]
+    },
+    "expected": {
+      "n": 2
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-064] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-064]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-065",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        NaN,
+        NaN,
+        NaN
+      ],
+      "xs": [
+        1,
+        2,
+        3
+      ],
+      "ys": [
+        1,
+        2,
+        3
+      ]
+    },
+    "expected": {
+      "n": 0,
+      "offscreen_ratio": 0.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-065] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-065]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-066",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        2,
+        1,
+        3
+      ],
+      "xs": [
+        2,
+        1,
+        3
+      ],
+      "ys": [
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "dxdt": 1.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-066] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-066]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-067",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        1,
+        1,
+        2
+      ],
+      "xs": [
+        0,
+        5,
+        6
+      ],
+      "ys": [
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "dxdt": 1.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-067] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-067]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-068",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "xs": [
+        0,
+        0,
+        0,
+        10
+      ],
+      "ys": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "expected": {
+      "max_x": 10.0,
+      "min_x": 0.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-068] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-068]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-069",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "xs": [
+        0.5,
+        0.5,
+        0.5,
+        1.5
+      ],
+      "ys": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "expected": {
+      "offscreen_ratio": 0.25
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-069] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-069]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-070",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1
+      ],
+      "xs": [
+        -0.1,
+        1.1
+      ],
+      "ys": [
+        0.2,
+        0.2
+      ]
+    },
+    "expected": {
+      "offscreen_ratio": 1.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-070] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-070]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-071",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1
+      ],
+      "xs": [
+        50,
+        50
+      ],
+      "ys": [
+        50,
+        50
+      ],
+      "screen_w": 100,
+      "screen_h": 100
+    },
+    "expected": {
+      "offscreen_ratio": 0.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-071] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-071]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-072",
+    "actor": "AI Engine",
+    "input": {
+      "times": [
+        0,
+        1
+      ],
+      "xs": [
+        0,
+        0
+      ],
+      "ys": [
+        0,
+        10
+      ]
+    },
+    "expected": {
+      "dydt": 10.0
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_eye_tracking_window_features[WB-PY-072] | scripts/tests/test_phase6_white_box_extended.py::test_eye_tracking_window_features[WB-PY-072]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-073",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "roc_auc",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0.9,
+          0.8,
+          0.2,
+          0.1
+        ]
+      ]
+    },
+    "expected": 1.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-073] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-073]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-074",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "roc_auc",
+      "args": [
+        [
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0.9,
+          0.8,
+          0.2,
+          0.1
+        ]
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-074] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-074]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-075",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "roc_auc",
+      "args": [
+        [
+          1,
+          0
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ]
+    },
+    "expected": 0.5,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-075] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-075]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-076",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "roc_auc",
+      "args": [
+        [
+          1,
+          1
+        ],
+        [
+          0.1,
+          0.2
+        ]
+      ]
+    },
+    "expected": 0.5,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-076] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-076]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-077",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "roc_auc",
+      "args": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0.9,
+          0.8,
+          0.3,
+          0.2
+        ]
+      ]
+    },
+    "expected": 0.75,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-077] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-077]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-078",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "precision_at_k",
+      "args": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        2
+      ]
+    },
+    "expected": 0.5,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-078] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-078]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-079",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "precision_at_k",
+      "args": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        0
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-079] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-079]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-080",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "precision_at_k",
+      "args": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        5
+      ]
+    },
+    "expected": 0.4,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-080] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-080]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-081",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "recall_at_k",
+      "args": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        2
+      ]
+    },
+    "expected": 0.5,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-081] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-081]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-082",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "recall_at_k",
+      "args": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        2
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-082] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-082]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-083",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "recall_at_k",
+      "args": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        0
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-083] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-083]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-084",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "exact_match_pairs",
+      "args": [
+        {
+          "1": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "2": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "(1, 2)": {
+        "matches": 4,
+        "agreement": 1.0
+      }
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-084] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-084]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-085",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "exact_match_pairs",
+      "args": [
+        {
+          "1": [
+            "A",
+            "A",
+            "A",
+            "A"
+          ],
+          "2": [
+            "B",
+            "B",
+            "B",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "(1, 2)": {
+        "matches": 0,
+        "agreement": 0.0
+      }
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-085] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-085]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-086",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "exact_match_pairs",
+      "args": [
+        {
+          "1": [
+            "A",
+            "A",
+            "A"
+          ],
+          "2": [
+            "A",
+            "A",
+            "B"
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "(1, 2)": {
+        "matches": 2,
+        "agreement": [
+          "approx",
+          0.6666666666666666,
+          1e-09
+        ]
+      }
+    },
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-086] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-086]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-087",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "exact_match_pairs",
+      "args": [
+        {
+          "1": [
+            "A",
+            "A",
+            "A"
+          ]
+        }
+      ]
+    },
+    "expected": {},
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-087] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-087]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-088",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "exact_match_pairs",
+      "args": [
+        {}
+      ]
+    },
+    "expected": {},
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-088] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-088]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-089",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "jaccard",
+      "args": [
+        "abcd",
+        "abcd"
+      ]
+    },
+    "expected": 1.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-089] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-089]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-090",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "jaccard",
+      "args": [
+        "abcd",
+        "efgh"
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-090] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-090]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-091",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "jaccard",
+      "args": [
+        "abcd",
+        "abef"
+      ]
+    },
+    "expected": [
+      "approx",
+      0.3333333333333333,
+      1e-09
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-091] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-091]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-092",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "cosine",
+      "args": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-092] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-092]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-093",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "cosine",
+      "args": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ]
+    },
+    "expected": [
+      "approx",
+      1.0,
+      1e-09
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-093] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-093]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-094",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "zscore",
+      "args": [
+        15,
+        10,
+        5
+      ]
+    },
+    "expected": 1.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-094] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-094]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-095",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "zscore",
+      "args": [
+        5,
+        10,
+        0
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-095] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-095]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-096",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "k_index",
+      "args": [
+        [
+          0.9,
+          0.8,
+          0.2,
+          0.1
+        ],
+        2
+      ]
+    },
+    "expected": [
+      "gt",
+      1
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-096] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-096]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-097",
+    "actor": "Data Pipeline",
+    "input": {
+      "metric": "k_index",
+      "args": [
+        [
+          0.5,
+          0.5,
+          0.5
+        ],
+        2
+      ]
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_collusion_metric[WB-PY-097] | scripts/tests/test_phase6_white_box_extended.py::test_collusion_metric[WB-PY-097]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-098",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "c",
+            "a"
+          ],
+          [
+            "c",
+            "b"
+          ]
+        ]
+      },
+      "check": "degree_centrality",
+      "arg": "c"
+    },
+    "expected": 1.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-098] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-098]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-099",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "c",
+            "a"
+          ],
+          [
+            "c",
+            "b"
+          ]
+        ]
+      },
+      "check": "degree_centrality",
+      "arg": "a"
+    },
+    "expected": 0.5,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-099] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-099]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-100",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "nodes": [
+          "iso",
+          "a",
+          "b"
+        ],
+        "edges": [
+          [
+            "a",
+            "b"
+          ]
+        ]
+      },
+      "check": "degree_centrality",
+      "arg": "iso"
+    },
+    "expected": 0.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-100] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-100]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-101",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ]
+      },
+      "check": "betweenness",
+      "arg": "b"
+    },
+    "expected": 1.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-101] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-101]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-102",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "c",
+            "a"
+          ],
+          [
+            "c",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ]
+      },
+      "check": "betweenness",
+      "arg": "c"
+    },
+    "expected": 1.0,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-102] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-102]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-103",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "d"
+          ],
+          [
+            "d",
+            "a"
+          ]
+        ]
+      },
+      "check": "betweenness_equal_all",
+      "arg": null
+    },
+    "expected": [
+      "approx",
+      0.0,
+      1e-12
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-103] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-103]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-104",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ]
+      },
+      "check": "pagerank_sum",
+      "arg": null
+    },
+    "expected": [
+      "approx",
+      1.0,
+      1e-09
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-104] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-104]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-105",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "c",
+            "a"
+          ],
+          [
+            "c",
+            "b"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ]
+      },
+      "check": "pagerank_max",
+      "arg": null
+    },
+    "expected": "c",
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-105] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-105]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-106",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "nodes": [
+          "iso",
+          "a"
+        ],
+        "edges": [
+          [
+            "a",
+            "b"
+          ]
+        ]
+      },
+      "check": "pagerank_positive",
+      "arg": "iso"
+    },
+    "expected": true,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-106] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-106]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-107",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "nodes": [
+          "a"
+        ],
+        "edges": [
+          [
+            "a",
+            "a"
+          ]
+        ]
+      },
+      "check": "degree_of",
+      "arg": "a"
+    },
+    "expected": 2,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-107] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-107]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-108",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ],
+          [
+            "d",
+            "e"
+          ],
+          [
+            "e",
+            "f"
+          ],
+          [
+            "f",
+            "d"
+          ]
+        ]
+      },
+      "check": "communities",
+      "arg": null
+    },
+    "expected": 2,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-108] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-108]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-109",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ],
+          [
+            "d",
+            "e"
+          ],
+          [
+            "e",
+            "f"
+          ],
+          [
+            "f",
+            "d"
+          ]
+        ]
+      },
+      "check": "modularity_gt",
+      "arg": null
+    },
+    "expected": [
+      "gt",
+      0.0
+    ],
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-109] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-109]",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-PY-110",
+    "actor": "Data Pipeline",
+    "input": {
+      "graph": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "nodes": [
+          "x"
+        ]
+      },
+      "check": "components",
+      "arg": null
+    },
+    "expected": 2,
+    "actual": "Khớp expected (mọi assertion đều pass)",
+    "status": "PASS",
+    "evidence": "test_graph_metrics[WB-PY-110] | scripts/tests/test_phase6_white_box_extended.py::test_graph_metrics[WB-PY-110]",
+    "layer": "white_box"
+  }
+]

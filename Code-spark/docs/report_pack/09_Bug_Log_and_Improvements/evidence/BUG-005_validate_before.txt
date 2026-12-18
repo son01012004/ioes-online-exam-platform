@@ -1,0 +1,2 @@
+missing Authorization: HTTP 500
+invalid signature: HTTP 200 Token is valid

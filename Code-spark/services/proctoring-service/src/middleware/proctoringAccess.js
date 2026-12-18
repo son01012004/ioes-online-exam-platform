@@ -31,6 +31,10 @@ function isOwner(session, req) {
  */
 async function requireSessionOwnership(req, res, next) {
   try {
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!UUID_RE.test(req.params.sessionId || '')) {
+      return res.status(400).json({ message: 'Session ID không hợp lệ.' });
+    }
     if (canManage(req)) {
       return next();
     }

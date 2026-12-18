@@ -1,0 +1,662 @@
+[
+  {
+    "id": "WB-FE-001",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"\", password: \"MậtKhẩu123\" }",
+    "expected": "email = EMAIL_REQUIRED",
+    "actual": "email = EMAIL_REQUIRED",
+    "status": "PASS",
+    "evidence": "validateLogin() kiểm tra email sau trim",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-002",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"   \", password: \"MậtKhẩu123\" }",
+    "expected": "email = EMAIL_REQUIRED",
+    "actual": "email = EMAIL_REQUIRED",
+    "status": "PASS",
+    "evidence": "trim() trước khi kiểm tra rỗng",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-003",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"abc@\", password: \"MậtKhẩu123\" }",
+    "expected": "email = EMAIL_INVALID",
+    "actual": "email = EMAIL_INVALID",
+    "status": "PASS",
+    "evidence": "regex yêu cầu local@domain.tld",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-004",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"nguyễn.văn@example.com\", password: \"MậtKhẩu123\" }",
+    "expected": "không có lỗi",
+    "actual": "không có lỗi",
+    "status": "PASS",
+    "evidence": "regex email không loại trừ ký tự unicode",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-005",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"user@example.com\", password: \"1234567\" }",
+    "expected": "password = PASSWORD_TOO_SHORT",
+    "actual": "password = PASSWORD_TOO_SHORT",
+    "status": "PASS",
+    "evidence": "độ dài tối thiểu 8",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-006",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"user@example.com\", password: \"12345678\" }",
+    "expected": "không có lỗi",
+    "actual": "không có lỗi",
+    "status": "PASS",
+    "evidence": "biên dưới của độ dài mật khẩu",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-007",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"  user@example.com  \", password: \"MậtKhẩu123\" }",
+    "expected": "không có lỗi",
+    "actual": "không có lỗi",
+    "status": "PASS",
+    "evidence": "trim() trước khi validate",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-008",
+    "actor": "người dùng chưa đăng nhập",
+    "input": "{ email: \"user@example.com\", password: \"a\".repeat(129) }",
+    "expected": "password = PASSWORD_TOO_LONG",
+    "actual": "password = PASSWORD_TOO_LONG",
+    "status": "PASS",
+    "evidence": "giới hạn trên 128 ký tự",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-009",
+    "actor": "giáo viên",
+    "input": "{ title: \"\", options: [\"A\", \"B\"], points: 1 }",
+    "expected": "TITLE_REQUIRED",
+    "actual": "TITLE_REQUIRED",
+    "status": "PASS",
+    "evidence": "validateQuestion() kiểm tra title sau trim",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-010",
+    "actor": "giáo viên",
+    "input": "{ title: \"   \", options: [\"A\", \"B\"], points: 1 }",
+    "expected": "TITLE_REQUIRED",
+    "actual": "TITLE_REQUIRED",
+    "status": "PASS",
+    "evidence": "trim() trước khi kiểm tra rỗng",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-011",
+    "actor": "giáo viên",
+    "input": "{ title: \"a\".repeat(500), options: [\"A\", \"B\"], points: 1 }",
+    "expected": "không có lỗi",
+    "actual": "không có lỗi",
+    "status": "PASS",
+    "evidence": "biên trên MAX_QUESTION_TITLE",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-012",
+    "actor": "giáo viên",
+    "input": "{ title: \"a\".repeat(501), options: [\"A\", \"B\"], points: 1 }",
+    "expected": "TITLE_TOO_LONG",
+    "actual": "TITLE_TOO_LONG",
+    "status": "PASS",
+    "evidence": "giới hạn 500 ký tự",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-013",
+    "actor": "giáo viên",
+    "input": "{ title: \"Câu 1\", options: [], points: 1 }",
+    "expected": "OPTIONS_REQUIRED",
+    "actual": "OPTIONS_REQUIRED",
+    "status": "PASS",
+    "evidence": "cần tối thiểu 2 phương án",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-014",
+    "actor": "giáo viên",
+    "input": "{ title: \"Câu 1\", options: [\"A\"], points: 1 }",
+    "expected": "OPTIONS_REQUIRED",
+    "actual": "OPTIONS_REQUIRED",
+    "status": "PASS",
+    "evidence": "cần tối thiểu 2 phương án",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-015",
+    "actor": "giáo viên",
+    "input": "{ title: \"Câu 1\", options: [\"A\", \" a \", \"B\"], points: 1 }",
+    "expected": "DUPLICATE_OPTION",
+    "actual": "DUPLICATE_OPTION",
+    "status": "PASS",
+    "evidence": "chuẩn hoá trim + lowercase trước khi so sánh",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-016",
+    "actor": "giáo viên",
+    "input": "{ title: \"Câu 1\", options: [\"A\", \"B\"], points: 0 }",
+    "expected": "POINTS_MUST_BE_POSITIVE",
+    "actual": "POINTS_MUST_BE_POSITIVE",
+    "status": "PASS",
+    "evidence": "điểm phải lớn hơn 0",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-017",
+    "actor": "giáo viên",
+    "input": "{ title: \"Câu 1\", options: [\"A\", \"B\"], points: -1 }",
+    "expected": "POINTS_MUST_BE_POSITIVE",
+    "actual": "POINTS_MUST_BE_POSITIVE",
+    "status": "PASS",
+    "evidence": "điểm phải lớn hơn 0",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-018",
+    "actor": "giáo viên",
+    "input": "{ title: \"Câu 1\", options: [\"A\", \"B\"], points: 0.5 }",
+    "expected": "không có lỗi",
+    "actual": "không có lỗi",
+    "status": "PASS",
+    "evidence": "cho phép điểm thập phân > 0",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-019",
+    "actor": "hệ thống timer",
+    "input": "formatTime(0)",
+    "expected": "\"00:00\"",
+    "actual": "\"00:00\"",
+    "status": "PASS",
+    "evidence": "mm:ss padStart 2",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-020",
+    "actor": "hệ thống timer",
+    "input": "formatTime(59)",
+    "expected": "\"00:59\"",
+    "actual": "\"00:59\"",
+    "status": "PASS",
+    "evidence": "biên dưới trước khi sang phút",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-021",
+    "actor": "hệ thống timer",
+    "input": "formatTime(60)",
+    "expected": "\"01:00\"",
+    "actual": "\"01:00\"",
+    "status": "PASS",
+    "evidence": "biên chuyển phút",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-022",
+    "actor": "hệ thống timer",
+    "input": "formatTime(3599)",
+    "expected": "\"59:59\"",
+    "actual": "\"59:59\"",
+    "status": "PASS",
+    "evidence": "biên dưới 1 giờ",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-023",
+    "actor": "hệ thống timer",
+    "input": "formatTime(3600)",
+    "expected": "\"60:00\"",
+    "actual": "\"60:00\"",
+    "status": "PASS",
+    "evidence": "phút không giới hạn 2 chữ số",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-024",
+    "actor": "hệ thống timer",
+    "input": "formatTime(-5)",
+    "expected": "\"00:00\"",
+    "actual": "\"00:00\"",
+    "status": "PASS",
+    "evidence": "Math.max(0, ...)",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-025",
+    "actor": "hệ thống timer",
+    "input": "timerLevel(60), timerLevel(61)",
+    "expected": "warn60, none",
+    "actual": "warn60, none",
+    "status": "PASS",
+    "evidence": "ngưỡng <= 60",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-026",
+    "actor": "hệ thống timer",
+    "input": "timerLevel(30), timerLevel(31)",
+    "expected": "warn30, warn60",
+    "actual": "warn30, warn60",
+    "status": "PASS",
+    "evidence": "ngưỡng <= 30",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-027",
+    "actor": "hệ thống timer",
+    "input": "timerLevel(10), timerLevel(11)",
+    "expected": "critical10, warn30",
+    "actual": "critical10, warn30",
+    "status": "PASS",
+    "evidence": "ngưỡng <= 10",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-028",
+    "actor": "hệ thống timer",
+    "input": "timerLevel(0), timerLevel(-1), timerLevel(1)",
+    "expected": "submit0, submit0, critical10",
+    "actual": "submit0, submit0, critical10",
+    "status": "PASS",
+    "evidence": "kích hoạt auto-submit khi <= 0",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-029",
+    "actor": "học sinh đang thi",
+    "input": "{ examId: \"exam-1\", answers: { q1: [0, 2], q2: [1] }, savedAt: 1000 }",
+    "expected": "ok = true và đáp án khôi phục đầy đủ",
+    "actual": "ok = true và đáp án khôi phục đầy đủ",
+    "status": "PASS",
+    "evidence": "round-trip JSON qua schema version 3",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-030",
+    "actor": "học sinh đang thi",
+    "input": "serializeTakeState({ examId: \"exam-1\", answers: {}, savedAt: 1000 })",
+    "expected": "JSON chứa version = 3",
+    "actual": "JSON chứa version = 3",
+    "status": "PASS",
+    "evidence": "version gắn tự động khi serialize",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-031",
+    "actor": "học sinh đang thi",
+    "input": "\"{not valid json\"",
+    "expected": "reason = CORRUPTED",
+    "actual": "reason = CORRUPTED",
+    "status": "PASS",
+    "evidence": "JSON.parse ném lỗi được bắt",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-032",
+    "actor": "học sinh đang thi",
+    "input": "{\"version\":3,\"examId\":\"exam-1\"}",
+    "expected": "reason = MISSING_FIELDS",
+    "actual": "reason = MISSING_FIELDS",
+    "status": "PASS",
+    "evidence": "kiểm tra đủ version/examId/savedAt/answers",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-033",
+    "actor": "học sinh đang thi",
+    "input": "savedAt = now - TTL - 1",
+    "expected": "reason = EXPIRED",
+    "actual": "reason = EXPIRED",
+    "status": "PASS",
+    "evidence": "TTL mặc định 2 giờ",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-034",
+    "actor": "học sinh đang thi",
+    "input": "savedAt = now - TTL",
+    "expected": "ok = true tại đúng biên TTL",
+    "actual": "ok = true tại đúng biên TTL",
+    "status": "PASS",
+    "evidence": "chỉ hết hạn khi now - savedAt > TTL",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-035",
+    "actor": "học sinh đang thi",
+    "input": "{\"version\":2,\"examId\":\"exam-1\",\"answers\":{},\"savedAt\":1000}",
+    "expected": "reason = VERSION_MISMATCH",
+    "actual": "reason = VERSION_MISMATCH",
+    "status": "PASS",
+    "evidence": "so sánh với TAKE_SCHEMA_VERSION = 3",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-036",
+    "actor": "học sinh đang thi",
+    "input": "\"null\"",
+    "expected": "reason = CORRUPTED",
+    "actual": "reason = CORRUPTED",
+    "status": "PASS",
+    "evidence": "payload không phải object bị loại",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-037",
+    "actor": "proctor",
+    "input": "new ScreenShareMachine()",
+    "expected": "state = IDLE",
+    "actual": "state = IDLE",
+    "status": "PASS",
+    "evidence": "constructor mặc định",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-038",
+    "actor": "proctor",
+    "input": "START, STOP, RECOVER, RECOVERED",
+    "expected": "SHARING, STOPPED, RECOVERING, SHARING",
+    "actual": "SHARING, STOPPED, RECOVERING, SHARING",
+    "status": "PASS",
+    "evidence": "bảng chuyển trạng thái",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-039",
+    "actor": "proctor",
+    "input": "4 dispatch không truyền eventId",
+    "expected": "4 id khác nhau, format sse-<n>",
+    "actual": "4 id khác nhau, format sse-<n>",
+    "status": "PASS",
+    "evidence": "bộ đếm seq tăng dần",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-040",
+    "actor": "proctor",
+    "input": "STOP(eventId: \"evt-1\") lặp lại 2 lần",
+    "expected": "lần 2 accepted = false, reason = DUPLICATE",
+    "actual": "lần 2 accepted = false, reason = DUPLICATE",
+    "status": "PASS",
+    "evidence": "so sánh với lastEventId",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-041",
+    "actor": "proctor",
+    "input": "RECOVER khi đang IDLE",
+    "expected": "accepted = false, reason = INVALID_TRANSITION, state = IDLE",
+    "actual": "accepted = false, reason = INVALID_TRANSITION, state = IDLE",
+    "status": "PASS",
+    "evidence": "bảng chuyển trạng thái không có IDLE -> RECOVERING",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-042",
+    "actor": "proctor",
+    "input": "START, STOP, RECOVER, STOP",
+    "expected": "state = STOPPED",
+    "actual": "state = STOPPED",
+    "status": "PASS",
+    "evidence": "nhánh RECOVERING -> STOPPED",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-043",
+    "actor": "proctor",
+    "input": "STOP(\"evt-1\") trùng, sau đó RECOVER",
+    "expected": "trùng bị bỏ qua nhưng RECOVER vẫn hợp lệ",
+    "actual": "trùng bị bỏ qua nhưng RECOVER vẫn hợp lệ",
+    "status": "PASS",
+    "evidence": "duplicate không mutate state",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-044",
+    "actor": "proctor",
+    "input": "RECOVER(IDLE) rồi START",
+    "expected": "id của START lớn hơn id của RECOVER",
+    "actual": "id của START lớn hơn id của RECOVER",
+    "status": "PASS",
+    "evidence": "seq tăng trước khi kiểm tra transition",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-045",
+    "actor": "ADMIN",
+    "input": "14 đường dẫn mẫu",
+    "expected": "allow cho cả 14 nhóm",
+    "actual": "allow cho cả 14 nhóm",
+    "status": "PASS",
+    "evidence": "POLICY.ADMIN = ALL_GROUPS",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-046",
+    "actor": "TEACHER",
+    "input": "14 đường dẫn mẫu",
+    "expected": "allow 9 nhóm, 403 với users/roles/settings/audit/take",
+    "actual": "allow 9 nhóm, 403 với users/roles/settings/audit/take",
+    "status": "PASS",
+    "evidence": "POLICY.TEACHER",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-047",
+    "actor": "PROCTOR",
+    "input": "14 đường dẫn mẫu",
+    "expected": "allow 5 nhóm, 403 phần còn lại",
+    "actual": "allow 5 nhóm, 403 phần còn lại",
+    "status": "PASS",
+    "evidence": "POLICY.PROCTOR",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-048",
+    "actor": "STUDENT",
+    "input": "14 đường dẫn mẫu",
+    "expected": "allow 4 nhóm, 403 phần còn lại",
+    "actual": "allow 4 nhóm, 403 phần còn lại",
+    "status": "PASS",
+    "evidence": "POLICY.STUDENT",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-049",
+    "actor": "HACKER",
+    "input": "canAccess(\"HACKER\", \"/dashboard\")",
+    "expected": "401",
+    "actual": "401",
+    "status": "PASS",
+    "evidence": "role không thuộc 4 actor hợp lệ",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-050",
+    "actor": "khách",
+    "input": "canAccess(null, \"/dashboard\"), canAccess(undefined, \"/take/exam-1\")",
+    "expected": "401, 401",
+    "actual": "401, 401",
+    "status": "PASS",
+    "evidence": "chưa xác thực",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-051",
+    "actor": "ADMIN",
+    "input": "canAccess(\"ADMIN\", \"/does-not-exist\")",
+    "expected": "403",
+    "actual": "403",
+    "status": "PASS",
+    "evidence": "không khớp nhóm route nào",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-052",
+    "actor": "học sinh nộp bài",
+    "input": "trySubmit(1000, \"payload-a\")",
+    "expected": "true",
+    "actual": "true",
+    "status": "PASS",
+    "evidence": "chưa có lần submit trước",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-053",
+    "actor": "học sinh nộp bài",
+    "input": "trySubmit(1000) rồi trySubmit(1499)",
+    "expected": "true, false",
+    "actual": "true, false",
+    "status": "PASS",
+    "evidence": "khoảng cách 499ms < 500ms",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-054",
+    "actor": "học sinh nộp bài",
+    "input": "trySubmit(1000) rồi trySubmit(1500)",
+    "expected": "true, true",
+    "actual": "true, true",
+    "status": "PASS",
+    "evidence": "chỉ chặn khi now - lastAt < 500",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-055",
+    "actor": "học sinh nộp bài",
+    "input": "trySubmit(1000) rồi trySubmit(2000)",
+    "expected": "true, true",
+    "actual": "true, true",
+    "status": "PASS",
+    "evidence": "1000ms > cửa sổ 500ms",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-056",
+    "actor": "học sinh nộp bài",
+    "input": "trySubmit(0, \"a\"), trySubmit(100, \"b\"), trySubmit(600, \"b\")",
+    "expected": "true, false, true",
+    "actual": "true, false, true",
+    "status": "PASS",
+    "evidence": "guard chống double-submit toàn cục, không theo payload",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-057",
+    "actor": "giáo viên export",
+    "input": "csvEscape(\"Nguyễn, Văn A\")",
+    "expected": "\"Nguyễn, Văn A\" được bao quote",
+    "actual": "\"Nguyễn, Văn A\" được bao quote",
+    "status": "PASS",
+    "evidence": "RFC 4180",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-058",
+    "actor": "giáo viên export",
+    "input": "csvEscape('say \"hi\"')",
+    "expected": "\"say \"\"hi\"\"\"",
+    "actual": "\"say \"\"hi\"\"\"",
+    "status": "PASS",
+    "evidence": "quote nội bộ -> \"\"",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-059",
+    "actor": "giáo viên export",
+    "input": "csvEscape(\"dòng 1\\ndòng 2\")",
+    "expected": "cả giá trị được bao quote",
+    "actual": "cả giá trị được bao quote",
+    "status": "PASS",
+    "evidence": "newline nằm trong cell",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-060",
+    "actor": "giáo viên export",
+    "input": "csvEscape(\"Nguyễn Văn A\")",
+    "expected": "Nguyễn Văn A",
+    "actual": "Nguyễn Văn A",
+    "status": "PASS",
+    "evidence": "không có ký tự đặc biệt",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-061",
+    "actor": "giáo viên export",
+    "input": "toCsv([\"Tên\"], [[\"A\"]])",
+    "expected": "bắt đầu bằng U+FEFF",
+    "actual": "bắt đầu bằng U+FEFF",
+    "status": "PASS",
+    "evidence": "Excel nhận diện UTF-8",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-062",
+    "actor": "giáo viên export",
+    "input": "toCsv([\"B\", \"A\", \"C\"], [])",
+    "expected": "dòng đầu (sau BOM) = B,A,C",
+    "actual": "dòng đầu (sau BOM) = B,A,C",
+    "status": "PASS",
+    "evidence": "không sắp xếp lại header",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-063",
+    "actor": "giáo viên export",
+    "input": "sanitizeFilename(\"bao-cao/2026: ket qua?.csv\")",
+    "expected": "không còn \\ / : * ? \" < > |, vẫn kết thúc .csv",
+    "actual": "không còn \\ / : * ? \" < > |, vẫn kết thúc .csv",
+    "status": "PASS",
+    "evidence": "thay ký tự cấm bằng \"-\"",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-064",
+    "actor": "giáo viên export",
+    "input": "sanitizeFilename(\"???\"), sanitizeFilename(\"a\".repeat(200) + \".csv\")",
+    "expected": "export.csv, độ dài 120 và giữ .csv",
+    "actual": "export.csv, độ dài 120 và giữ .csv",
+    "status": "PASS",
+    "evidence": "fallback + giới hạn độ dài",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-065",
+    "actor": "giáo viên export",
+    "input": "excelCell(\"a\\tb\\nc\")",
+    "expected": "\"a\\tb\\nc\"",
+    "actual": "\"a\\tb\\nc\"",
+    "status": "PASS",
+    "evidence": "giữ nguyên tab/newline trong cell",
+    "layer": "white_box"
+  },
+  {
+    "id": "WB-FE-066",
+    "actor": "giáo viên export",
+    "input": "pdfEscape(\"(a) \\\\ b\")",
+    "expected": "\\\\(a\\\\) \\\\\\\\ b",
+    "actual": "\\\\(a\\\\) \\\\\\\\ b",
+    "status": "PASS",
+    "evidence": "cú pháp chuỗi PDF",
+    "layer": "white_box"
+  }
+]

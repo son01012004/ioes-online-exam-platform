@@ -4,6 +4,7 @@ import com.dao.common.dto.ApiResponse;
 import com.dao.identity_service.dto.AuthResponse;
 import com.dao.identity_service.dto.LoginRequest;
 import com.dao.identity_service.dto.RegisterRequest;
+import com.dao.identity_service.security.JwtService;
 import com.dao.identity_service.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import javax.validation.Valid;
 public class AuthController {
 
     private final AuthService authService;
+    private final JwtService jwtService;
 
     /**
      * Đăng ký tài khoản người dùng mới
@@ -49,9 +51,14 @@ public class AuthController {
      * Xác thực token
      */
     @GetMapping("/validate")
-    public ResponseEntity<ApiResponse<String>> validateToken(@RequestHeader("Authorization") String authorization) {
-        // Token validation is handled by JwtAuthenticationFilter
-        // If we reach here, the token is valid. The filter itself will throw an exception if invalid.
+    public ResponseEntity<ApiResponse<String>> validateToken(
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        // JwtAuthenticationFilter chỉ gắn authentication khi token hợp lệ; endpoint này
+        // vẫn có thể được gọi trực tiếp nên phải tự kiểm tra để không trả 200 cho token giả.
+        if (authorization == null || !authorization.startsWith("Bearer ")
+                || !jwtService.validateToken(authorization.substring(7))) {
+            return ResponseEntity.status(401).body(ApiResponse.error("Invalid or missing token", null));
+        }
         return ResponseEntity.ok(ApiResponse.success("Token is valid"));
     }
 

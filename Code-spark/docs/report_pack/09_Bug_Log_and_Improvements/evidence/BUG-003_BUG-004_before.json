@@ -1,0 +1,432 @@
+[
+  {
+    "id": "SEC-001",
+    "layer": "security",
+    "actor": "Khách",
+    "input": "SQLi login | ' OR '1'='1",
+    "expected": "401/400",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:33:07.67879831\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "SEC-002",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "SQLi search | ' OR '1'='1",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%27%20OR%20%271%27%3D%271"
+  },
+  {
+    "id": "SEC-003",
+    "layer": "security",
+    "actor": "Khách",
+    "input": "SQLi login | 1' UNION SELECT NULL--",
+    "expected": "401/400",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:33:07.724569161\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "SEC-004",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "SQLi search | 1' UNION SELECT NULL--",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=1%27%20UNION%20SELECT%20NULL--"
+  },
+  {
+    "id": "SEC-005",
+    "layer": "security",
+    "actor": "Khách",
+    "input": "SQLi login | '; DROP TABLE users;--",
+    "expected": "401/400",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:33:07.767178862\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "SEC-006",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "SQLi search | '; DROP TABLE users;--",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%27%3B%20DROP%20TABLE%20users%3B--"
+  },
+  {
+    "id": "SEC-007",
+    "layer": "security",
+    "actor": "Khách",
+    "input": "SQLi login | admin'--",
+    "expected": "401/400",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:33:07.806293644\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "SEC-008",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "SQLi search | admin'--",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=admin%27--"
+  },
+  {
+    "id": "SEC-009",
+    "layer": "security",
+    "actor": "Khách",
+    "input": "SQLi login | %27%20OR%201%3D1",
+    "expected": "401/400",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:33:07.842034396\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "SEC-010",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "SQLi search | %27%20OR%201%3D1",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=%2527%2520OR%25201%253D1"
+  },
+  {
+    "id": "SEC-011",
+    "layer": "security",
+    "actor": "Khách",
+    "input": "SQLi login | 1;SELECT pg_sleep(2)--",
+    "expected": "401/400",
+    "actual": "HTTP 401; {\"success\":false,\"message\":\"Invalid username or password\",\"error\":{\"path\":\"uri=/api/v1/auth/login\",\"timestamp\":\"2026-12-19T04:33:07.883015611\"}}",
+    "status": "PASS",
+    "evidence": "POST /identity/api/v1/auth/login"
+  },
+  {
+    "id": "SEC-012",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "SQLi search | 1;SELECT pg_sleep(2)--",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"data\":{\"totalPages\":1,\"totalElements\":8,\"size\":20,\"content\":[{\"id\":\"a0339d4a-e136-4bb6-bfe4-8e884e49d37e\",\"courseId\":null,\"title\":\"De thi C so du lieu - Ky thuat\",",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams?q=1%3BSELECT%20pg_sleep%282%29--"
+  },
+  {
+    "id": "SEC-013",
+    "layer": "security",
+    "actor": "Giảng viên",
+    "input": "XSS reflected | <script>alert(1)</script>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%3Cscript%3Ealert%281%29%3C/script%3E"
+  },
+  {
+    "id": "SEC-014",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "XSS users filter | <script>alert(1)</script>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?q=%3Cscript%3Ealert%281%29%3C/script%3E"
+  },
+  {
+    "id": "SEC-015",
+    "layer": "security",
+    "actor": "Giảng viên",
+    "input": "XSS reflected | <img src=x onerror=alert(1)>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%3Cimg%20src%3Dx%20onerror%3Dalert%281%29%3E"
+  },
+  {
+    "id": "SEC-016",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "XSS users filter | <img src=x onerror=alert(1)>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?q=%3Cimg%20src%3Dx%20onerror%3Dalert%281%29%3E"
+  },
+  {
+    "id": "SEC-017",
+    "layer": "security",
+    "actor": "Giảng viên",
+    "input": "XSS reflected | javascript:alert(1)",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=javascript%3Aalert%281%29"
+  },
+  {
+    "id": "SEC-018",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "XSS users filter | javascript:alert(1)",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?q=javascript%3Aalert%281%29"
+  },
+  {
+    "id": "SEC-019",
+    "layer": "security",
+    "actor": "Giảng viên",
+    "input": "XSS reflected | \"><svg/onload=alert(1)>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%22%3E%3Csvg/onload%3Dalert%281%29%3E"
+  },
+  {
+    "id": "SEC-020",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "XSS users filter | \"><svg/onload=alert(1)>",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?q=%22%3E%3Csvg/onload%3Dalert%281%29%3E"
+  },
+  {
+    "id": "SEC-021",
+    "layer": "security",
+    "actor": "Giảng viên",
+    "input": "XSS reflected | %3Cscript%3Ealert(1)%3C/script%3E",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; [{\"id\":\"84d50a2d-ce75-4b29-87cf-45519e1c000e\",\"type\":\"MULTIPLE_CHOICE\",\"content\":\"{\\\"options\\\": [\\\"Tạo đối tượng mới\\\", \\\"Gọi constructor hoặc phương thức của lớp cha\\\", \\\"Xóa đối ",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/questions?q=%253Cscript%253Ealert%281%29%253C/script%253E"
+  },
+  {
+    "id": "SEC-022",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "XSS users filter | %3Cscript%3Ealert(1)%3C/script%3E",
+    "expected": "Không 5xx",
+    "actual": "HTTP 200; {\"success\":true,\"message\":\"Users retrieved successfully\",\"data\":{\"totalPages\":1,\"totalElements\":9,\"size\":20,\"content\":[{\"id\":\"5fc608dd-8457-488b-906c-dadfb116406e\",\"username\":\"trần",
+    "status": "PASS",
+    "evidence": "GET /identity/api/v1/users/page?q=%253Cscript%253Ealert%281%29%253C/script%253E"
+  },
+  {
+    "id": "SEC-023",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "Path traversal screenshot | ../../etc/passwd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/proctoring/screenshots/../../etc/passwd</pre> </body> </html",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/screenshots/../../etc/passwd"
+  },
+  {
+    "id": "SEC-024",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "Path traversal export | ../../etc/passwd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 500; {\"error\":\"invalid input syntax for type uuid: \\\"export\\\"\",\"requestId\":\"req_1797629588346_hu000403k\",\"timestamp\":\"2026-12-18T21:33:08.349Z\",\"stack\":\"Error\\n    at Query.run (/home/h",
+    "status": "FAIL",
+    "evidence": "GET /api/copyrights/export?file=../../etc/passwd"
+  },
+  {
+    "id": "SEC-025",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "Path traversal screenshot | ..%2F..%2Fetc%2Fpasswd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/proctoring/screenshots/..%252F..%252Fetc%252Fpasswd</pre> </",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/screenshots/..%252F..%252Fetc%252Fpasswd"
+  },
+  {
+    "id": "SEC-026",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "Path traversal export | ..%2F..%2Fetc%2Fpasswd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 500; {\"error\":\"invalid input syntax for type uuid: \\\"export\\\"\",\"requestId\":\"req_1797629588363_ic4akvjv1\",\"timestamp\":\"2026-12-18T21:33:08.365Z\",\"stack\":\"Error\\n    at Query.run (/home/h",
+    "status": "FAIL",
+    "evidence": "GET /api/copyrights/export?file=..%252F..%252Fetc%252Fpasswd"
+  },
+  {
+    "id": "SEC-027",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "Path traversal screenshot | %2e%2e%2fetc%2fpasswd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/proctoring/screenshots/%252e%252e%252fetc%252fpasswd</pre> <",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/screenshots/%252e%252e%252fetc%252fpasswd"
+  },
+  {
+    "id": "SEC-028",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "Path traversal export | %2e%2e%2fetc%2fpasswd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 500; {\"error\":\"invalid input syntax for type uuid: \\\"export\\\"\",\"requestId\":\"req_1797629588377_pdg5gy4a7\",\"timestamp\":\"2026-12-18T21:33:08.380Z\",\"stack\":\"Error\\n    at Query.run (/home/h",
+    "status": "FAIL",
+    "evidence": "GET /api/copyrights/export?file=%252e%252e%252fetc%252fpasswd"
+  },
+  {
+    "id": "SEC-029",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "Path traversal screenshot | ....//etc/passwd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/proctoring/screenshots/..../etc/passwd</pre> </body> </html>",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/screenshots/....//etc/passwd"
+  },
+  {
+    "id": "SEC-030",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "Path traversal export | ....//etc/passwd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 500; {\"error\":\"invalid input syntax for type uuid: \\\"export\\\"\",\"requestId\":\"req_1797629588392_hjs6cplcn\",\"timestamp\":\"2026-12-18T21:33:08.394Z\",\"stack\":\"Error\\n    at Query.run (/home/h",
+    "status": "FAIL",
+    "evidence": "GET /api/copyrights/export?file=....//etc/passwd"
+  },
+  {
+    "id": "SEC-031",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "Path traversal screenshot | /etc/passwd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/proctoring/screenshots/etc/passwd</pre> </body> </html> ",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/screenshots//etc/passwd"
+  },
+  {
+    "id": "SEC-032",
+    "layer": "security",
+    "actor": "Admin",
+    "input": "Path traversal export | /etc/passwd",
+    "expected": "Không lộ nội dung file",
+    "actual": "HTTP 500; {\"error\":\"invalid input syntax for type uuid: \\\"export\\\"\",\"requestId\":\"req_1797629588408_72vkk1uyn\",\"timestamp\":\"2026-12-18T21:33:08.409Z\",\"stack\":\"Error\\n    at Query.run (/home/h",
+    "status": "FAIL",
+    "evidence": "GET /api/copyrights/export?file=/etc/passwd"
+  },
+  {
+    "id": "SEC-033",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "IDOR cross-student | /api/exam/my-submissions/sub-other",
+    "expected": "403/404 hoặc rỗng",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/my-submissions/sub-other</pre> </body> </html> ",
+    "status": "PASS",
+    "evidence": "GET /api/exam/my-submissions/sub-other"
+  },
+  {
+    "id": "SEC-034",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "IDOR cross-student | /api/exam/quizzes/quiz-other",
+    "expected": "403/404 hoặc rỗng",
+    "actual": "HTTP 400; {\"success\":false,\"message\":\"Quiz ID không hợp lệ\"}",
+    "status": "PASS",
+    "evidence": "GET /api/exam/quizzes/quiz-other"
+  },
+  {
+    "id": "SEC-035",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "IDOR cross-student | /api/proctoring/sessions/session-other",
+    "expected": "403/404 hoặc rỗng",
+    "actual": "HTTP 500; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Error<br> &nbsp; &nbsp;at Query.run (/home/hoangson301223/Projects/ioes-onli",
+    "status": "FAIL",
+    "evidence": "GET /api/proctoring/sessions/session-other"
+  },
+  {
+    "id": "SEC-036",
+    "layer": "security",
+    "actor": "Thí sinh",
+    "input": "IDOR cross-student | /api/proctoring/screenshots/screen-other",
+    "expected": "403/404 hoặc rỗng",
+    "actual": "HTTP 404; <!DOCTYPE html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <title>Error</title> </head> <body> <pre>Cannot GET /api/proctoring/screenshots/screen-other</pre> </body> </html> ",
+    "status": "PASS",
+    "evidence": "GET /api/proctoring/screenshots/screen-other"
+  },
+  {
+    "id": "SEC-037",
+    "layer": "security",
+    "actor": "Giảng viên",
+    "input": "IDOR exam ngoài quyền",
+    "expected": "403/404",
+    "actual": "HTTP 404; {\"success\":false,\"message\":\"Exam not found with id: 00000000-0000-0000-0000-000000000000\"}",
+    "status": "PASS",
+    "evidence": "GET /exam/api/v1/exams/00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "id": "SEC-038",
+    "layer": "security",
+    "actor": "Kẻ tấn công",
+    "input": "JWT missing",
+    "expected": "HTTP 401/403",
+    "actual": "HTTP 200; <!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://accounts.google.com/\"><link rel=\"preconnect\" href=",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "SEC-039",
+    "layer": "security",
+    "actor": "Kẻ tấn công",
+    "input": "JWT garbage",
+    "expected": "HTTP 401/403",
+    "actual": "HTTP 200; <!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://accounts.google.com/\"><link rel=\"preconnect\" href=",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "SEC-040",
+    "layer": "security",
+    "actor": "Kẻ tấn công",
+    "input": "JWT wrong_signature",
+    "expected": "HTTP 401/403",
+    "actual": "HTTP 200; <!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://accounts.google.com/\"><link rel=\"preconnect\" href=",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "SEC-041",
+    "layer": "security",
+    "actor": "Kẻ tấn công",
+    "input": "JWT none_alg",
+    "expected": "HTTP 401/403",
+    "actual": "HTTP 200; <!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://accounts.google.com/\"><link rel=\"preconnect\" href=",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "SEC-042",
+    "layer": "security",
+    "actor": "Kẻ tấn công",
+    "input": "JWT expired",
+    "expected": "HTTP 401/403",
+    "actual": "HTTP 200; <!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://accounts.google.com/\"><link rel=\"preconnect\" href=",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/me"
+  },
+  {
+    "id": "SEC-043",
+    "layer": "security",
+    "actor": "Kẻ tấn công",
+    "input": "JWT đổi role payload giữ chữ ký cũ",
+    "expected": "HTTP 401/403",
+    "actual": "HTTP 200; <!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://accounts.google.com/\"><link rel=\"preconnect\" href=",
+    "status": "FAIL",
+    "evidence": "GET /identity/api/v1/users/me"
+  }
+]
