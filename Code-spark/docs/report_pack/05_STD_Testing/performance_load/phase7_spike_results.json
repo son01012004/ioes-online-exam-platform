@@ -1,0 +1,61 @@
+{
+  "scenario": "spike",
+  "generated_at": "2026-12-18T22:45:34.654618+00:00",
+  "ramp_seconds": 5,
+  "peak_vus": 80,
+  "hold_sec": 15,
+  "recovery_vus": 5,
+  "recovery_sec": 10,
+  "samples": 3490,
+  "metrics": {
+    "before": {
+      "requests": 213,
+      "rps": 5.0,
+      "avg_ms": 71.1,
+      "p50_ms": 70.36,
+      "p95_ms": 79.45,
+      "p99_ms": 83.54,
+      "error_rate_pct": 0.0,
+      "status_distribution": {
+        "200": 213
+      }
+    },
+    "spike": {
+      "requests": 1922,
+      "rps": 80.0,
+      "avg_ms": 638.28,
+      "p50_ms": 645.5,
+      "p95_ms": 752.73,
+      "p99_ms": 1217.91,
+      "error_rate_pct": 0.0,
+      "status_distribution": {
+        "200": 1922
+      }
+    },
+    "after": {
+      "requests": 575,
+      "rps": 5.0,
+      "avg_ms": 69.88,
+      "p50_ms": 68.93,
+      "p95_ms": 76.36,
+      "p99_ms": 80.11,
+      "error_rate_pct": 0.0,
+      "status_distribution": {
+        "200": 575
+      }
+    },
+    "spike-start": {
+      "requests": 780,
+      "rps": 80.0,
+      "avg_ms": 928.59,
+      "p50_ms": 946.82,
+      "p95_ms": 1480.75,
+      "p99_ms": 1676.39,
+      "error_rate_pct": 45.13,
+      "status_distribution": {
+        "409": 352,
+        "200": 428
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "scenario": "soak",
+  "generated_at": "2026-12-18T22:50:55.392159+00:00",
+  "vus": 30,
+  "duration_sec": 300,
+  "samples": 1770,
+  "metrics": {
+    "exams": {
+      "requests": 590,
+      "rps": 30.0,
+      "avg_ms": 45.36,
+      "p50_ms": 43.75,
+      "p95_ms": 77.42,
+      "p99_ms": 93.7,
+      "error_rate_pct": 0.0,
+      "status_distribution": {
+        "200": 590
+      }
+    },
+    "login": {
+      "requests": 580,
+      "rps": 30.0,
+      "avg_ms": 199.68,
+      "p50_ms": 189.49,
+      "p95_ms": 323.15,
+      "p99_ms": 363.05,
+      "error_rate_pct": 0.0,
+      "status_distribution": {
+        "200": 580
+      }
+    },
+    "answer_overlap": {
+      "requests": 600,
+      "rps": 30.0,
+      "avg_ms": 15021.39,
+      "p50_ms": 15020.16,
+      "p95_ms": 15030.11,
+      "p99_ms": 15037.6,
+      "error_rate_pct": 100.0,
+      "status_distribution": {
+        "0": 600
+      }
+    }
+  }
+}

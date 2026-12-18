@@ -1,0 +1,1771 @@
+ts,phase,vus,endpoint,vu,latency_ms,status,error
+2026-12-18T22:45:49.682741+00:00,soak,30,exams,1,15.33,200,
+2026-12-18T22:45:49.690565+00:00,soak,30,exams,4,20.28,200,
+2026-12-18T22:45:49.707836+00:00,soak,30,exams,7,34.07,200,
+2026-12-18T22:45:49.749479+00:00,soak,30,exams,16,57.26,200,
+2026-12-18T22:45:49.754816+00:00,soak,30,exams,13,70.54,200,
+2026-12-18T22:45:49.760100+00:00,soak,30,exams,10,81.27,200,
+2026-12-18T22:45:49.765850+00:00,soak,30,exams,22,45.55,200,
+2026-12-18T22:45:49.771971+00:00,soak,30,exams,25,45.57,200,
+2026-12-18T22:45:49.776122+00:00,soak,30,exams,19,64.53,200,
+2026-12-18T22:45:49.780584+00:00,soak,30,exams,28,45.74,200,
+2026-12-18T22:45:49.793004+00:00,soak,30,login,0,126.63,200,
+2026-12-18T22:45:49.801156+00:00,soak,30,login,9,124.25,200,
+2026-12-18T22:45:49.813303+00:00,soak,30,exams,9,12.1,200,
+2026-12-18T22:45:49.817026+00:00,soak,30,exams,0,23.98,200,
+2026-12-18T22:45:49.821244+00:00,soak,30,login,3,151.95,200,
+2026-12-18T22:45:49.824215+00:00,soak,30,login,21,109.19,200,
+2026-12-18T22:45:49.848074+00:00,soak,30,login,24,123.1,200,
+2026-12-18T22:45:49.849537+00:00,soak,30,exams,3,28.23,200,
+2026-12-18T22:45:49.852873+00:00,soak,30,exams,21,28.61,200,
+2026-12-18T22:45:49.862617+00:00,soak,30,exams,24,14.49,200,
+2026-12-18T22:45:49.876306+00:00,soak,30,login,12,195.05,200,
+2026-12-18T22:45:49.889114+00:00,soak,30,login,15,200.15,200,
+2026-12-18T22:45:49.891255+00:00,soak,30,exams,12,14.87,200,
+2026-12-18T22:45:49.910384+00:00,soak,30,login,6,237.72,200,
+2026-12-18T22:45:49.911886+00:00,soak,30,exams,15,22.71,200,
+2026-12-18T22:45:49.928799+00:00,soak,30,login,18,222.02,200,
+2026-12-18T22:45:49.938144+00:00,soak,30,exams,6,27.69,200,
+2026-12-18T22:45:49.950747+00:00,soak,30,login,27,217.75,200,
+2026-12-18T22:45:49.961242+00:00,soak,30,exams,18,32.37,200,
+2026-12-18T22:45:49.984362+00:00,soak,30,exams,27,33.55,200,
+2026-12-18T22:46:04.695626+00:00,soak,30,answer_overlap,2,15023.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.698312+00:00,soak,30,answer_overlap,5,15027.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.700791+00:00,soak,30,answer_overlap,11,15020.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.702783+00:00,soak,30,answer_overlap,8,15027.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.702989+00:00,soak,30,answer_overlap,1,15020.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.710829+00:00,soak,30,answer_overlap,14,15024.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.716724+00:00,soak,30,answer_overlap,4,15026.1,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.721690+00:00,soak,30,answer_overlap,17,15027.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.727710+00:00,soak,30,answer_overlap,7,15019.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.729984+00:00,soak,30,answer_overlap,20,15017.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.747527+00:00,soak,30,answer_overlap,26,15018.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.750985+00:00,soak,30,answer_overlap,23,15028.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.768589+00:00,soak,30,answer_overlap,16,15019.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.772879+00:00,soak,30,answer_overlap,29,15035.67,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.775904+00:00,soak,30,answer_overlap,10,15015.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.779678+00:00,soak,30,answer_overlap,13,15024.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.788763+00:00,soak,30,answer_overlap,22,15022.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.791459+00:00,soak,30,answer_overlap,25,15019.44,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.793359+00:00,soak,30,answer_overlap,19,15017.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.797013+00:00,soak,30,answer_overlap,28,15016.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.830959+00:00,soak,30,answer_overlap,9,15017.6,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.839796+00:00,soak,30,answer_overlap,0,15022.57,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.867914+00:00,soak,30,answer_overlap,3,15018.33,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.873747+00:00,soak,30,answer_overlap,21,15020.82,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.878160+00:00,soak,30,login,17,156.38,200,
+2026-12-18T22:46:04.883756+00:00,soak,30,answer_overlap,24,15021.1,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.886005+00:00,soak,30,login,2,190.21,200,
+2026-12-18T22:46:04.892624+00:00,soak,30,login,5,194.23,200,
+2026-12-18T22:46:04.907731+00:00,soak,30,login,20,177.64,200,
+2026-12-18T22:46:04.910770+00:00,soak,30,answer_overlap,12,15019.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.913127+00:00,soak,30,login,8,210.27,200,
+2026-12-18T22:46:04.922883+00:00,soak,30,login,4,204.71,200,
+2026-12-18T22:46:04.930856+00:00,soak,30,answer_overlap,15,15018.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.937483+00:00,soak,30,exams,17,59.26,200,
+2026-12-18T22:46:04.938692+00:00,soak,30,exams,2,52.59,200,
+2026-12-18T22:46:04.941601+00:00,soak,30,exams,5,48.91,200,
+2026-12-18T22:46:04.945772+00:00,soak,30,login,14,234.82,200,
+2026-12-18T22:46:04.960322+00:00,soak,30,exams,8,47.14,200,
+2026-12-18T22:46:04.961393+00:00,soak,30,answer_overlap,6,15023.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.968730+00:00,soak,30,exams,20,60.93,200,
+2026-12-18T22:46:04.968875+00:00,soak,30,login,1,265.86,200,
+2026-12-18T22:46:04.969993+00:00,soak,30,login,11,269.12,200,
+2026-12-18T22:46:04.975407+00:00,soak,30,login,7,247.61,200,
+2026-12-18T22:46:04.977967+00:00,soak,30,exams,4,54.98,200,
+2026-12-18T22:46:04.980946+00:00,soak,30,answer_overlap,18,15019.65,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:04.984034+00:00,soak,30,exams,14,38.18,200,
+2026-12-18T22:46:05.005906+00:00,soak,30,answer_overlap,27,15021.49,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:05.014433+00:00,soak,30,login,23,263.34,200,
+2026-12-18T22:46:05.023345+00:00,soak,30,login,26,275.01,200,
+2026-12-18T22:46:05.025072+00:00,soak,30,exams,1,56.16,200,
+2026-12-18T22:46:05.026559+00:00,soak,30,exams,11,56.52,200,
+2026-12-18T22:46:05.028234+00:00,soak,30,exams,7,52.77,200,
+2026-12-18T22:46:05.045050+00:00,soak,30,login,29,272.07,200,
+2026-12-18T22:46:05.055205+00:00,soak,30,exams,26,31.78,200,
+2026-12-18T22:46:05.070254+00:00,soak,30,exams,29,25.13,200,
+2026-12-18T22:46:05.074944+00:00,soak,30,exams,23,60.39,200,
+2026-12-18T22:46:05.076998+00:00,soak,30,login,13,297.22,200,
+2026-12-18T22:46:05.088223+00:00,soak,30,exams,13,11.16,200,
+2026-12-18T22:46:05.093411+00:00,soak,30,login,28,296.32,200,
+2026-12-18T22:46:05.116892+00:00,soak,30,login,16,348.23,200,
+2026-12-18T22:46:05.118250+00:00,soak,30,exams,28,24.75,200,
+2026-12-18T22:46:05.133851+00:00,soak,30,login,25,342.28,200,
+2026-12-18T22:46:05.140920+00:00,soak,30,exams,16,23.96,200,
+2026-12-18T22:46:05.154065+00:00,soak,30,exams,25,20.16,200,
+2026-12-18T22:46:05.156137+00:00,soak,30,login,19,362.72,200,
+2026-12-18T22:46:05.176918+00:00,soak,30,exams,19,20.73,200,
+2026-12-18T22:46:05.185287+00:00,soak,30,login,15,254.36,200,
+2026-12-18T22:46:05.187138+00:00,soak,30,login,0,347.27,200,
+2026-12-18T22:46:05.212006+00:00,soak,30,login,3,344.03,200,
+2026-12-18T22:46:05.224306+00:00,soak,30,login,24,340.49,200,
+2026-12-18T22:46:05.228339+00:00,soak,30,exams,0,41.14,200,
+2026-12-18T22:46:05.235470+00:00,soak,30,login,21,361.65,200,
+2026-12-18T22:46:05.238528+00:00,soak,30,login,10,462.54,200,
+2026-12-18T22:46:05.242942+00:00,soak,30,exams,3,30.85,200,
+2026-12-18T22:46:05.243864+00:00,soak,30,exams,15,58.5,200,
+2026-12-18T22:46:05.246104+00:00,soak,30,exams,24,21.73,200,
+2026-12-18T22:46:05.246789+00:00,soak,30,login,22,457.96,200,
+2026-12-18T22:46:05.276214+00:00,soak,30,login,9,445.18,200,
+2026-12-18T22:46:05.277132+00:00,soak,30,exams,21,41.59,200,
+2026-12-18T22:46:05.279716+00:00,soak,30,login,27,273.72,200,
+2026-12-18T22:46:05.283040+00:00,soak,30,exams,10,44.41,200,
+2026-12-18T22:46:05.296463+00:00,soak,30,login,6,335.02,200,
+2026-12-18T22:46:05.305631+00:00,soak,30,exams,22,58.78,200,
+2026-12-18T22:46:05.316646+00:00,soak,30,exams,9,40.34,200,
+2026-12-18T22:46:05.318418+00:00,soak,30,exams,27,38.62,200,
+2026-12-18T22:46:05.329853+00:00,soak,30,login,12,419.0,200,
+2026-12-18T22:46:05.347674+00:00,soak,30,exams,6,51.11,200,
+2026-12-18T22:46:05.361233+00:00,soak,30,exams,12,31.3,200,
+2026-12-18T22:46:05.389612+00:00,soak,30,login,18,408.6,200,
+2026-12-18T22:46:05.407873+00:00,soak,30,exams,18,18.19,200,
+2026-12-18T22:46:19.959083+00:00,soak,30,answer_overlap,17,15021.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:19.964477+00:00,soak,30,answer_overlap,2,15025.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:19.970855+00:00,soak,30,answer_overlap,5,15029.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:19.982381+00:00,soak,30,answer_overlap,8,15022.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:19.998330+00:00,soak,30,answer_overlap,20,15029.55,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.003828+00:00,soak,30,answer_overlap,14,15019.74,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.005872+00:00,soak,30,answer_overlap,4,15027.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.044794+00:00,soak,30,answer_overlap,11,15018.17,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.047744+00:00,soak,30,answer_overlap,7,15019.45,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.052722+00:00,soak,30,answer_overlap,1,15027.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.075085+00:00,soak,30,answer_overlap,26,15019.82,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.094089+00:00,soak,30,answer_overlap,29,15023.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.095204+00:00,soak,30,answer_overlap,23,15020.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.104990+00:00,soak,30,answer_overlap,13,15016.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.134918+00:00,soak,30,answer_overlap,28,15016.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.146412+00:00,soak,30,login,14,142.52,200,
+2026-12-18T22:46:20.150135+00:00,soak,30,login,17,190.97,200,
+2026-12-18T22:46:20.157279+00:00,soak,30,login,5,186.34,200,
+2026-12-18T22:46:20.163854+00:00,soak,30,answer_overlap,16,15022.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.165750+00:00,soak,30,login,8,183.28,200,
+2026-12-18T22:46:20.170217+00:00,soak,30,answer_overlap,25,15016.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.171966+00:00,soak,30,login,7,124.14,200,
+2026-12-18T22:46:20.174390+00:00,soak,30,login,2,209.82,200,
+2026-12-18T22:46:20.184365+00:00,soak,30,login,20,185.96,200,
+2026-12-18T22:46:20.196091+00:00,soak,30,answer_overlap,19,15019.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.206914+00:00,soak,30,exams,17,56.71,200,
+2026-12-18T22:46:20.212986+00:00,soak,30,exams,14,66.5,200,
+2026-12-18T22:46:20.224683+00:00,soak,30,exams,7,52.67,200,
+2026-12-18T22:46:20.226216+00:00,soak,30,exams,5,68.88,200,
+2026-12-18T22:46:20.230437+00:00,soak,30,exams,8,64.62,200,
+2026-12-18T22:46:20.237080+00:00,soak,30,exams,2,62.64,200,
+2026-12-18T22:46:20.241921+00:00,soak,30,login,4,235.97,200,
+2026-12-18T22:46:20.245877+00:00,soak,30,answer_overlap,0,15017.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.250424+00:00,soak,30,login,11,203.8,200,
+2026-12-18T22:46:20.252128+00:00,soak,30,exams,20,67.71,200,
+2026-12-18T22:46:20.260960+00:00,soak,30,answer_overlap,3,15017.95,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.267344+00:00,soak,30,login,29,173.2,200,
+2026-12-18T22:46:20.269875+00:00,soak,30,login,1,217.07,200,
+2026-12-18T22:46:20.273684+00:00,soak,30,answer_overlap,24,15027.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.276120+00:00,soak,30,exams,4,34.14,200,
+2026-12-18T22:46:20.277606+00:00,soak,30,answer_overlap,15,15033.69,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.288200+00:00,soak,30,exams,11,37.72,200,
+2026-12-18T22:46:20.294398+00:00,soak,30,exams,29,26.91,200,
+2026-12-18T22:46:20.296784+00:00,soak,30,answer_overlap,21,15019.58,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.304015+00:00,soak,30,answer_overlap,10,15020.9,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.313197+00:00,soak,30,exams,1,43.26,200,
+2026-12-18T22:46:20.319857+00:00,soak,30,login,26,244.7,200,
+2026-12-18T22:46:20.324601+00:00,soak,30,answer_overlap,22,15018.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.328206+00:00,soak,30,login,23,232.96,200,
+2026-12-18T22:46:20.333560+00:00,soak,30,answer_overlap,9,15016.84,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.338144+00:00,soak,30,answer_overlap,27,15019.66,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.347330+00:00,soak,30,exams,26,27.41,200,
+2026-12-18T22:46:20.352945+00:00,soak,30,login,19,156.78,200,
+2026-12-18T22:46:20.358729+00:00,soak,30,exams,23,30.44,200,
+2026-12-18T22:46:20.361265+00:00,soak,30,login,28,226.28,200,
+2026-12-18T22:46:20.364641+00:00,soak,30,answer_overlap,6,15016.9,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.385040+00:00,soak,30,answer_overlap,12,15023.74,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.387975+00:00,soak,30,exams,19,34.95,200,
+2026-12-18T22:46:20.394298+00:00,soak,30,exams,28,32.97,200,
+2026-12-18T22:46:20.397634+00:00,soak,30,login,0,151.69,200,
+2026-12-18T22:46:20.424804+00:00,soak,30,answer_overlap,18,15016.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:20.433038+00:00,soak,30,login,13,328.01,200,
+2026-12-18T22:46:20.442697+00:00,soak,30,exams,0,45.01,200,
+2026-12-18T22:46:20.466897+00:00,soak,30,exams,13,33.8,200,
+2026-12-18T22:46:20.468870+00:00,soak,30,login,16,304.94,200,
+2026-12-18T22:46:20.478395+00:00,soak,30,login,25,308.12,200,
+2026-12-18T22:46:20.486571+00:00,soak,30,exams,16,17.63,200,
+2026-12-18T22:46:20.491914+00:00,soak,30,exams,25,13.48,200,
+2026-12-18T22:46:20.494070+00:00,soak,30,login,3,233.03,200,
+2026-12-18T22:46:20.507766+00:00,soak,30,login,21,210.91,200,
+2026-12-18T22:46:20.522627+00:00,soak,30,login,22,197.95,200,
+2026-12-18T22:46:20.526524+00:00,soak,30,login,27,188.29,200,
+2026-12-18T22:46:20.533427+00:00,soak,30,exams,3,39.3,200,
+2026-12-18T22:46:20.542087+00:00,soak,30,exams,21,34.27,200,
+2026-12-18T22:46:20.562241+00:00,soak,30,login,24,288.48,200,
+2026-12-18T22:46:20.576307+00:00,soak,30,exams,27,49.72,200,
+2026-12-18T22:46:20.577682+00:00,soak,30,exams,22,54.96,200,
+2026-12-18T22:46:20.578545+00:00,soak,30,login,15,300.88,200,
+2026-12-18T22:46:20.599918+00:00,soak,30,login,10,295.84,200,
+2026-12-18T22:46:20.605110+00:00,soak,30,login,9,271.47,200,
+2026-12-18T22:46:20.608093+00:00,soak,30,exams,24,45.79,200,
+2026-12-18T22:46:20.619472+00:00,soak,30,exams,15,40.88,200,
+2026-12-18T22:46:20.633854+00:00,soak,30,login,18,208.94,200,
+2026-12-18T22:46:20.637933+00:00,soak,30,exams,9,32.71,200,
+2026-12-18T22:46:20.653277+00:00,soak,30,exams,10,53.28,200,
+2026-12-18T22:46:20.658617+00:00,soak,30,exams,18,24.64,200,
+2026-12-18T22:46:20.671752+00:00,soak,30,login,6,307.04,200,
+2026-12-18T22:46:20.692129+00:00,soak,30,login,12,307.01,200,
+2026-12-18T22:46:20.698000+00:00,soak,30,exams,6,26.18,200,
+2026-12-18T22:46:20.723222+00:00,soak,30,exams,12,30.97,200,
+2026-12-18T22:46:35.226983+00:00,soak,30,answer_overlap,17,15020.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.231232+00:00,soak,30,answer_overlap,14,15018.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.243191+00:00,soak,30,answer_overlap,5,15016.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.245980+00:00,soak,30,answer_overlap,7,15021.24,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.256564+00:00,soak,30,answer_overlap,8,15026.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.266704+00:00,soak,30,answer_overlap,2,15029.57,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.272919+00:00,soak,30,answer_overlap,20,15020.74,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.294469+00:00,soak,30,answer_overlap,4,15018.3,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.309520+00:00,soak,30,answer_overlap,11,15021.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.318276+00:00,soak,30,answer_overlap,29,15023.82,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.332180+00:00,soak,30,answer_overlap,1,15018.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.367857+00:00,soak,30,answer_overlap,26,15020.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.381966+00:00,soak,30,answer_overlap,23,15023.16,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.411590+00:00,soak,30,answer_overlap,28,15017.23,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.415362+00:00,soak,30,answer_overlap,19,15027.33,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.463863+00:00,soak,30,answer_overlap,0,15021.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.469017+00:00,soak,30,login,11,159.41,200,
+2026-12-18T22:46:35.470666+00:00,soak,30,login,14,239.36,200,
+2026-12-18T22:46:35.485884+00:00,soak,30,answer_overlap,13,15018.94,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.496313+00:00,soak,30,exams,11,27.22,200,
+2026-12-18T22:46:35.506035+00:00,soak,30,login,20,233.05,200,
+2026-12-18T22:46:35.506477+00:00,soak,30,answer_overlap,16,15019.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.512210+00:00,soak,30,answer_overlap,25,15020.26,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.530105+00:00,soak,30,login,29,211.75,200,
+2026-12-18T22:46:35.531641+00:00,soak,30,exams,14,60.92,200,
+2026-12-18T22:46:35.542383+00:00,soak,30,exams,29,12.23,200,
+2026-12-18T22:46:35.545169+00:00,soak,30,exams,20,39.07,200,
+2026-12-18T22:46:35.548721+00:00,soak,30,answer_overlap,3,15015.24,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.558547+00:00,soak,30,login,17,331.45,200,
+2026-12-18T22:46:35.560698+00:00,soak,30,answer_overlap,21,15018.56,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.569702+00:00,soak,30,login,2,302.9,200,
+2026-12-18T22:46:35.580385+00:00,soak,30,login,23,198.35,200,
+2026-12-18T22:46:35.582075+00:00,soak,30,login,7,336.03,200,
+2026-12-18T22:46:35.585178+00:00,soak,30,login,8,328.56,200,
+2026-12-18T22:46:35.586583+00:00,soak,30,login,4,292.02,200,
+2026-12-18T22:46:35.596698+00:00,soak,30,answer_overlap,22,15018.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.601656+00:00,soak,30,exams,17,43.03,200,
+2026-12-18T22:46:35.601961+00:00,soak,30,answer_overlap,27,15025.6,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.606300+00:00,soak,30,exams,2,36.53,200,
+2026-12-18T22:46:35.607547+00:00,soak,30,login,5,364.29,200,
+2026-12-18T22:46:35.619675+00:00,soak,30,exams,4,33.04,200,
+2026-12-18T22:46:35.622967+00:00,soak,30,exams,7,40.83,200,
+2026-12-18T22:46:35.627175+00:00,soak,30,exams,8,41.94,200,
+2026-12-18T22:46:35.628569+00:00,soak,30,answer_overlap,24,15020.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.634926+00:00,soak,30,login,1,302.67,200,
+2026-12-18T22:46:35.640348+00:00,soak,30,exams,23,59.91,200,
+2026-12-18T22:46:35.641344+00:00,soak,30,answer_overlap,15,15021.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.648769+00:00,soak,30,login,26,280.85,200,
+2026-12-18T22:46:35.654775+00:00,soak,30,login,19,239.34,200,
+2026-12-18T22:46:35.657355+00:00,soak,30,exams,5,49.76,200,
+2026-12-18T22:46:35.657591+00:00,soak,30,answer_overlap,9,15019.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.659750+00:00,soak,30,exams,1,24.76,200,
+2026-12-18T22:46:35.672213+00:00,soak,30,answer_overlap,10,15018.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.676947+00:00,soak,30,exams,19,22.13,200,
+2026-12-18T22:46:35.678926+00:00,soak,30,answer_overlap,18,15020.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.681809+00:00,soak,30,exams,26,32.99,200,
+2026-12-18T22:46:35.701814+00:00,soak,30,login,25,189.53,200,
+2026-12-18T22:46:35.709615+00:00,soak,30,login,28,297.94,200,
+2026-12-18T22:46:35.717238+00:00,soak,30,answer_overlap,6,15019.17,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.727170+00:00,soak,30,login,0,263.21,200,
+2026-12-18T22:46:35.729569+00:00,soak,30,exams,25,27.7,200,
+2026-12-18T22:46:35.730681+00:00,soak,30,exams,28,20.99,200,
+2026-12-18T22:46:35.734380+00:00,soak,30,login,3,185.59,200,
+2026-12-18T22:46:35.737525+00:00,soak,30,login,22,140.74,200,
+2026-12-18T22:46:35.742522+00:00,soak,30,answer_overlap,12,15019.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:35.760385+00:00,soak,30,exams,0,33.13,200,
+2026-12-18T22:46:35.768786+00:00,soak,30,login,27,166.76,200,
+2026-12-18T22:46:35.771705+00:00,soak,30,exams,3,37.26,200,
+2026-12-18T22:46:35.778189+00:00,soak,30,exams,22,40.61,200,
+2026-12-18T22:46:35.780577+00:00,soak,30,login,21,219.8,200,
+2026-12-18T22:46:35.799857+00:00,soak,30,login,16,293.31,200,
+2026-12-18T22:46:35.803492+00:00,soak,30,exams,21,22.85,200,
+2026-12-18T22:46:35.814345+00:00,soak,30,login,9,156.72,200,
+2026-12-18T22:46:35.816196+00:00,soak,30,login,13,330.23,200,
+2026-12-18T22:46:35.817818+00:00,soak,30,exams,27,48.97,200,
+2026-12-18T22:46:35.845319+00:00,soak,30,exams,16,45.41,200,
+2026-12-18T22:46:35.847865+00:00,soak,30,exams,13,31.58,200,
+2026-12-18T22:46:35.849873+00:00,soak,30,login,10,177.61,200,
+2026-12-18T22:46:35.862794+00:00,soak,30,exams,9,48.39,200,
+2026-12-18T22:46:35.864115+00:00,soak,30,login,24,235.49,200,
+2026-12-18T22:46:35.875327+00:00,soak,30,login,15,233.94,200,
+2026-12-18T22:46:35.885195+00:00,soak,30,exams,24,21.02,200,
+2026-12-18T22:46:35.893862+00:00,soak,30,exams,10,43.92,200,
+2026-12-18T22:46:35.908616+00:00,soak,30,login,18,229.63,200,
+2026-12-18T22:46:35.909935+00:00,soak,30,exams,15,34.52,200,
+2026-12-18T22:46:35.933659+00:00,soak,30,exams,18,24.94,200,
+2026-12-18T22:46:35.936451+00:00,soak,30,login,6,219.15,200,
+2026-12-18T22:46:35.959872+00:00,soak,30,login,12,217.26,200,
+2026-12-18T22:46:35.973048+00:00,soak,30,exams,6,36.54,200,
+2026-12-18T22:46:35.986233+00:00,soak,30,exams,12,26.28,200,
+2026-12-18T22:46:50.521745+00:00,soak,30,answer_overlap,11,15025.36,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.549084+00:00,soak,30,answer_overlap,14,15017.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.558948+00:00,soak,30,answer_overlap,29,15016.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.562434+00:00,soak,30,answer_overlap,20,15017.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.622908+00:00,soak,30,answer_overlap,17,15021.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.627675+00:00,soak,30,answer_overlap,2,15021.31,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.639887+00:00,soak,30,answer_overlap,4,15020.16,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.641735+00:00,soak,30,answer_overlap,7,15018.72,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.644270+00:00,soak,30,answer_overlap,8,15017.04,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.652818+00:00,soak,30,login,14,103.65,200,
+2026-12-18T22:46:50.657224+00:00,soak,30,login,11,135.39,200,
+2026-12-18T22:46:50.664383+00:00,soak,30,answer_overlap,23,15024.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.688928+00:00,soak,30,answer_overlap,1,15029.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.690365+00:00,soak,30,answer_overlap,5,15032.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.693112+00:00,soak,30,exams,14,40.24,200,
+2026-12-18T22:46:50.698202+00:00,soak,30,login,29,139.18,200,
+2026-12-18T22:46:50.701238+00:00,soak,30,answer_overlap,26,15019.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.702461+00:00,soak,30,answer_overlap,19,15025.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.708929+00:00,soak,30,exams,11,51.61,200,
+2026-12-18T22:46:50.718846+00:00,soak,30,login,20,156.34,200,
+2026-12-18T22:46:50.732309+00:00,soak,30,exams,29,34.06,200,
+2026-12-18T22:46:50.745969+00:00,soak,30,answer_overlap,25,15016.34,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.753878+00:00,soak,30,answer_overlap,28,15023.15,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.766127+00:00,soak,30,exams,20,47.24,200,
+2026-12-18T22:46:50.789882+00:00,soak,30,answer_overlap,0,15029.44,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.796576+00:00,soak,30,login,1,107.56,200,
+2026-12-18T22:46:50.801175+00:00,soak,30,answer_overlap,3,15029.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.802774+00:00,soak,30,answer_overlap,22,15024.54,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.819462+00:00,soak,30,login,8,175.11,200,
+2026-12-18T22:46:50.821219+00:00,soak,30,login,23,156.77,200,
+2026-12-18T22:46:50.828177+00:00,soak,30,answer_overlap,21,15024.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.832137+00:00,soak,30,login,26,130.85,200,
+2026-12-18T22:46:50.835441+00:00,soak,30,login,4,195.48,200,
+2026-12-18T22:46:50.846627+00:00,soak,30,answer_overlap,27,15028.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.850031+00:00,soak,30,login,17,227.04,200,
+2026-12-18T22:46:50.857073+00:00,soak,30,login,5,166.67,200,
+2026-12-18T22:46:50.864204+00:00,soak,30,login,7,222.41,200,
+2026-12-18T22:46:50.871338+00:00,soak,30,exams,1,74.7,200,
+2026-12-18T22:46:50.873830+00:00,soak,30,answer_overlap,16,15028.45,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.877259+00:00,soak,30,answer_overlap,13,15029.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.881134+00:00,soak,30,exams,26,48.93,200,
+2026-12-18T22:46:50.886492+00:00,soak,30,answer_overlap,9,15023.64,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.893158+00:00,soak,30,exams,4,57.62,200,
+2026-12-18T22:46:50.894772+00:00,soak,30,login,2,267.03,200,
+2026-12-18T22:46:50.897701+00:00,soak,30,exams,23,76.41,200,
+2026-12-18T22:46:50.905465+00:00,soak,30,exams,17,55.36,200,
+2026-12-18T22:46:50.912317+00:00,soak,30,exams,5,55.17,200,
+2026-12-18T22:46:50.915229+00:00,soak,30,answer_overlap,24,15029.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.917676+00:00,soak,30,answer_overlap,10,15023.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.920164+00:00,soak,30,exams,8,100.62,200,
+2026-12-18T22:46:50.926443+00:00,soak,30,exams,2,31.61,200,
+2026-12-18T22:46:50.929825+00:00,soak,30,answer_overlap,15,15019.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.948675+00:00,soak,30,exams,7,84.4,200,
+2026-12-18T22:46:50.952823+00:00,soak,30,answer_overlap,18,15019.09,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:50.994422+00:00,soak,30,answer_overlap,6,15021.3,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:51.005624+00:00,soak,30,login,3,204.38,200,
+2026-12-18T22:46:51.006613+00:00,soak,30,answer_overlap,12,15020.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:46:51.022282+00:00,soak,30,login,25,276.21,200,
+2026-12-18T22:46:51.024938+00:00,soak,30,login,19,322.43,200,
+2026-12-18T22:46:51.026446+00:00,soak,30,exams,3,20.76,200,
+2026-12-18T22:46:51.037101+00:00,soak,30,login,0,247.16,200,
+2026-12-18T22:46:51.042531+00:00,soak,30,login,22,239.68,200,
+2026-12-18T22:46:51.049346+00:00,soak,30,login,28,295.4,200,
+2026-12-18T22:46:51.060345+00:00,soak,30,exams,25,38.0,200,
+2026-12-18T22:46:51.074020+00:00,soak,30,exams,0,36.87,200,
+2026-12-18T22:46:51.075354+00:00,soak,30,exams,19,50.37,200,
+2026-12-18T22:46:51.077246+00:00,soak,30,exams,28,27.84,200,
+2026-12-18T22:46:51.085342+00:00,soak,30,exams,22,42.76,200,
+2026-12-18T22:46:51.089779+00:00,soak,30,login,27,243.08,200,
+2026-12-18T22:46:51.097871+00:00,soak,30,login,13,220.54,200,
+2026-12-18T22:46:51.102903+00:00,soak,30,login,21,274.63,200,
+2026-12-18T22:46:51.115124+00:00,soak,30,exams,27,25.29,200,
+2026-12-18T22:46:51.121692+00:00,soak,30,login,9,235.11,200,
+2026-12-18T22:46:51.127372+00:00,soak,30,exams,13,29.44,200,
+2026-12-18T22:46:51.160130+00:00,soak,30,exams,21,57.16,200,
+2026-12-18T22:46:51.170309+00:00,soak,30,exams,9,48.56,200,
+2026-12-18T22:46:51.171658+00:00,soak,30,login,16,297.77,200,
+2026-12-18T22:46:51.189198+00:00,soak,30,login,18,236.3,200,
+2026-12-18T22:46:51.206320+00:00,soak,30,exams,16,34.61,200,
+2026-12-18T22:46:51.210667+00:00,soak,30,login,10,292.93,200,
+2026-12-18T22:46:51.214313+00:00,soak,30,login,6,219.82,200,
+2026-12-18T22:46:51.230747+00:00,soak,30,login,24,315.45,200,
+2026-12-18T22:46:51.232313+00:00,soak,30,exams,18,43.04,200,
+2026-12-18T22:46:51.241150+00:00,soak,30,exams,10,30.42,200,
+2026-12-18T22:46:51.262893+00:00,soak,30,exams,6,48.51,200,
+2026-12-18T22:46:51.263186+00:00,soak,30,login,15,333.27,200,
+2026-12-18T22:46:51.265892+00:00,soak,30,login,12,259.23,200,
+2026-12-18T22:46:51.279741+00:00,soak,30,exams,24,48.9,200,
+2026-12-18T22:46:51.288779+00:00,soak,30,exams,12,22.78,200,
+2026-12-18T22:46:51.301357+00:00,soak,30,exams,15,38.12,200,
+2026-12-18T22:47:05.715086+00:00,soak,30,answer_overlap,14,15021.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.725294+00:00,soak,30,answer_overlap,11,15016.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.748163+00:00,soak,30,answer_overlap,29,15015.79,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.782320+00:00,soak,30,answer_overlap,20,15016.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.846141+00:00,soak,30,login,11,120.76,200,
+2026-12-18T22:47:05.882838+00:00,soak,30,exams,11,36.58,200,
+2026-12-18T22:47:05.887439+00:00,soak,30,login,14,171.81,200,
+2026-12-18T22:47:05.891019+00:00,soak,30,answer_overlap,1,15019.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.898945+00:00,soak,30,answer_overlap,26,15017.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.907174+00:00,soak,30,login,29,158.9,200,
+2026-12-18T22:47:05.908976+00:00,soak,30,answer_overlap,4,15015.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.919997+00:00,soak,30,answer_overlap,23,15022.24,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.923173+00:00,soak,30,answer_overlap,17,15017.62,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.932932+00:00,soak,30,answer_overlap,5,15020.56,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.936494+00:00,soak,30,answer_overlap,8,15016.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.945105+00:00,soak,30,exams,14,57.58,200,
+2026-12-18T22:47:05.958687+00:00,soak,30,answer_overlap,2,15032.16,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.975765+00:00,soak,30,answer_overlap,7,15027.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:05.978989+00:00,soak,30,exams,29,71.71,200,
+2026-12-18T22:47:05.998451+00:00,soak,30,login,20,216.06,200,
+2026-12-18T22:47:06.021682+00:00,soak,30,exams,20,23.14,200,
+2026-12-18T22:47:06.046839+00:00,soak,30,answer_overlap,3,15020.34,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.052915+00:00,soak,30,login,1,161.81,200,
+2026-12-18T22:47:06.073267+00:00,soak,30,login,2,114.47,200,
+2026-12-18T22:47:06.082965+00:00,soak,30,answer_overlap,25,15022.55,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.091880+00:00,soak,30,login,17,168.59,200,
+2026-12-18T22:47:06.097844+00:00,soak,30,login,7,121.99,200,
+2026-12-18T22:47:06.099495+00:00,soak,30,answer_overlap,28,15022.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.101683+00:00,soak,30,answer_overlap,19,15026.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.104160+00:00,soak,30,answer_overlap,0,15030.09,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.107030+00:00,soak,30,exams,1,54.04,200,
+2026-12-18T22:47:06.108998+00:00,soak,30,answer_overlap,22,15023.6,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.113102+00:00,soak,30,login,4,204.05,200,
+2026-12-18T22:47:06.130899+00:00,soak,30,exams,2,57.54,200,
+2026-12-18T22:47:06.135784+00:00,soak,30,answer_overlap,27,15020.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.138334+00:00,soak,30,exams,4,25.16,200,
+2026-12-18T22:47:06.142764+00:00,soak,30,exams,7,44.83,200,
+2026-12-18T22:47:06.144491+00:00,soak,30,exams,17,52.52,200,
+2026-12-18T22:47:06.146835+00:00,soak,30,answer_overlap,13,15019.4,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.155312+00:00,soak,30,login,26,256.27,200,
+2026-12-18T22:47:06.168472+00:00,soak,30,login,23,248.4,200,
+2026-12-18T22:47:06.171574+00:00,soak,30,exams,26,16.2,200,
+2026-12-18T22:47:06.175734+00:00,soak,30,login,3,128.8,200,
+2026-12-18T22:47:06.183607+00:00,soak,30,answer_overlap,21,15023.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.187742+00:00,soak,30,answer_overlap,9,15017.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.196189+00:00,soak,30,exams,23,27.65,200,
+2026-12-18T22:47:06.204976+00:00,soak,30,exams,3,29.18,200,
+2026-12-18T22:47:06.222836+00:00,soak,30,answer_overlap,16,15016.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.225959+00:00,soak,30,login,5,292.96,200,
+2026-12-18T22:47:06.227292+00:00,soak,30,login,25,144.25,200,
+2026-12-18T22:47:06.228722+00:00,soak,30,login,8,292.13,200,
+2026-12-18T22:47:06.245182+00:00,soak,30,login,0,140.94,200,
+2026-12-18T22:47:06.246727+00:00,soak,30,exams,5,20.72,200,
+2026-12-18T22:47:06.248651+00:00,soak,30,login,19,146.89,200,
+2026-12-18T22:47:06.250301+00:00,soak,30,exams,25,22.96,200,
+2026-12-18T22:47:06.251959+00:00,soak,30,answer_overlap,18,15019.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.257384+00:00,soak,30,answer_overlap,10,15016.16,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.261110+00:00,soak,30,exams,8,32.33,200,
+2026-12-18T22:47:06.264334+00:00,soak,30,login,27,128.47,200,
+2026-12-18T22:47:06.270942+00:00,soak,30,exams,0,25.7,200,
+2026-12-18T22:47:06.283986+00:00,soak,30,login,22,174.9,200,
+2026-12-18T22:47:06.288892+00:00,soak,30,exams,19,40.18,200,
+2026-12-18T22:47:06.291920+00:00,soak,30,answer_overlap,6,15028.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.301423+00:00,soak,30,login,28,201.85,200,
+2026-12-18T22:47:06.302594+00:00,soak,30,exams,27,36.94,200,
+2026-12-18T22:47:06.303666+00:00,soak,30,answer_overlap,24,15023.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.307634+00:00,soak,30,answer_overlap,12,15018.77,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.314243+00:00,soak,30,login,9,126.44,200,
+2026-12-18T22:47:06.319839+00:00,soak,30,answer_overlap,15,15018.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:06.353319+00:00,soak,30,exams,28,51.82,200,
+2026-12-18T22:47:06.357266+00:00,soak,30,exams,9,42.96,200,
+2026-12-18T22:47:06.359695+00:00,soak,30,exams,22,75.64,200,
+2026-12-18T22:47:06.367273+00:00,soak,30,login,16,144.37,200,
+2026-12-18T22:47:06.374131+00:00,soak,30,login,18,122.11,200,
+2026-12-18T22:47:06.392405+00:00,soak,30,login,6,100.41,200,
+2026-12-18T22:47:06.406846+00:00,soak,30,login,10,149.36,200,
+2026-12-18T22:47:06.412064+00:00,soak,30,login,13,265.16,200,
+2026-12-18T22:47:06.415576+00:00,soak,30,exams,16,48.25,200,
+2026-12-18T22:47:06.421438+00:00,soak,30,exams,18,47.24,200,
+2026-12-18T22:47:06.423530+00:00,soak,30,exams,6,31.03,200,
+2026-12-18T22:47:06.425984+00:00,soak,30,login,24,122.27,200,
+2026-12-18T22:47:06.430433+00:00,soak,30,exams,13,18.3,200,
+2026-12-18T22:47:06.433847+00:00,soak,30,exams,10,26.92,200,
+2026-12-18T22:47:06.458800+00:00,soak,30,login,15,138.86,200,
+2026-12-18T22:47:06.466066+00:00,soak,30,login,21,282.38,200,
+2026-12-18T22:47:06.472132+00:00,soak,30,exams,24,45.81,200,
+2026-12-18T22:47:06.475256+00:00,soak,30,login,12,167.52,200,
+2026-12-18T22:47:06.506811+00:00,soak,30,exams,15,47.89,200,
+2026-12-18T22:47:06.516562+00:00,soak,30,exams,21,50.34,200,
+2026-12-18T22:47:06.519299+00:00,soak,30,exams,12,43.98,200,
+2026-12-18T22:47:20.908974+00:00,soak,30,answer_overlap,11,15026.04,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:20.972995+00:00,soak,30,answer_overlap,14,15027.82,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:20.994806+00:00,soak,30,answer_overlap,29,15015.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.039023+00:00,soak,30,answer_overlap,20,15017.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.075666+00:00,soak,30,login,11,166.59,200,
+2026-12-18T22:47:21.104816+00:00,soak,30,login,14,131.74,200,
+2026-12-18T22:47:21.109784+00:00,soak,30,login,29,114.9,200,
+2026-12-18T22:47:21.112378+00:00,soak,30,exams,11,36.63,200,
+2026-12-18T22:47:21.128879+00:00,soak,30,answer_overlap,1,15021.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.151772+00:00,soak,30,answer_overlap,2,15020.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.155648+00:00,soak,30,answer_overlap,4,15017.26,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.160610+00:00,soak,30,exams,29,50.75,200,
+2026-12-18T22:47:21.162893+00:00,soak,30,answer_overlap,7,15020.06,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.164933+00:00,soak,30,exams,14,60.04,200,
+2026-12-18T22:47:21.165369+00:00,soak,30,answer_overlap,17,15020.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.187984+00:00,soak,30,answer_overlap,26,15016.36,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.211995+00:00,soak,30,answer_overlap,23,15015.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.213988+00:00,soak,30,login,20,174.88,200,
+2026-12-18T22:47:21.222320+00:00,soak,30,answer_overlap,3,15017.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.259240+00:00,soak,30,exams,20,45.18,200,
+2026-12-18T22:47:21.263657+00:00,soak,30,answer_overlap,5,15016.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.269995+00:00,soak,30,answer_overlap,25,15019.64,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.278280+00:00,soak,30,answer_overlap,8,15017.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.284833+00:00,soak,30,login,2,132.95,200,
+2026-12-18T22:47:21.286889+00:00,soak,30,login,4,131.16,200,
+2026-12-18T22:47:21.289613+00:00,soak,30,answer_overlap,0,15018.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.307017+00:00,soak,30,answer_overlap,19,15018.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.320350+00:00,soak,30,answer_overlap,27,15017.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.337277+00:00,soak,30,login,7,174.3,200,
+2026-12-18T22:47:21.351624+00:00,soak,30,exams,4,64.67,200,
+2026-12-18T22:47:21.355713+00:00,soak,30,exams,2,70.81,200,
+2026-12-18T22:47:21.372721+00:00,soak,30,answer_overlap,9,15015.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.377824+00:00,soak,30,answer_overlap,22,15018.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.380726+00:00,soak,30,answer_overlap,28,15027.35,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.393550+00:00,soak,30,login,1,264.6,200,
+2026-12-18T22:47:21.407465+00:00,soak,30,exams,7,70.12,200,
+2026-12-18T22:47:21.410253+00:00,soak,30,login,17,244.85,200,
+2026-12-18T22:47:21.432916+00:00,soak,30,answer_overlap,16,15017.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.436397+00:00,soak,30,exams,1,42.8,200,
+2026-12-18T22:47:21.440342+00:00,soak,30,answer_overlap,18,15018.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.442449+00:00,soak,30,answer_overlap,6,15018.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.444241+00:00,soak,30,login,0,154.53,200,
+2026-12-18T22:47:21.448521+00:00,soak,30,login,25,178.44,200,
+2026-12-18T22:47:21.451798+00:00,soak,30,answer_overlap,13,15021.3,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.464439+00:00,soak,30,login,19,156.9,200,
+2026-12-18T22:47:21.466097+00:00,soak,30,login,5,202.36,200,
+2026-12-18T22:47:21.466691+00:00,soak,30,exams,17,56.38,200,
+2026-12-18T22:47:21.471436+00:00,soak,30,answer_overlap,10,15037.53,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.474788+00:00,soak,30,login,8,196.41,200,
+2026-12-18T22:47:21.483372+00:00,soak,30,exams,25,34.78,200,
+2026-12-18T22:47:21.490610+00:00,soak,30,answer_overlap,24,15018.4,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.499656+00:00,soak,30,exams,19,35.1,200,
+2026-12-18T22:47:21.515560+00:00,soak,30,login,26,326.16,200,
+2026-12-18T22:47:21.516618+00:00,soak,30,login,27,196.19,200,
+2026-12-18T22:47:21.518649+00:00,soak,30,exams,0,74.33,200,
+2026-12-18T22:47:21.521395+00:00,soak,30,exams,5,55.23,200,
+2026-12-18T22:47:21.523833+00:00,soak,30,answer_overlap,15,15016.94,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.533925+00:00,soak,30,answer_overlap,21,15017.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.538441+00:00,soak,30,answer_overlap,12,15019.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:21.539258+00:00,soak,30,exams,8,64.4,200,
+2026-12-18T22:47:21.553648+00:00,soak,30,exams,26,37.98,200,
+2026-12-18T22:47:21.573595+00:00,soak,30,login,23,361.5,200,
+2026-12-18T22:47:21.578717+00:00,soak,30,login,3,356.32,200,
+2026-12-18T22:47:21.602007+00:00,soak,30,exams,27,85.33,200,
+2026-12-18T22:47:21.613857+00:00,soak,30,login,18,173.45,200,
+2026-12-18T22:47:21.615996+00:00,soak,30,exams,23,42.33,200,
+2026-12-18T22:47:21.624681+00:00,soak,30,login,6,182.13,200,
+2026-12-18T22:47:21.634228+00:00,soak,30,login,28,253.45,200,
+2026-12-18T22:47:21.638848+00:00,soak,30,login,16,205.87,200,
+2026-12-18T22:47:21.656445+00:00,soak,30,login,22,278.56,200,
+2026-12-18T22:47:21.659300+00:00,soak,30,exams,3,80.52,200,
+2026-12-18T22:47:21.672392+00:00,soak,30,login,9,299.62,200,
+2026-12-18T22:47:21.676288+00:00,soak,30,exams,18,62.37,200,
+2026-12-18T22:47:21.697659+00:00,soak,30,login,10,226.12,200,
+2026-12-18T22:47:21.704983+00:00,soak,30,exams,6,80.24,200,
+2026-12-18T22:47:21.708078+00:00,soak,30,exams,28,73.79,200,
+2026-12-18T22:47:21.713349+00:00,soak,30,login,15,189.44,200,
+2026-12-18T22:47:21.721917+00:00,soak,30,exams,16,83.01,200,
+2026-12-18T22:47:21.723737+00:00,soak,30,exams,22,67.2,200,
+2026-12-18T22:47:21.724745+00:00,soak,30,exams,9,52.28,200,
+2026-12-18T22:47:21.760158+00:00,soak,30,exams,10,62.41,200,
+2026-12-18T22:47:21.774044+00:00,soak,30,exams,15,60.63,200,
+2026-12-18T22:47:21.774778+00:00,soak,30,login,13,322.91,200,
+2026-12-18T22:47:21.799753+00:00,soak,30,login,21,265.72,200,
+2026-12-18T22:47:21.802700+00:00,soak,30,exams,13,27.85,200,
+2026-12-18T22:47:21.809724+00:00,soak,30,login,24,319.04,200,
+2026-12-18T22:47:21.817321+00:00,soak,30,login,12,278.81,200,
+2026-12-18T22:47:21.826130+00:00,soak,30,exams,21,26.31,200,
+2026-12-18T22:47:21.852773+00:00,soak,30,exams,24,42.97,200,
+2026-12-18T22:47:21.861124+00:00,soak,30,exams,12,43.74,200,
+2026-12-18T22:47:36.138114+00:00,soak,30,answer_overlap,11,15025.66,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.178048+00:00,soak,30,answer_overlap,29,15017.37,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.187983+00:00,soak,30,answer_overlap,14,15022.98,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.277787+00:00,soak,30,answer_overlap,20,15018.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.298053+00:00,soak,30,login,11,159.83,200,
+2026-12-18T22:47:36.320686+00:00,soak,30,exams,11,22.54,200,
+2026-12-18T22:47:36.340487+00:00,soak,30,login,14,152.42,200,
+2026-12-18T22:47:36.370833+00:00,soak,30,login,29,192.67,200,
+2026-12-18T22:47:36.372257+00:00,soak,30,answer_overlap,4,15020.57,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.373806+00:00,soak,30,answer_overlap,2,15018.04,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.376765+00:00,soak,30,exams,14,36.19,200,
+2026-12-18T22:47:36.414474+00:00,soak,30,exams,29,43.56,200,
+2026-12-18T22:47:36.420254+00:00,soak,30,login,20,142.34,200,
+2026-12-18T22:47:36.422913+00:00,soak,30,answer_overlap,7,15015.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.451418+00:00,soak,30,exams,20,31.08,200,
+2026-12-18T22:47:36.466076+00:00,soak,30,answer_overlap,1,15029.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.493992+00:00,soak,30,answer_overlap,17,15027.26,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.502967+00:00,soak,30,answer_overlap,25,15019.53,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.522113+00:00,soak,30,answer_overlap,19,15022.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.535626+00:00,soak,30,login,7,112.63,200,
+2026-12-18T22:47:36.537219+00:00,soak,30,answer_overlap,0,15018.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.543255+00:00,soak,30,answer_overlap,5,15021.79,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.546738+00:00,soak,30,login,4,174.38,200,
+2026-12-18T22:47:36.556157+00:00,soak,30,answer_overlap,8,15016.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.570915+00:00,soak,30,answer_overlap,26,15017.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.581806+00:00,soak,30,exams,4,34.96,200,
+2026-12-18T22:47:36.584766+00:00,soak,30,exams,7,49.05,200,
+2026-12-18T22:47:36.611894+00:00,soak,30,login,2,237.95,200,
+2026-12-18T22:47:36.621036+00:00,soak,30,answer_overlap,27,15018.94,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.634826+00:00,soak,30,answer_overlap,23,15018.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.653454+00:00,soak,30,exams,2,41.45,200,
+2026-12-18T22:47:36.660724+00:00,soak,30,login,1,194.52,200,
+2026-12-18T22:47:36.677159+00:00,soak,30,answer_overlap,3,15017.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.698145+00:00,soak,30,answer_overlap,18,15021.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.713555+00:00,soak,30,exams,1,52.75,200,
+2026-12-18T22:47:36.718314+00:00,soak,30,login,26,147.3,200,
+2026-12-18T22:47:36.723968+00:00,soak,30,answer_overlap,28,15015.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.727323+00:00,soak,30,login,5,183.99,200,
+2026-12-18T22:47:36.727910+00:00,soak,30,answer_overlap,6,15022.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.737255+00:00,soak,30,login,17,243.18,200,
+2026-12-18T22:47:36.738990+00:00,soak,30,login,0,201.71,200,
+2026-12-18T22:47:36.748844+00:00,soak,30,answer_overlap,16,15026.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.750398+00:00,soak,30,answer_overlap,9,15025.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.752905+00:00,soak,30,login,25,249.85,200,
+2026-12-18T22:47:36.759435+00:00,soak,30,exams,26,41.04,200,
+2026-12-18T22:47:36.760777+00:00,soak,30,answer_overlap,22,15036.99,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.762439+00:00,soak,30,exams,5,35.04,200,
+2026-12-18T22:47:36.771323+00:00,soak,30,login,23,136.43,200,
+2026-12-18T22:47:36.776684+00:00,soak,30,login,19,254.5,200,
+2026-12-18T22:47:36.781733+00:00,soak,30,answer_overlap,10,15021.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.784719+00:00,soak,30,exams,17,47.42,200,
+2026-12-18T22:47:36.797214+00:00,soak,30,answer_overlap,15,15023.1,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.799026+00:00,soak,30,exams,0,59.99,200,
+2026-12-18T22:47:36.813388+00:00,soak,30,exams,23,41.99,200,
+2026-12-18T22:47:36.822782+00:00,soak,30,answer_overlap,13,15020.01,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.824897+00:00,soak,30,exams,19,48.16,200,
+2026-12-18T22:47:36.833590+00:00,soak,30,login,8,277.35,200,
+2026-12-18T22:47:36.835221+00:00,soak,30,exams,25,82.25,200,
+2026-12-18T22:47:36.843989+00:00,soak,30,answer_overlap,21,15017.79,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.846254+00:00,soak,30,login,6,118.14,200,
+2026-12-18T22:47:36.856176+00:00,soak,30,login,27,235.07,200,
+2026-12-18T22:47:36.867806+00:00,soak,30,login,3,190.57,200,
+2026-12-18T22:47:36.869084+00:00,soak,30,login,18,170.86,200,
+2026-12-18T22:47:36.869921+00:00,soak,30,login,28,145.91,200,
+2026-12-18T22:47:36.876185+00:00,soak,30,answer_overlap,24,15023.34,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.879600+00:00,soak,30,answer_overlap,12,15018.43,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:36.885618+00:00,soak,30,exams,8,51.97,200,
+2026-12-18T22:47:36.897179+00:00,soak,30,exams,6,50.85,200,
+2026-12-18T22:47:36.904360+00:00,soak,30,exams,27,48.1,200,
+2026-12-18T22:47:36.906431+00:00,soak,30,exams,3,38.57,200,
+2026-12-18T22:47:36.913751+00:00,soak,30,exams,28,43.76,200,
+2026-12-18T22:47:36.917072+00:00,soak,30,login,22,156.24,200,
+2026-12-18T22:47:36.919091+00:00,soak,30,login,9,168.64,200,
+2026-12-18T22:47:36.937300+00:00,soak,30,login,15,140.03,200,
+2026-12-18T22:47:36.952563+00:00,soak,30,exams,18,83.44,200,
+2026-12-18T22:47:36.956851+00:00,soak,30,login,13,134.0,200,
+2026-12-18T22:47:36.964666+00:00,soak,30,exams,9,45.51,200,
+2026-12-18T22:47:36.978169+00:00,soak,30,exams,22,61.01,200,
+2026-12-18T22:47:36.987791+00:00,soak,30,exams,15,50.43,200,
+2026-12-18T22:47:37.001677+00:00,soak,30,login,12,122.01,200,
+2026-12-18T22:47:37.005468+00:00,soak,30,exams,13,48.52,200,
+2026-12-18T22:47:37.020455+00:00,soak,30,login,24,144.2,200,
+2026-12-18T22:47:37.027246+00:00,soak,30,login,21,183.17,200,
+2026-12-18T22:47:37.040650+00:00,soak,30,exams,12,38.91,200,
+2026-12-18T22:47:37.045381+00:00,soak,30,login,10,263.56,200,
+2026-12-18T22:47:37.058538+00:00,soak,30,exams,24,37.95,200,
+2026-12-18T22:47:37.060363+00:00,soak,30,exams,21,33.01,200,
+2026-12-18T22:47:37.084665+00:00,soak,30,exams,10,39.16,200,
+2026-12-18T22:47:37.090860+00:00,soak,30,login,16,341.95,200,
+2026-12-18T22:47:37.129747+00:00,soak,30,exams,16,38.78,200,
+2026-12-18T22:47:51.338522+00:00,soak,30,answer_overlap,11,15017.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.394316+00:00,soak,30,answer_overlap,14,15017.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.437004+00:00,soak,30,answer_overlap,29,15022.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.455199+00:00,soak,30,login,11,116.58,200,
+2026-12-18T22:47:51.468356+00:00,soak,30,answer_overlap,20,15016.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.484347+00:00,soak,30,exams,11,29.08,200,
+2026-12-18T22:47:51.509371+00:00,soak,30,login,14,114.93,200,
+2026-12-18T22:47:51.543933+00:00,soak,30,exams,14,34.45,200,
+2026-12-18T22:47:51.587753+00:00,soak,30,login,20,119.32,200,
+2026-12-18T22:47:51.589188+00:00,soak,30,login,29,152.08,200,
+2026-12-18T22:47:51.604449+00:00,soak,30,answer_overlap,7,15019.56,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.606721+00:00,soak,30,answer_overlap,4,15024.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.616129+00:00,soak,30,exams,20,28.29,200,
+2026-12-18T22:47:51.623848+00:00,soak,30,exams,29,34.55,200,
+2026-12-18T22:47:51.678080+00:00,soak,30,answer_overlap,2,15022.43,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.721756+00:00,soak,30,login,7,117.19,200,
+2026-12-18T22:47:51.738014+00:00,soak,30,answer_overlap,1,15024.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.765191+00:00,soak,30,exams,7,43.33,200,
+2026-12-18T22:47:51.776629+00:00,soak,30,login,4,169.82,200,
+2026-12-18T22:47:51.779027+00:00,soak,30,answer_overlap,5,15016.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.782653+00:00,soak,30,answer_overlap,26,15023.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.804749+00:00,soak,30,answer_overlap,17,15019.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.810297+00:00,soak,30,login,2,132.13,200,
+2026-12-18T22:47:51.816567+00:00,soak,30,answer_overlap,0,15017.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.837292+00:00,soak,30,answer_overlap,23,15023.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.847673+00:00,soak,30,answer_overlap,19,15022.71,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.852318+00:00,soak,30,exams,2,41.96,200,
+2026-12-18T22:47:51.858368+00:00,soak,30,login,1,120.25,200,
+2026-12-18T22:47:51.861237+00:00,soak,30,exams,4,84.5,200,
+2026-12-18T22:47:51.864282+00:00,soak,30,answer_overlap,25,15028.99,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.900419+00:00,soak,30,exams,1,41.97,200,
+2026-12-18T22:47:51.902179+00:00,soak,30,answer_overlap,8,15016.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.922851+00:00,soak,30,answer_overlap,27,15018.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.926080+00:00,soak,30,answer_overlap,6,15027.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.929883+00:00,soak,30,answer_overlap,3,15023.4,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.933342+00:00,soak,30,answer_overlap,28,15019.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.957299+00:00,soak,30,login,0,140.64,200,
+2026-12-18T22:47:51.970031+00:00,soak,30,login,26,187.28,200,
+2026-12-18T22:47:51.972830+00:00,soak,30,answer_overlap,18,15020.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.981580+00:00,soak,30,answer_overlap,9,15016.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.993995+00:00,soak,30,answer_overlap,22,15015.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:51.998432+00:00,soak,30,login,5,219.31,200,
+2026-12-18T22:47:52.000454+00:00,soak,30,login,17,195.62,200,
+2026-12-18T22:47:52.003989+00:00,soak,30,answer_overlap,15,15016.13,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.013913+00:00,soak,30,exams,0,56.52,200,
+2026-12-18T22:47:52.022857+00:00,soak,30,login,25,158.48,200,
+2026-12-18T22:47:52.024699+00:00,soak,30,login,23,187.29,200,
+2026-12-18T22:47:52.029858+00:00,soak,30,answer_overlap,13,15024.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.032401+00:00,soak,30,exams,26,62.29,200,
+2026-12-18T22:47:52.042022+00:00,soak,30,login,19,194.26,200,
+2026-12-18T22:47:52.049469+00:00,soak,30,exams,17,48.74,200,
+2026-12-18T22:47:52.056863+00:00,soak,30,exams,5,58.37,200,
+2026-12-18T22:47:52.058365+00:00,soak,30,answer_overlap,12,15017.65,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.069058+00:00,soak,30,exams,25,46.13,200,
+2026-12-18T22:47:52.074181+00:00,soak,30,login,8,171.96,200,
+2026-12-18T22:47:52.077118+00:00,soak,30,exams,19,35.01,200,
+2026-12-18T22:47:52.080288+00:00,soak,30,answer_overlap,24,15021.68,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.084762+00:00,soak,30,answer_overlap,21,15024.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.089251+00:00,soak,30,exams,23,64.47,200,
+2026-12-18T22:47:52.095311+00:00,soak,30,login,27,172.4,200,
+2026-12-18T22:47:52.106925+00:00,soak,30,answer_overlap,10,15022.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.147745+00:00,soak,30,answer_overlap,16,15017.9,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:47:52.150468+00:00,soak,30,login,6,224.32,200,
+2026-12-18T22:47:52.151422+00:00,soak,30,login,15,147.36,200,
+2026-12-18T22:47:52.153406+00:00,soak,30,exams,8,79.14,200,
+2026-12-18T22:47:52.163706+00:00,soak,30,login,13,133.77,200,
+2026-12-18T22:47:52.173605+00:00,soak,30,login,9,189.94,200,
+2026-12-18T22:47:52.192089+00:00,soak,30,exams,27,96.69,200,
+2026-12-18T22:47:52.200432+00:00,soak,30,exams,15,48.95,200,
+2026-12-18T22:47:52.206688+00:00,soak,30,login,28,273.26,200,
+2026-12-18T22:47:52.219600+00:00,soak,30,login,12,161.05,200,
+2026-12-18T22:47:52.224711+00:00,soak,30,login,18,251.72,200,
+2026-12-18T22:47:52.244249+00:00,soak,30,exams,6,93.65,200,
+2026-12-18T22:47:52.247926+00:00,soak,30,exams,13,84.15,200,
+2026-12-18T22:47:52.250280+00:00,soak,30,login,21,165.44,200,
+2026-12-18T22:47:52.253059+00:00,soak,30,login,3,323.1,200,
+2026-12-18T22:47:52.255083+00:00,soak,30,exams,9,81.41,200,
+2026-12-18T22:47:52.273149+00:00,soak,30,exams,28,65.86,200,
+2026-12-18T22:47:52.274293+00:00,soak,30,login,24,193.93,200,
+2026-12-18T22:47:52.284446+00:00,soak,30,exams,3,31.3,200,
+2026-12-18T22:47:52.286144+00:00,soak,30,exams,21,35.8,200,
+2026-12-18T22:47:52.288684+00:00,soak,30,exams,18,63.91,200,
+2026-12-18T22:47:52.290608+00:00,soak,30,exams,12,70.93,200,
+2026-12-18T22:47:52.297541+00:00,soak,30,login,22,302.95,200,
+2026-12-18T22:47:52.299534+00:00,soak,30,exams,24,25.14,200,
+2026-12-18T22:47:52.318104+00:00,soak,30,exams,22,20.5,200,
+2026-12-18T22:47:52.334417+00:00,soak,30,login,16,186.59,200,
+2026-12-18T22:47:52.359867+00:00,soak,30,login,10,252.83,200,
+2026-12-18T22:47:52.375892+00:00,soak,30,exams,16,41.4,200,
+2026-12-18T22:47:52.403775+00:00,soak,30,exams,10,43.81,200,
+2026-12-18T22:48:06.502127+00:00,soak,30,answer_overlap,11,15017.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.559980+00:00,soak,30,answer_overlap,14,15015.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.635198+00:00,soak,30,answer_overlap,20,15018.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.643594+00:00,soak,30,login,11,141.37,200,
+2026-12-18T22:48:06.647063+00:00,soak,30,answer_overlap,29,15023.13,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.674813+00:00,soak,30,exams,11,31.12,200,
+2026-12-18T22:48:06.701438+00:00,soak,30,login,14,141.37,200,
+2026-12-18T22:48:06.739555+00:00,soak,30,exams,14,37.34,200,
+2026-12-18T22:48:06.786388+00:00,soak,30,answer_overlap,7,15021.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.821249+00:00,soak,30,login,29,174.09,200,
+2026-12-18T22:48:06.836598+00:00,soak,30,login,20,201.3,200,
+2026-12-18T22:48:06.877361+00:00,soak,30,exams,20,40.67,200,
+2026-12-18T22:48:06.877634+00:00,soak,30,exams,29,56.29,200,
+2026-12-18T22:48:06.882877+00:00,soak,30,answer_overlap,2,15030.49,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.887934+00:00,soak,30,answer_overlap,4,15026.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.916845+00:00,soak,30,answer_overlap,1,15016.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:06.928174+00:00,soak,30,login,7,141.7,200,
+2026-12-18T22:48:06.957467+00:00,soak,30,exams,7,29.19,200,
+2026-12-18T22:48:07.031075+00:00,soak,30,answer_overlap,0,15017.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.037655+00:00,soak,30,login,1,120.71,200,
+2026-12-18T22:48:07.048976+00:00,soak,30,answer_overlap,26,15016.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.061916+00:00,soak,30,login,2,178.71,200,
+2026-12-18T22:48:07.066078+00:00,soak,30,answer_overlap,17,15016.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.075093+00:00,soak,30,answer_overlap,5,15018.17,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.102427+00:00,soak,30,answer_overlap,19,15025.22,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.105924+00:00,soak,30,answer_overlap,25,15036.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.107451+00:00,soak,30,answer_overlap,23,15018.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.108862+00:00,soak,30,exams,1,71.13,200,
+2026-12-18T22:48:07.118541+00:00,soak,30,login,4,230.5,200,
+2026-12-18T22:48:07.133991+00:00,soak,30,exams,2,71.97,200,
+2026-12-18T22:48:07.151758+00:00,soak,30,exams,4,33.14,200,
+2026-12-18T22:48:07.172110+00:00,soak,30,answer_overlap,8,15018.64,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.196920+00:00,soak,30,login,26,147.83,200,
+2026-12-18T22:48:07.209863+00:00,soak,30,answer_overlap,27,15017.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.220886+00:00,soak,30,answer_overlap,15,15020.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.228451+00:00,soak,30,login,0,197.29,200,
+2026-12-18T22:48:07.235422+00:00,soak,30,login,5,160.24,200,
+2026-12-18T22:48:07.236694+00:00,soak,30,exams,26,39.69,200,
+2026-12-18T22:48:07.246805+00:00,soak,30,login,17,180.61,200,
+2026-12-18T22:48:07.260936+00:00,soak,30,answer_overlap,6,15016.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.264109+00:00,soak,30,login,19,161.6,200,
+2026-12-18T22:48:07.271072+00:00,soak,30,exams,0,42.52,200,
+2026-12-18T22:48:07.273274+00:00,soak,30,answer_overlap,13,15025.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.274911+00:00,soak,30,answer_overlap,9,15019.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.285337+00:00,soak,30,exams,5,49.84,200,
+2026-12-18T22:48:07.294709+00:00,soak,30,exams,17,47.83,200,
+2026-12-18T22:48:07.298577+00:00,soak,30,answer_overlap,28,15025.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.303926+00:00,soak,30,login,23,196.35,200,
+2026-12-18T22:48:07.304687+00:00,soak,30,answer_overlap,3,15020.15,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.306032+00:00,soak,30,answer_overlap,21,15019.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.307742+00:00,soak,30,answer_overlap,12,15017.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.315436+00:00,soak,30,exams,19,51.25,200,
+2026-12-18T22:48:07.315851+00:00,soak,30,answer_overlap,18,15027.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.318054+00:00,soak,30,login,25,212.06,200,
+2026-12-18T22:48:07.321473+00:00,soak,30,answer_overlap,24,15021.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.332154+00:00,soak,30,login,8,159.94,200,
+2026-12-18T22:48:07.335921+00:00,soak,30,answer_overlap,22,15017.74,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.340229+00:00,soak,30,login,27,130.3,200,
+2026-12-18T22:48:07.350461+00:00,soak,30,exams,23,46.47,200,
+2026-12-18T22:48:07.365351+00:00,soak,30,exams,25,47.22,200,
+2026-12-18T22:48:07.376898+00:00,soak,30,exams,27,36.61,200,
+2026-12-18T22:48:07.390650+00:00,soak,30,exams,8,58.44,200,
+2026-12-18T22:48:07.393959+00:00,soak,30,answer_overlap,16,15017.98,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.413737+00:00,soak,30,login,15,192.75,200,
+2026-12-18T22:48:07.416167+00:00,soak,30,login,13,142.81,200,
+2026-12-18T22:48:07.417747+00:00,soak,30,login,28,119.11,200,
+2026-12-18T22:48:07.424039+00:00,soak,30,answer_overlap,10,15020.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:07.461374+00:00,soak,30,login,21,155.28,200,
+2026-12-18T22:48:07.464527+00:00,soak,30,exams,13,48.26,200,
+2026-12-18T22:48:07.472628+00:00,soak,30,exams,15,58.8,200,
+2026-12-18T22:48:07.474279+00:00,soak,30,exams,28,56.46,200,
+2026-12-18T22:48:07.506712+00:00,soak,30,exams,21,45.26,200,
+2026-12-18T22:48:07.509465+00:00,soak,30,login,6,248.46,200,
+2026-12-18T22:48:07.515260+00:00,soak,30,login,12,207.46,200,
+2026-12-18T22:48:07.527619+00:00,soak,30,login,18,211.72,200,
+2026-12-18T22:48:07.540464+00:00,soak,30,login,9,265.48,200,
+2026-12-18T22:48:07.543673+00:00,soak,30,login,22,207.68,200,
+2026-12-18T22:48:07.550447+00:00,soak,30,login,3,245.68,200,
+2026-12-18T22:48:07.555602+00:00,soak,30,login,24,234.04,200,
+2026-12-18T22:48:07.560796+00:00,soak,30,exams,12,45.44,200,
+2026-12-18T22:48:07.563156+00:00,soak,30,exams,18,35.46,200,
+2026-12-18T22:48:07.570222+00:00,soak,30,exams,6,58.6,200,
+2026-12-18T22:48:07.572622+00:00,soak,30,exams,3,22.1,200,
+2026-12-18T22:48:07.574029+00:00,soak,30,exams,9,33.46,200,
+2026-12-18T22:48:07.596870+00:00,soak,30,login,10,172.71,200,
+2026-12-18T22:48:07.599037+00:00,soak,30,exams,22,55.29,200,
+2026-12-18T22:48:07.602762+00:00,soak,30,login,16,208.73,200,
+2026-12-18T22:48:07.616266+00:00,soak,30,exams,24,60.54,200,
+2026-12-18T22:48:07.635118+00:00,soak,30,exams,10,38.15,200,
+2026-12-18T22:48:07.654533+00:00,soak,30,exams,16,51.64,200,
+2026-12-18T22:48:21.698122+00:00,soak,30,answer_overlap,11,15023.22,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:21.762127+00:00,soak,30,answer_overlap,14,15022.45,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:21.857643+00:00,soak,30,login,11,159.43,200,
+2026-12-18T22:48:21.887433+00:00,soak,30,exams,11,29.65,200,
+2026-12-18T22:48:21.894178+00:00,soak,30,answer_overlap,29,15016.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:21.898916+00:00,soak,30,answer_overlap,20,15021.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:21.911869+00:00,soak,30,login,14,149.64,200,
+2026-12-18T22:48:21.977976+00:00,soak,30,answer_overlap,7,15020.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:21.981314+00:00,soak,30,exams,14,69.32,200,
+2026-12-18T22:48:22.024641+00:00,soak,30,login,20,125.62,200,
+2026-12-18T22:48:22.083923+00:00,soak,30,exams,20,59.19,200,
+2026-12-18T22:48:22.096865+00:00,soak,30,login,29,202.58,200,
+2026-12-18T22:48:22.126035+00:00,soak,30,answer_overlap,1,15017.08,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.132586+00:00,soak,30,login,7,154.44,200,
+2026-12-18T22:48:22.137778+00:00,soak,30,exams,29,40.81,200,
+2026-12-18T22:48:22.153344+00:00,soak,30,answer_overlap,2,15019.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.167527+00:00,soak,30,exams,7,34.8,200,
+2026-12-18T22:48:22.169085+00:00,soak,30,answer_overlap,4,15017.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.254092+00:00,soak,30,answer_overlap,26,15017.35,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.290944+00:00,soak,30,answer_overlap,0,15019.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.308811+00:00,soak,30,answer_overlap,5,15023.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.316688+00:00,soak,30,login,2,163.25,200,
+2026-12-18T22:48:22.318581+00:00,soak,30,answer_overlap,17,15023.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.336286+00:00,soak,30,login,1,210.15,200,
+2026-12-18T22:48:22.338884+00:00,soak,30,answer_overlap,19,15023.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.355738+00:00,soak,30,login,4,186.48,200,
+2026-12-18T22:48:22.368954+00:00,soak,30,answer_overlap,23,15018.4,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.378394+00:00,soak,30,exams,2,61.64,200,
+2026-12-18T22:48:22.385887+00:00,soak,30,answer_overlap,25,15020.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.392968+00:00,soak,30,answer_overlap,27,15016.01,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.394899+00:00,soak,30,exams,4,39.05,200,
+2026-12-18T22:48:22.398584+00:00,soak,30,login,26,144.41,200,
+2026-12-18T22:48:22.414953+00:00,soak,30,answer_overlap,8,15024.24,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.425815+00:00,soak,30,exams,1,89.46,200,
+2026-12-18T22:48:22.429401+00:00,soak,30,login,0,138.37,200,
+2026-12-18T22:48:22.446227+00:00,soak,30,exams,26,47.58,200,
+2026-12-18T22:48:22.448560+00:00,soak,30,login,17,129.85,200,
+2026-12-18T22:48:22.469018+00:00,soak,30,exams,17,20.38,200,
+2026-12-18T22:48:22.473066+00:00,soak,30,exams,0,43.59,200,
+2026-12-18T22:48:22.480872+00:00,soak,30,answer_overlap,13,15016.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.489886+00:00,soak,30,answer_overlap,15,15017.17,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.494150+00:00,soak,30,answer_overlap,28,15019.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.498914+00:00,soak,30,login,23,129.88,200,
+2026-12-18T22:48:22.501095+00:00,soak,30,login,5,192.2,200,
+2026-12-18T22:48:22.526978+00:00,soak,30,answer_overlap,21,15020.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.536794+00:00,soak,30,exams,23,37.8,200,
+2026-12-18T22:48:22.541721+00:00,soak,30,exams,5,40.54,200,
+2026-12-18T22:48:22.555781+00:00,soak,30,login,25,169.72,200,
+2026-12-18T22:48:22.584999+00:00,soak,30,login,19,246.04,200,
+2026-12-18T22:48:22.588109+00:00,soak,30,answer_overlap,12,15027.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.590592+00:00,soak,30,answer_overlap,6,15020.31,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.591960+00:00,soak,30,answer_overlap,18,15028.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.593843+00:00,soak,30,answer_overlap,9,15019.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.598031+00:00,soak,30,answer_overlap,3,15025.34,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.617454+00:00,soak,30,exams,25,61.61,200,
+2026-12-18T22:48:22.621975+00:00,soak,30,answer_overlap,22,15022.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.635266+00:00,soak,30,exams,19,50.19,200,
+2026-12-18T22:48:22.636829+00:00,soak,30,answer_overlap,24,15020.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.644062+00:00,soak,30,login,8,229.05,200,
+2026-12-18T22:48:22.654396+00:00,soak,30,answer_overlap,10,15019.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.662406+00:00,soak,30,login,15,172.43,200,
+2026-12-18T22:48:22.676635+00:00,soak,30,answer_overlap,16,15022.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:22.684988+00:00,soak,30,login,27,291.94,200,
+2026-12-18T22:48:22.696329+00:00,soak,30,exams,15,33.85,200,
+2026-12-18T22:48:22.719126+00:00,soak,30,login,13,238.17,200,
+2026-12-18T22:48:22.737957+00:00,soak,30,exams,27,52.88,200,
+2026-12-18T22:48:22.742016+00:00,soak,30,exams,8,97.9,200,
+2026-12-18T22:48:22.752591+00:00,soak,30,login,28,258.37,200,
+2026-12-18T22:48:22.777051+00:00,soak,30,exams,13,57.84,200,
+2026-12-18T22:48:22.784608+00:00,soak,30,exams,28,31.96,200,
+2026-12-18T22:48:22.814885+00:00,soak,30,login,21,287.83,200,
+2026-12-18T22:48:22.819065+00:00,soak,30,login,24,182.16,200,
+2026-12-18T22:48:22.826618+00:00,soak,30,exams,21,11.69,200,
+2026-12-18T22:48:22.832465+00:00,soak,30,exams,24,13.35,200,
+2026-12-18T22:48:22.850597+00:00,soak,30,login,10,195.12,200,
+2026-12-18T22:48:22.852559+00:00,soak,30,login,22,230.48,200,
+2026-12-18T22:48:22.858997+00:00,soak,30,login,3,260.9,200,
+2026-12-18T22:48:22.863059+00:00,soak,30,login,9,269.15,200,
+2026-12-18T22:48:22.868894+00:00,soak,30,login,18,276.87,200,
+2026-12-18T22:48:22.881433+00:00,soak,30,login,12,293.19,200,
+2026-12-18T22:48:22.884896+00:00,soak,30,exams,10,34.19,200,
+2026-12-18T22:48:22.886491+00:00,soak,30,exams,22,33.83,200,
+2026-12-18T22:48:22.899884+00:00,soak,30,login,16,223.14,200,
+2026-12-18T22:48:22.916867+00:00,soak,30,exams,18,47.91,200,
+2026-12-18T22:48:22.928602+00:00,soak,30,exams,12,47.04,200,
+2026-12-18T22:48:22.932903+00:00,soak,30,exams,3,73.82,200,
+2026-12-18T22:48:22.937754+00:00,soak,30,exams,9,74.62,200,
+2026-12-18T22:48:22.946215+00:00,soak,30,login,6,355.5,200,
+2026-12-18T22:48:22.948371+00:00,soak,30,exams,16,48.38,200,
+2026-12-18T22:48:23.005875+00:00,soak,30,exams,6,59.53,200,
+2026-12-18T22:48:36.905387+00:00,soak,30,answer_overlap,11,15017.82,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.000620+00:00,soak,30,answer_overlap,14,15019.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.026664+00:00,soak,30,login,11,121.16,200,
+2026-12-18T22:48:37.070708+00:00,soak,30,exams,11,43.95,200,
+2026-12-18T22:48:37.107991+00:00,soak,30,answer_overlap,20,15023.98,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.154063+00:00,soak,30,answer_overlap,29,15016.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.191027+00:00,soak,30,answer_overlap,7,15023.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.194828+00:00,soak,30,login,14,194.09,200,
+2026-12-18T22:48:37.224289+00:00,soak,30,exams,14,29.38,200,
+2026-12-18T22:48:37.253884+00:00,soak,30,login,20,145.81,200,
+2026-12-18T22:48:37.289001+00:00,soak,30,exams,20,35.06,200,
+2026-12-18T22:48:37.339753+00:00,soak,30,login,29,185.6,200,
+2026-12-18T22:48:37.351454+00:00,soak,30,login,7,160.32,200,
+2026-12-18T22:48:37.379142+00:00,soak,30,exams,7,27.54,200,
+2026-12-18T22:48:37.390551+00:00,soak,30,exams,29,50.67,200,
+2026-12-18T22:48:37.397645+00:00,soak,30,answer_overlap,2,15019.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.412089+00:00,soak,30,answer_overlap,4,15017.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.443154+00:00,soak,30,answer_overlap,1,15017.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.467022+00:00,soak,30,answer_overlap,26,15020.72,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.486297+00:00,soak,30,answer_overlap,17,15017.22,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.490083+00:00,soak,30,answer_overlap,0,15016.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.517605+00:00,soak,30,login,2,119.87,200,
+2026-12-18T22:48:37.533068+00:00,soak,30,exams,2,15.42,200,
+2026-12-18T22:48:37.557831+00:00,soak,30,answer_overlap,23,15020.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.563034+00:00,soak,30,answer_overlap,5,15021.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.609373+00:00,soak,30,login,26,142.22,200,
+2026-12-18T22:48:37.620715+00:00,soak,30,login,4,208.53,200,
+2026-12-18T22:48:37.633422+00:00,soak,30,login,17,147.04,200,
+2026-12-18T22:48:37.634895+00:00,soak,30,answer_overlap,25,15017.35,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.662397+00:00,soak,30,login,1,219.14,200,
+2026-12-18T22:48:37.663851+00:00,soak,30,answer_overlap,19,15028.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.665809+00:00,soak,30,exams,26,56.34,200,
+2026-12-18T22:48:37.677515+00:00,soak,30,login,0,187.28,200,
+2026-12-18T22:48:37.681274+00:00,soak,30,exams,4,60.48,200,
+2026-12-18T22:48:37.702585+00:00,soak,30,exams,17,69.02,200,
+2026-12-18T22:48:37.717221+00:00,soak,30,answer_overlap,15,15020.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.729317+00:00,soak,30,exams,1,66.84,200,
+2026-12-18T22:48:37.758039+00:00,soak,30,answer_overlap,27,15020.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.764223+00:00,soak,30,answer_overlap,8,15022.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.771703+00:00,soak,30,exams,0,94.09,200,
+2026-12-18T22:48:37.773062+00:00,soak,30,login,5,209.94,200,
+2026-12-18T22:48:37.780447+00:00,soak,30,login,25,145.48,200,
+2026-12-18T22:48:37.797020+00:00,soak,30,answer_overlap,13,15019.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.804815+00:00,soak,30,answer_overlap,28,15020.16,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.806539+00:00,soak,30,exams,25,25.99,200,
+2026-12-18T22:48:37.817483+00:00,soak,30,login,23,259.57,200,
+2026-12-18T22:48:37.823461+00:00,soak,30,exams,5,50.32,200,
+2026-12-18T22:48:37.842293+00:00,soak,30,exams,23,24.75,200,
+2026-12-18T22:48:37.846144+00:00,soak,30,answer_overlap,21,15019.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.855910+00:00,soak,30,answer_overlap,24,15021.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.876800+00:00,soak,30,login,19,212.85,200,
+2026-12-18T22:48:37.897443+00:00,soak,30,login,15,180.14,200,
+2026-12-18T22:48:37.903120+00:00,soak,30,login,27,144.96,200,
+2026-12-18T22:48:37.906861+00:00,soak,30,answer_overlap,10,15021.9,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.911363+00:00,soak,30,login,28,106.49,200,
+2026-12-18T22:48:37.913132+00:00,soak,30,exams,19,36.25,200,
+2026-12-18T22:48:37.913676+00:00,soak,30,answer_overlap,22,15027.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.933842+00:00,soak,30,login,8,169.49,200,
+2026-12-18T22:48:37.940033+00:00,soak,30,answer_overlap,18,15023.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.950022+00:00,soak,30,answer_overlap,12,15021.34,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.951760+00:00,soak,30,answer_overlap,3,15018.79,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.958996+00:00,soak,30,answer_overlap,9,15021.13,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.962205+00:00,soak,30,exams,15,64.65,200,
+2026-12-18T22:48:37.973127+00:00,soak,30,answer_overlap,16,15024.68,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:37.981424+00:00,soak,30,exams,27,78.2,200,
+2026-12-18T22:48:37.990231+00:00,soak,30,exams,28,78.79,200,
+2026-12-18T22:48:37.998843+00:00,soak,30,exams,8,64.91,200,
+2026-12-18T22:48:38.032661+00:00,soak,30,answer_overlap,6,15026.68,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:38.046486+00:00,soak,30,login,13,249.37,200,
+2026-12-18T22:48:38.071264+00:00,soak,30,login,24,215.27,200,
+2026-12-18T22:48:38.098891+00:00,soak,30,exams,13,52.31,200,
+2026-12-18T22:48:38.107496+00:00,soak,30,login,16,134.3,200,
+2026-12-18T22:48:38.108746+00:00,soak,30,exams,24,37.41,200,
+2026-12-18T22:48:38.109940+00:00,soak,30,login,21,263.71,200,
+2026-12-18T22:48:38.131175+00:00,soak,30,login,18,191.03,200,
+2026-12-18T22:48:38.138289+00:00,soak,30,login,12,188.16,200,
+2026-12-18T22:48:38.141717+00:00,soak,30,login,22,228.0,200,
+2026-12-18T22:48:38.145253+00:00,soak,30,exams,16,37.68,200,
+2026-12-18T22:48:38.148133+00:00,soak,30,login,3,196.3,200,
+2026-12-18T22:48:38.152862+00:00,soak,30,login,10,245.92,200,
+2026-12-18T22:48:38.164998+00:00,soak,30,exams,21,55.0,200,
+2026-12-18T22:48:38.187241+00:00,soak,30,login,9,228.11,200,
+2026-12-18T22:48:38.191118+00:00,soak,30,exams,18,59.85,200,
+2026-12-18T22:48:38.195060+00:00,soak,30,exams,22,53.25,200,
+2026-12-18T22:48:38.199982+00:00,soak,30,exams,12,61.61,200,
+2026-12-18T22:48:38.211415+00:00,soak,30,login,6,178.61,200,
+2026-12-18T22:48:38.235795+00:00,soak,30,exams,10,82.83,200,
+2026-12-18T22:48:38.236788+00:00,soak,30,exams,3,88.57,200,
+2026-12-18T22:48:38.242531+00:00,soak,30,exams,9,55.17,200,
+2026-12-18T22:48:38.259356+00:00,soak,30,exams,6,47.85,200,
+2026-12-18T22:48:52.093264+00:00,soak,30,answer_overlap,11,15022.45,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.241246+00:00,soak,30,answer_overlap,14,15016.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.293722+00:00,soak,30,login,11,200.3,200,
+2026-12-18T22:48:52.310074+00:00,soak,30,answer_overlap,20,15020.99,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.335900+00:00,soak,30,exams,11,42.09,200,
+2026-12-18T22:48:52.373143+00:00,soak,30,login,14,131.77,200,
+2026-12-18T22:48:52.398083+00:00,soak,30,answer_overlap,7,15018.84,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.406838+00:00,soak,30,exams,14,33.59,200,
+2026-12-18T22:48:52.414595+00:00,soak,30,answer_overlap,29,15023.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.518827+00:00,soak,30,login,29,104.14,200,
+2026-12-18T22:48:52.524106+00:00,soak,30,login,20,213.92,200,
+2026-12-18T22:48:52.551203+00:00,soak,30,exams,20,27.0,200,
+2026-12-18T22:48:52.553946+00:00,soak,30,answer_overlap,2,15020.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.557583+00:00,soak,30,exams,29,38.66,200,
+2026-12-18T22:48:52.577653+00:00,soak,30,login,7,179.48,200,
+2026-12-18T22:48:52.627956+00:00,soak,30,exams,7,50.21,200,
+2026-12-18T22:48:52.689900+00:00,soak,30,login,2,135.85,200,
+2026-12-18T22:48:52.691619+00:00,soak,30,answer_overlap,26,15025.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.699120+00:00,soak,30,answer_overlap,4,15017.77,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.720725+00:00,soak,30,answer_overlap,17,15018.04,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.753757+00:00,soak,30,answer_overlap,1,15024.35,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.759167+00:00,soak,30,exams,2,69.18,200,
+2026-12-18T22:48:52.799139+00:00,soak,30,answer_overlap,0,15027.35,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.824060+00:00,soak,30,answer_overlap,25,15017.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.845014+00:00,soak,30,answer_overlap,5,15021.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.862755+00:00,soak,30,answer_overlap,23,15020.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.870547+00:00,soak,30,login,4,171.32,200,
+2026-12-18T22:48:52.886573+00:00,soak,30,exams,4,15.95,200,
+2026-12-18T22:48:52.889371+00:00,soak,30,login,26,197.67,200,
+2026-12-18T22:48:52.930453+00:00,soak,30,exams,26,40.97,200,
+2026-12-18T22:48:52.939658+00:00,soak,30,answer_overlap,19,15026.44,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:52.968882+00:00,soak,30,login,1,215.03,200,
+2026-12-18T22:48:52.995085+00:00,soak,30,answer_overlap,15,15032.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.002789+00:00,soak,30,answer_overlap,27,15021.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.012020+00:00,soak,30,answer_overlap,28,15021.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.016467+00:00,soak,30,exams,1,47.52,200,
+2026-12-18T22:48:53.020854+00:00,soak,30,login,0,221.61,200,
+2026-12-18T22:48:53.024014+00:00,soak,30,login,17,303.16,200,
+2026-12-18T22:48:53.026338+00:00,soak,30,login,25,202.19,200,
+2026-12-18T22:48:53.027874+00:00,soak,30,answer_overlap,8,15028.95,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.045659+00:00,soak,30,login,23,182.83,200,
+2026-12-18T22:48:53.048564+00:00,soak,30,login,5,203.43,200,
+2026-12-18T22:48:53.055360+00:00,soak,30,exams,25,28.95,200,
+2026-12-18T22:48:53.065382+00:00,soak,30,exams,23,19.65,200,
+2026-12-18T22:48:53.069600+00:00,soak,30,exams,17,45.48,200,
+2026-12-18T22:48:53.074667+00:00,soak,30,exams,0,53.74,200,
+2026-12-18T22:48:53.095820+00:00,soak,30,login,19,156.03,200,
+2026-12-18T22:48:53.107651+00:00,soak,30,exams,5,58.98,200,
+2026-12-18T22:48:53.116585+00:00,soak,30,answer_overlap,13,15017.65,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.119835+00:00,soak,30,exams,19,23.93,200,
+2026-12-18T22:48:53.126011+00:00,soak,30,answer_overlap,24,15017.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.145634+00:00,soak,30,login,15,150.45,200,
+2026-12-18T22:48:53.166897+00:00,soak,30,answer_overlap,16,15021.57,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.176011+00:00,soak,30,exams,15,30.28,200,
+2026-12-18T22:48:53.187759+00:00,soak,30,answer_overlap,21,15022.68,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.190732+00:00,soak,30,login,8,162.78,200,
+2026-12-18T22:48:53.209167+00:00,soak,30,login,28,197.04,200,
+2026-12-18T22:48:53.214721+00:00,soak,30,answer_overlap,22,15019.58,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.216708+00:00,soak,30,answer_overlap,12,15016.65,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.231336+00:00,soak,30,exams,8,40.53,200,
+2026-12-18T22:48:53.232782+00:00,soak,30,answer_overlap,18,15041.6,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.234087+00:00,soak,30,login,27,231.24,200,
+2026-12-18T22:48:53.235485+00:00,soak,30,exams,28,26.25,200,
+2026-12-18T22:48:53.247380+00:00,soak,30,exams,27,13.25,200,
+2026-12-18T22:48:53.255967+00:00,soak,30,answer_overlap,3,15019.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.260346+00:00,soak,30,answer_overlap,10,15024.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.260791+00:00,soak,30,answer_overlap,9,15018.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.279202+00:00,soak,30,login,13,162.53,200,
+2026-12-18T22:48:53.281910+00:00,soak,30,answer_overlap,6,15022.34,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:48:53.296448+00:00,soak,30,login,24,170.34,200,
+2026-12-18T22:48:53.307511+00:00,soak,30,login,16,140.51,200,
+2026-12-18T22:48:53.312634+00:00,soak,30,exams,13,33.35,200,
+2026-12-18T22:48:53.341224+00:00,soak,30,login,22,126.41,200,
+2026-12-18T22:48:53.343568+00:00,soak,30,login,21,155.72,200,
+2026-12-18T22:48:53.350336+00:00,soak,30,exams,16,42.76,200,
+2026-12-18T22:48:53.371696+00:00,soak,30,exams,22,30.4,200,
+2026-12-18T22:48:53.375954+00:00,soak,30,exams,21,32.3,200,
+2026-12-18T22:48:53.377511+00:00,soak,30,exams,24,80.92,200,
+2026-12-18T22:48:53.393968+00:00,soak,30,login,10,133.54,200,
+2026-12-18T22:48:53.405825+00:00,soak,30,login,12,189.05,200,
+2026-12-18T22:48:53.421634+00:00,soak,30,login,18,188.79,200,
+2026-12-18T22:48:53.431562+00:00,soak,30,exams,10,37.53,200,
+2026-12-18T22:48:53.449606+00:00,soak,30,exams,12,43.69,200,
+2026-12-18T22:48:53.465284+00:00,soak,30,exams,18,43.52,200,
+2026-12-18T22:48:53.479556+00:00,soak,30,login,6,197.56,200,
+2026-12-18T22:48:53.499943+00:00,soak,30,login,9,239.04,200,
+2026-12-18T22:48:53.512890+00:00,soak,30,login,3,256.8,200,
+2026-12-18T22:48:53.532576+00:00,soak,30,exams,6,52.95,200,
+2026-12-18T22:48:53.541237+00:00,soak,30,exams,9,41.17,200,
+2026-12-18T22:48:53.555989+00:00,soak,30,exams,3,43.0,200,
+2026-12-18T22:49:07.353233+00:00,soak,30,answer_overlap,11,15017.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.429133+00:00,soak,30,answer_overlap,14,15022.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.482477+00:00,soak,30,login,11,129.14,200,
+2026-12-18T22:49:07.537977+00:00,soak,30,exams,11,55.37,200,
+2026-12-18T22:49:07.555472+00:00,soak,30,login,14,126.23,200,
+2026-12-18T22:49:07.568003+00:00,soak,30,answer_overlap,20,15016.71,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.576655+00:00,soak,30,answer_overlap,29,15019.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.604450+00:00,soak,30,exams,14,48.86,200,
+2026-12-18T22:49:07.646056+00:00,soak,30,answer_overlap,7,15017.99,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.681912+00:00,soak,30,login,20,113.81,200,
+2026-12-18T22:49:07.719799+00:00,soak,30,exams,20,37.81,200,
+2026-12-18T22:49:07.720027+00:00,soak,30,login,29,143.27,200,
+2026-12-18T22:49:07.754214+00:00,soak,30,exams,29,34.11,200,
+2026-12-18T22:49:07.786977+00:00,soak,30,answer_overlap,2,15027.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.802704+00:00,soak,30,login,7,156.52,200,
+2026-12-18T22:49:07.824572+00:00,soak,30,exams,7,21.77,200,
+2026-12-18T22:49:07.892871+00:00,soak,30,login,2,105.79,200,
+2026-12-18T22:49:07.905945+00:00,soak,30,answer_overlap,4,15019.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:07.948665+00:00,soak,30,exams,2,55.68,200,
+2026-12-18T22:49:07.950837+00:00,soak,30,answer_overlap,26,15020.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.042001+00:00,soak,30,answer_overlap,1,15023.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.061375+00:00,soak,30,login,4,155.31,200,
+2026-12-18T22:49:08.076941+00:00,soak,30,answer_overlap,25,15021.5,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.085109+00:00,soak,30,answer_overlap,23,15019.66,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.090258+00:00,soak,30,answer_overlap,17,15020.55,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.095939+00:00,soak,30,answer_overlap,0,15021.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.111426+00:00,soak,30,exams,4,49.93,200,
+2026-12-18T22:49:08.129708+00:00,soak,30,answer_overlap,5,15021.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.133206+00:00,soak,30,login,26,182.29,200,
+2026-12-18T22:49:08.138857+00:00,soak,30,answer_overlap,19,15018.94,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.163483+00:00,soak,30,exams,26,30.21,200,
+2026-12-18T22:49:08.192943+00:00,soak,30,answer_overlap,15,15016.82,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.206422+00:00,soak,30,login,1,164.34,200,
+2026-12-18T22:49:08.234032+00:00,soak,30,exams,1,27.53,200,
+2026-12-18T22:49:08.246057+00:00,soak,30,login,25,169.03,200,
+2026-12-18T22:49:08.248990+00:00,soak,30,answer_overlap,8,15017.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.257972+00:00,soak,30,answer_overlap,28,15022.4,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.265281+00:00,soak,30,answer_overlap,27,15017.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.269945+00:00,soak,30,login,17,179.57,200,
+2026-12-18T22:49:08.285278+00:00,soak,30,login,0,189.25,200,
+2026-12-18T22:49:08.308783+00:00,soak,30,login,23,223.59,200,
+2026-12-18T22:49:08.311885+00:00,soak,30,exams,25,65.7,200,
+2026-12-18T22:49:08.314445+00:00,soak,30,exams,0,29.09,200,
+2026-12-18T22:49:08.332445+00:00,soak,30,answer_overlap,13,15019.74,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.341335+00:00,soak,30,exams,17,71.32,200,
+2026-12-18T22:49:08.344070+00:00,soak,30,login,19,205.14,200,
+2026-12-18T22:49:08.347764+00:00,soak,30,exams,23,38.89,200,
+2026-12-18T22:49:08.370842+00:00,soak,30,answer_overlap,16,15020.44,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.375489+00:00,soak,30,login,5,245.71,200,
+2026-12-18T22:49:08.381705+00:00,soak,30,exams,19,37.59,200,
+2026-12-18T22:49:08.392377+00:00,soak,30,answer_overlap,22,15020.62,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.402970+00:00,soak,30,answer_overlap,24,15025.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.404859+00:00,soak,30,answer_overlap,21,15028.83,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.407157+00:00,soak,30,login,28,149.12,200,
+2026-12-18T22:49:08.408877+00:00,soak,30,login,8,159.8,200,
+2026-12-18T22:49:08.412677+00:00,soak,30,login,15,219.61,200,
+2026-12-18T22:49:08.415354+00:00,soak,30,login,27,149.99,200,
+2026-12-18T22:49:08.434757+00:00,soak,30,exams,5,59.17,200,
+2026-12-18T22:49:08.449895+00:00,soak,30,answer_overlap,10,15018.26,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.457838+00:00,soak,30,exams,28,50.6,200,
+2026-12-18T22:49:08.466282+00:00,soak,30,answer_overlap,12,15016.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.467842+00:00,soak,30,exams,8,58.87,200,
+2026-12-18T22:49:08.473951+00:00,soak,30,exams,15,61.2,200,
+2026-12-18T22:49:08.478954+00:00,soak,30,login,13,146.39,200,
+2026-12-18T22:49:08.481687+00:00,soak,30,exams,27,66.22,200,
+2026-12-18T22:49:08.484942+00:00,soak,30,answer_overlap,18,15019.58,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.553930+00:00,soak,30,answer_overlap,6,15021.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.559627+00:00,soak,30,answer_overlap,9,15018.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.573910+00:00,soak,30,answer_overlap,3,15017.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:08.576324+00:00,soak,30,exams,13,97.29,200,
+2026-12-18T22:49:08.646323+00:00,soak,30,login,10,196.34,200,
+2026-12-18T22:49:08.671173+00:00,soak,30,login,16,300.27,200,
+2026-12-18T22:49:08.673085+00:00,soak,30,exams,10,26.69,200,
+2026-12-18T22:49:08.708797+00:00,soak,30,login,12,242.39,200,
+2026-12-18T22:49:08.711856+00:00,soak,30,login,24,308.8,200,
+2026-12-18T22:49:08.717406+00:00,soak,30,login,18,232.38,200,
+2026-12-18T22:49:08.719286+00:00,soak,30,exams,16,48.06,200,
+2026-12-18T22:49:08.725728+00:00,soak,30,login,22,333.28,200,
+2026-12-18T22:49:08.733932+00:00,soak,30,login,21,329.01,200,
+2026-12-18T22:49:08.755715+00:00,soak,30,login,6,201.7,200,
+2026-12-18T22:49:08.767563+00:00,soak,30,exams,12,58.67,200,
+2026-12-18T22:49:08.774633+00:00,soak,30,exams,18,57.14,200,
+2026-12-18T22:49:08.778544+00:00,soak,30,login,9,218.8,200,
+2026-12-18T22:49:08.779803+00:00,soak,30,exams,22,53.98,200,
+2026-12-18T22:49:08.782947+00:00,soak,30,exams,21,48.92,200,
+2026-12-18T22:49:08.787186+00:00,soak,30,exams,24,75.24,200,
+2026-12-18T22:49:08.796811+00:00,soak,30,exams,6,41.01,200,
+2026-12-18T22:49:08.797225+00:00,soak,30,login,3,223.23,200,
+2026-12-18T22:49:08.828015+00:00,soak,30,exams,9,49.38,200,
+2026-12-18T22:49:08.828990+00:00,soak,30,exams,3,31.73,200,
+2026-12-18T22:49:22.562983+00:00,soak,30,answer_overlap,11,15024.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:22.625080+00:00,soak,30,answer_overlap,14,15020.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:22.734609+00:00,soak,30,login,11,171.54,200,
+2026-12-18T22:49:22.740024+00:00,soak,30,answer_overlap,20,15020.16,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:22.773354+00:00,soak,30,answer_overlap,29,15019.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:22.779389+00:00,soak,30,exams,11,44.69,200,
+2026-12-18T22:49:22.844169+00:00,soak,30,answer_overlap,7,15016.53,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:22.872728+00:00,soak,30,login,14,247.56,200,
+2026-12-18T22:49:22.903053+00:00,soak,30,exams,14,30.23,200,
+2026-12-18T22:49:22.915391+00:00,soak,30,login,20,175.26,200,
+2026-12-18T22:49:22.927155+00:00,soak,30,login,29,153.69,200,
+2026-12-18T22:49:22.952038+00:00,soak,30,login,7,107.81,200,
+2026-12-18T22:49:22.960645+00:00,soak,30,exams,20,45.18,200,
+2026-12-18T22:49:22.967931+00:00,soak,30,answer_overlap,2,15019.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:22.972930+00:00,soak,30,exams,29,45.68,200,
+2026-12-18T22:49:23.013823+00:00,soak,30,exams,7,61.7,200,
+2026-12-18T22:49:23.129069+00:00,soak,30,answer_overlap,4,15017.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.179467+00:00,soak,30,login,2,211.41,200,
+2026-12-18T22:49:23.182292+00:00,soak,30,answer_overlap,26,15018.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.199069+00:00,soak,30,exams,2,19.49,200,
+2026-12-18T22:49:23.255886+00:00,soak,30,answer_overlap,1,15021.78,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.334263+00:00,soak,30,answer_overlap,0,15019.71,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.336169+00:00,soak,30,answer_overlap,25,15024.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.358369+00:00,soak,30,login,4,229.17,200,
+2026-12-18T22:49:23.363126+00:00,soak,30,answer_overlap,17,15021.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.367978+00:00,soak,30,answer_overlap,23,15020.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.373003+00:00,soak,30,login,26,190.66,200,
+2026-12-18T22:49:23.399294+00:00,soak,30,answer_overlap,19,15017.53,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.431900+00:00,soak,30,login,1,175.94,200,
+2026-12-18T22:49:23.438864+00:00,soak,30,exams,4,80.39,200,
+2026-12-18T22:49:23.451862+00:00,soak,30,answer_overlap,5,15017.03,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.469930+00:00,soak,30,exams,26,96.8,200,
+2026-12-18T22:49:23.481537+00:00,soak,30,answer_overlap,28,15023.6,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.488036+00:00,soak,30,exams,1,56.07,200,
+2026-12-18T22:49:23.495105+00:00,soak,30,answer_overlap,8,15027.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.497433+00:00,soak,30,answer_overlap,15,15023.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.500792+00:00,soak,30,answer_overlap,27,15019.03,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.514155+00:00,soak,30,login,17,150.95,200,
+2026-12-18T22:49:23.522103+00:00,soak,30,login,25,185.84,200,
+2026-12-18T22:49:23.547862+00:00,soak,30,exams,17,33.65,200,
+2026-12-18T22:49:23.551143+00:00,soak,30,exams,25,28.94,200,
+2026-12-18T22:49:23.555676+00:00,soak,30,login,0,221.34,200,
+2026-12-18T22:49:23.568159+00:00,soak,30,exams,0,12.43,200,
+2026-12-18T22:49:23.598789+00:00,soak,30,login,5,146.85,200,
+2026-12-18T22:49:23.602779+00:00,soak,30,answer_overlap,13,15026.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.608015+00:00,soak,30,login,23,239.94,200,
+2026-12-18T22:49:23.622241+00:00,soak,30,login,28,140.58,200,
+2026-12-18T22:49:23.647595+00:00,soak,30,exams,23,39.51,200,
+2026-12-18T22:49:23.653772+00:00,soak,30,login,19,254.4,200,
+2026-12-18T22:49:23.665054+00:00,soak,30,login,15,167.53,200,
+2026-12-18T22:49:23.668938+00:00,soak,30,exams,5,70.05,200,
+2026-12-18T22:49:23.673409+00:00,soak,30,exams,28,51.08,200,
+2026-12-18T22:49:23.692300+00:00,soak,30,answer_overlap,10,15016.36,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.698633+00:00,soak,30,exams,19,44.8,200,
+2026-12-18T22:49:23.700366+00:00,soak,30,exams,15,35.2,200,
+2026-12-18T22:49:23.711322+00:00,soak,30,login,8,216.12,200,
+2026-12-18T22:49:23.728555+00:00,soak,30,login,27,227.69,200,
+2026-12-18T22:49:23.732586+00:00,soak,30,login,13,129.72,200,
+2026-12-18T22:49:23.736034+00:00,soak,30,answer_overlap,16,15016.67,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.779187+00:00,soak,30,exams,27,50.54,200,
+2026-12-18T22:49:23.780818+00:00,soak,30,exams,13,48.13,200,
+2026-12-18T22:49:23.789274+00:00,soak,30,exams,8,77.84,200,
+2026-12-18T22:49:23.798883+00:00,soak,30,answer_overlap,18,15024.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.802002+00:00,soak,30,answer_overlap,12,15034.36,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.805991+00:00,soak,30,answer_overlap,22,15026.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.813802+00:00,soak,30,answer_overlap,24,15026.53,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.815909+00:00,soak,30,answer_overlap,6,15019.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.816950+00:00,soak,30,answer_overlap,21,15033.93,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.845095+00:00,soak,30,answer_overlap,3,15016.03,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.861872+00:00,soak,30,answer_overlap,9,15033.77,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:23.933129+00:00,soak,30,login,16,197.01,200,
+2026-12-18T22:49:23.954980+00:00,soak,30,login,12,152.89,200,
+2026-12-18T22:49:23.961582+00:00,soak,30,exams,16,28.37,200,
+2026-12-18T22:49:23.994316+00:00,soak,30,exams,12,39.26,200,
+2026-12-18T22:49:23.997148+00:00,soak,30,login,21,180.12,200,
+2026-12-18T22:49:24.017913+00:00,soak,30,login,10,325.43,200,
+2026-12-18T22:49:24.021808+00:00,soak,30,login,24,207.93,200,
+2026-12-18T22:49:24.023113+00:00,soak,30,login,6,207.12,200,
+2026-12-18T22:49:24.028317+00:00,soak,30,login,9,166.36,200,
+2026-12-18T22:49:24.033217+00:00,soak,30,login,3,188.03,200,
+2026-12-18T22:49:24.046340+00:00,soak,30,login,22,240.24,200,
+2026-12-18T22:49:24.055448+00:00,soak,30,exams,21,58.23,200,
+2026-12-18T22:49:24.063623+00:00,soak,30,exams,9,35.23,200,
+2026-12-18T22:49:24.076543+00:00,soak,30,exams,24,54.64,200,
+2026-12-18T22:49:24.083300+00:00,soak,30,exams,10,65.27,200,
+2026-12-18T22:49:24.086892+00:00,soak,30,login,18,287.91,200,
+2026-12-18T22:49:24.090319+00:00,soak,30,exams,3,57.04,200,
+2026-12-18T22:49:24.093214+00:00,soak,30,exams,6,70.04,200,
+2026-12-18T22:49:24.123582+00:00,soak,30,exams,22,77.15,200,
+2026-12-18T22:49:24.129617+00:00,soak,30,exams,18,42.59,200,
+2026-12-18T22:49:37.798120+00:00,soak,30,answer_overlap,11,15018.63,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:37.921188+00:00,soak,30,answer_overlap,14,15018.05,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:37.936338+00:00,soak,30,login,11,138.09,200,
+2026-12-18T22:49:37.970544+00:00,soak,30,exams,11,34.13,200,
+2026-12-18T22:49:37.979029+00:00,soak,30,answer_overlap,20,15018.3,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:37.989065+00:00,soak,30,answer_overlap,29,15016.05,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.033537+00:00,soak,30,answer_overlap,7,15019.6,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.131827+00:00,soak,30,login,14,210.5,200,
+2026-12-18T22:49:38.147854+00:00,soak,30,login,20,168.72,200,
+2026-12-18T22:49:38.156458+00:00,soak,30,login,7,122.81,200,
+2026-12-18T22:49:38.169277+00:00,soak,30,login,29,180.1,200,
+2026-12-18T22:49:38.176826+00:00,soak,30,exams,20,28.87,200,
+2026-12-18T22:49:38.209578+00:00,soak,30,exams,14,77.65,200,
+2026-12-18T22:49:38.221240+00:00,soak,30,exams,7,64.6,200,
+2026-12-18T22:49:38.226614+00:00,soak,30,answer_overlap,2,15027.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.242173+00:00,soak,30,exams,29,72.77,200,
+2026-12-18T22:49:38.407651+00:00,soak,30,login,2,180.93,200,
+2026-12-18T22:49:38.444466+00:00,soak,30,exams,2,36.69,200,
+2026-12-18T22:49:38.456185+00:00,soak,30,answer_overlap,4,15017.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.491380+00:00,soak,30,answer_overlap,26,15021.36,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.514181+00:00,soak,30,answer_overlap,1,15026.06,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.564929+00:00,soak,30,answer_overlap,17,15017.01,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.568060+00:00,soak,30,answer_overlap,25,15016.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.580073+00:00,soak,30,login,4,123.77,200,
+2026-12-18T22:49:38.586979+00:00,soak,30,answer_overlap,0,15018.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.625785+00:00,soak,30,login,26,134.29,200,
+2026-12-18T22:49:38.649445+00:00,soak,30,exams,4,69.3,200,
+2026-12-18T22:49:38.668955+00:00,soak,30,answer_overlap,23,15021.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.686831+00:00,soak,30,exams,26,60.93,200,
+2026-12-18T22:49:38.694890+00:00,soak,30,answer_overlap,5,15025.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.697301+00:00,soak,30,answer_overlap,28,15023.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.703308+00:00,soak,30,login,1,188.99,200,
+2026-12-18T22:49:38.715944+00:00,soak,30,answer_overlap,19,15017.24,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.719314+00:00,soak,30,answer_overlap,15,15018.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.745165+00:00,soak,30,login,25,176.99,200,
+2026-12-18T22:49:38.749713+00:00,soak,30,login,17,184.67,200,
+2026-12-18T22:49:38.781425+00:00,soak,30,exams,1,77.99,200,
+2026-12-18T22:49:38.786846+00:00,soak,30,exams,17,37.03,200,
+2026-12-18T22:49:38.796411+00:00,soak,30,answer_overlap,27,15017.15,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.797742+00:00,soak,30,login,0,210.69,200,
+2026-12-18T22:49:38.798704+00:00,soak,30,exams,25,53.45,200,
+2026-12-18T22:49:38.799805+00:00,soak,30,answer_overlap,13,15018.93,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.806319+00:00,soak,30,answer_overlap,8,15016.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.843279+00:00,soak,30,exams,0,45.49,200,
+2026-12-18T22:49:38.869418+00:00,soak,30,login,5,174.44,200,
+2026-12-18T22:49:38.873578+00:00,soak,30,login,19,157.55,200,
+2026-12-18T22:49:38.910559+00:00,soak,30,login,28,213.15,200,
+2026-12-18T22:49:38.911760+00:00,soak,30,login,23,242.71,200,
+2026-12-18T22:49:38.917357+00:00,soak,30,exams,5,47.86,200,
+2026-12-18T22:49:38.925382+00:00,soak,30,exams,19,51.72,200,
+2026-12-18T22:49:38.951005+00:00,soak,30,exams,23,39.18,200,
+2026-12-18T22:49:38.953185+00:00,soak,30,exams,28,42.56,200,
+2026-12-18T22:49:38.955171+00:00,soak,30,login,27,158.69,200,
+2026-12-18T22:49:38.961863+00:00,soak,30,login,15,242.47,200,
+2026-12-18T22:49:38.979087+00:00,soak,30,answer_overlap,16,15017.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:38.990864+00:00,soak,30,login,13,191.01,200,
+2026-12-18T22:49:38.999878+00:00,soak,30,login,8,193.5,200,
+2026-12-18T22:49:39.004760+00:00,soak,30,exams,27,49.47,200,
+2026-12-18T22:49:39.014169+00:00,soak,30,exams,15,52.18,200,
+2026-12-18T22:49:39.018858+00:00,soak,30,answer_overlap,12,15024.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.024636+00:00,soak,30,exams,8,24.68,200,
+2026-12-18T22:49:39.047474+00:00,soak,30,exams,13,56.48,200,
+2026-12-18T22:49:39.093136+00:00,soak,30,answer_overlap,21,15037.58,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.108331+00:00,soak,30,answer_overlap,10,15024.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.108771+00:00,soak,30,answer_overlap,9,15045.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.110612+00:00,soak,30,answer_overlap,24,15034.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.112613+00:00,soak,30,login,16,133.41,200,
+2026-12-18T22:49:39.113757+00:00,soak,30,answer_overlap,6,15020.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.117328+00:00,soak,30,answer_overlap,3,15026.94,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.145223+00:00,soak,30,answer_overlap,22,15021.56,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.147270+00:00,soak,30,exams,16,34.59,200,
+2026-12-18T22:49:39.149638+00:00,soak,30,answer_overlap,18,15019.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:39.175085+00:00,soak,30,login,12,156.14,200,
+2026-12-18T22:49:39.211238+00:00,soak,30,exams,12,36.06,200,
+2026-12-18T22:49:39.231766+00:00,soak,30,login,24,121.07,200,
+2026-12-18T22:49:39.279227+00:00,soak,30,login,10,170.78,200,
+2026-12-18T22:49:39.284729+00:00,soak,30,exams,24,52.88,200,
+2026-12-18T22:49:39.293612+00:00,soak,30,login,6,179.75,200,
+2026-12-18T22:49:39.304648+00:00,soak,30,login,3,187.24,200,
+2026-12-18T22:49:39.308022+00:00,soak,30,exams,10,28.71,200,
+2026-12-18T22:49:39.313839+00:00,soak,30,login,18,164.11,200,
+2026-12-18T22:49:39.317265+00:00,soak,30,login,22,171.96,200,
+2026-12-18T22:49:39.320780+00:00,soak,30,exams,6,27.07,200,
+2026-12-18T22:49:39.340619+00:00,soak,30,exams,3,35.84,200,
+2026-12-18T22:49:39.347527+00:00,soak,30,exams,18,33.56,200,
+2026-12-18T22:49:39.353170+00:00,soak,30,exams,22,35.82,200,
+2026-12-18T22:49:39.381226+00:00,soak,30,login,21,287.96,200,
+2026-12-18T22:49:39.415649+00:00,soak,30,login,9,306.78,200,
+2026-12-18T22:49:39.417990+00:00,soak,30,exams,21,36.66,200,
+2026-12-18T22:49:39.456193+00:00,soak,30,exams,9,40.42,200,
+2026-12-18T22:49:52.987934+00:00,soak,30,answer_overlap,11,15017.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.132385+00:00,soak,30,login,11,144.33,200,
+2026-12-18T22:49:53.182359+00:00,soak,30,exams,11,49.85,200,
+2026-12-18T22:49:53.211106+00:00,soak,30,answer_overlap,20,15034.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.233219+00:00,soak,30,answer_overlap,14,15023.54,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.241300+00:00,soak,30,answer_overlap,7,15019.94,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.265140+00:00,soak,30,answer_overlap,29,15022.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.326036+00:00,soak,30,login,20,114.81,200,
+2026-12-18T22:49:53.349019+00:00,soak,30,exams,20,22.91,200,
+2026-12-18T22:49:53.367613+00:00,soak,30,login,7,126.24,200,
+2026-12-18T22:49:53.396546+00:00,soak,30,exams,7,28.86,200,
+2026-12-18T22:49:53.404537+00:00,soak,30,login,29,139.28,200,
+2026-12-18T22:49:53.418344+00:00,soak,30,login,14,185.03,200,
+2026-12-18T22:49:53.443911+00:00,soak,30,exams,29,39.29,200,
+2026-12-18T22:49:53.451354+00:00,soak,30,exams,14,32.93,200,
+2026-12-18T22:49:53.465059+00:00,soak,30,answer_overlap,2,15020.45,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.598447+00:00,soak,30,login,2,133.26,200,
+2026-12-18T22:49:53.656161+00:00,soak,30,exams,2,57.57,200,
+2026-12-18T22:49:53.678045+00:00,soak,30,answer_overlap,4,15028.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.707907+00:00,soak,30,answer_overlap,26,15020.98,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.804038+00:00,soak,30,answer_overlap,1,15022.5,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.807084+00:00,soak,30,answer_overlap,17,15020.15,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.815868+00:00,soak,30,answer_overlap,25,15017.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.860903+00:00,soak,30,answer_overlap,0,15017.56,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.902161+00:00,soak,30,login,26,194.15,200,
+2026-12-18T22:49:53.926374+00:00,soak,30,login,4,248.23,200,
+2026-12-18T22:49:53.938904+00:00,soak,30,answer_overlap,5,15021.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.947268+00:00,soak,30,login,17,140.11,200,
+2026-12-18T22:49:53.949230+00:00,soak,30,answer_overlap,19,15023.77,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.951706+00:00,soak,30,exams,26,49.47,200,
+2026-12-18T22:49:53.955191+00:00,soak,30,exams,4,28.75,200,
+2026-12-18T22:49:53.970765+00:00,soak,30,answer_overlap,23,15019.67,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.978830+00:00,soak,30,answer_overlap,28,15025.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:53.981849+00:00,soak,30,exams,17,34.51,200,
+2026-12-18T22:49:53.987643+00:00,soak,30,login,25,171.68,200,
+2026-12-18T22:49:53.989667+00:00,soak,30,login,0,128.64,200,
+2026-12-18T22:49:53.999402+00:00,soak,30,login,1,195.26,200,
+2026-12-18T22:49:54.015568+00:00,soak,30,exams,25,27.86,200,
+2026-12-18T22:49:54.021012+00:00,soak,30,answer_overlap,27,15016.17,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.029007+00:00,soak,30,exams,0,39.27,200,
+2026-12-18T22:49:54.034308+00:00,soak,30,answer_overlap,15,15020.04,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.056024+00:00,soak,30,answer_overlap,8,15031.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.065627+00:00,soak,30,answer_overlap,13,15018.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.069017+00:00,soak,30,exams,1,69.52,200,
+2026-12-18T22:49:54.105465+00:00,soak,30,login,28,126.55,200,
+2026-12-18T22:49:54.144799+00:00,soak,30,login,23,173.92,200,
+2026-12-18T22:49:54.155686+00:00,soak,30,exams,28,50.13,200,
+2026-12-18T22:49:54.156900+00:00,soak,30,login,27,135.81,200,
+2026-12-18T22:49:54.164125+00:00,soak,30,answer_overlap,16,15016.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.191181+00:00,soak,30,login,19,241.88,200,
+2026-12-18T22:49:54.192934+00:00,soak,30,exams,27,35.99,200,
+2026-12-18T22:49:54.193361+00:00,soak,30,exams,23,48.49,200,
+2026-12-18T22:49:54.195831+00:00,soak,30,login,15,161.44,200,
+2026-12-18T22:49:54.201755+00:00,soak,30,login,5,262.78,200,
+2026-12-18T22:49:54.203382+00:00,soak,30,login,13,137.67,200,
+2026-12-18T22:49:54.215344+00:00,soak,30,exams,19,24.11,200,
+2026-12-18T22:49:54.218721+00:00,soak,30,exams,15,22.83,200,
+2026-12-18T22:49:54.223316+00:00,soak,30,exams,5,21.49,200,
+2026-12-18T22:49:54.229144+00:00,soak,30,login,8,173.03,200,
+2026-12-18T22:49:54.232488+00:00,soak,30,answer_overlap,12,15018.84,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.243868+00:00,soak,30,exams,13,40.42,200,
+2026-12-18T22:49:54.262698+00:00,soak,30,login,16,98.46,200,
+2026-12-18T22:49:54.289223+00:00,soak,30,exams,8,60.0,200,
+2026-12-18T22:49:54.300912+00:00,soak,30,answer_overlap,24,15016.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.308963+00:00,soak,30,exams,16,46.14,200,
+2026-12-18T22:49:54.329579+00:00,soak,30,answer_overlap,10,15021.4,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.340098+00:00,soak,30,answer_overlap,6,15019.22,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.348380+00:00,soak,30,login,12,115.79,200,
+2026-12-18T22:49:54.362159+00:00,soak,30,answer_overlap,3,15021.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.364807+00:00,soak,30,answer_overlap,18,15017.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.372931+00:00,soak,30,answer_overlap,22,15019.68,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.396668+00:00,soak,30,exams,12,48.22,200,
+2026-12-18T22:49:54.418280+00:00,soak,30,login,24,117.29,200,
+2026-12-18T22:49:54.434365+00:00,soak,30,answer_overlap,21,15016.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.445411+00:00,soak,30,login,10,115.73,200,
+2026-12-18T22:49:54.455897+00:00,soak,30,login,6,115.62,200,
+2026-12-18T22:49:54.464017+00:00,soak,30,exams,24,45.67,200,
+2026-12-18T22:49:54.488304+00:00,soak,30,answer_overlap,9,15032.01,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:49:54.496062+00:00,soak,30,exams,10,50.57,200,
+2026-12-18T22:49:54.501440+00:00,soak,30,login,22,128.44,200,
+2026-12-18T22:49:54.506130+00:00,soak,30,exams,6,50.15,200,
+2026-12-18T22:49:54.542828+00:00,soak,30,exams,22,41.29,200,
+2026-12-18T22:49:54.550464+00:00,soak,30,login,18,185.6,200,
+2026-12-18T22:49:54.552191+00:00,soak,30,login,3,189.96,200,
+2026-12-18T22:49:54.582195+00:00,soak,30,login,21,147.61,200,
+2026-12-18T22:49:54.591594+00:00,soak,30,exams,3,39.33,200,
+2026-12-18T22:49:54.602923+00:00,soak,30,exams,18,52.37,200,
+2026-12-18T22:49:54.615558+00:00,soak,30,login,9,127.13,200,
+2026-12-18T22:49:54.619183+00:00,soak,30,exams,21,36.93,200,
+2026-12-18T22:49:54.647415+00:00,soak,30,exams,9,31.77,200,
+2026-12-18T22:50:08.200200+00:00,soak,30,answer_overlap,11,15017.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.367293+00:00,soak,30,answer_overlap,20,15018.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.369863+00:00,soak,30,login,11,169.53,200,
+2026-12-18T22:50:08.414174+00:00,soak,30,answer_overlap,7,15017.54,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.423886+00:00,soak,30,exams,11,53.9,200,
+2026-12-18T22:50:08.464179+00:00,soak,30,answer_overlap,29,15020.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.471691+00:00,soak,30,answer_overlap,14,15020.26,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.526530+00:00,soak,30,login,20,159.09,200,
+2026-12-18T22:50:08.557523+00:00,soak,30,login,7,143.23,200,
+2026-12-18T22:50:08.574306+00:00,soak,30,exams,20,47.68,200,
+2026-12-18T22:50:08.604616+00:00,soak,30,login,14,132.79,200,
+2026-12-18T22:50:08.610818+00:00,soak,30,exams,7,53.17,200,
+2026-12-18T22:50:08.643889+00:00,soak,30,exams,14,39.15,200,
+2026-12-18T22:50:08.662616+00:00,soak,30,login,29,198.32,200,
+2026-12-18T22:50:08.674072+00:00,soak,30,answer_overlap,2,15017.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.708610+00:00,soak,30,exams,29,45.87,200,
+2026-12-18T22:50:08.801843+00:00,soak,30,login,2,127.64,200,
+2026-12-18T22:50:08.834718+00:00,soak,30,exams,2,32.77,200,
+2026-12-18T22:50:08.974202+00:00,soak,30,answer_overlap,26,15022.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:08.976332+00:00,soak,30,answer_overlap,4,15021.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.002610+00:00,soak,30,answer_overlap,17,15020.68,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.040713+00:00,soak,30,answer_overlap,25,15025.07,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.045841+00:00,soak,30,answer_overlap,0,15016.76,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.086790+00:00,soak,30,answer_overlap,1,15017.69,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.173157+00:00,soak,30,answer_overlap,28,15017.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.190139+00:00,soak,30,login,17,187.43,200,
+2026-12-18T22:50:09.194108+00:00,soak,30,login,26,219.8,200,
+2026-12-18T22:50:09.207843+00:00,soak,30,login,0,161.9,200,
+2026-12-18T22:50:09.219486+00:00,soak,30,login,4,243.06,200,
+2026-12-18T22:50:09.220948+00:00,soak,30,answer_overlap,27,15027.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.222638+00:00,soak,30,answer_overlap,23,15029.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.233039+00:00,soak,30,login,25,192.21,200,
+2026-12-18T22:50:09.234303+00:00,soak,30,answer_overlap,19,15018.89,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.238022+00:00,soak,30,answer_overlap,15,15019.23,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.246756+00:00,soak,30,answer_overlap,5,15023.37,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.251764+00:00,soak,30,exams,26,57.59,200,
+2026-12-18T22:50:09.262486+00:00,soak,30,exams,17,72.28,200,
+2026-12-18T22:50:09.274852+00:00,soak,30,answer_overlap,13,15030.92,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.277806+00:00,soak,30,login,1,190.92,200,
+2026-12-18T22:50:09.286238+00:00,soak,30,exams,4,66.66,200,
+2026-12-18T22:50:09.290536+00:00,soak,30,exams,0,82.59,200,
+2026-12-18T22:50:09.294609+00:00,soak,30,exams,25,61.49,200,
+2026-12-18T22:50:09.311815+00:00,soak,30,login,28,138.53,200,
+2026-12-18T22:50:09.314944+00:00,soak,30,answer_overlap,8,15025.65,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.326287+00:00,soak,30,answer_overlap,16,15017.23,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.337627+00:00,soak,30,exams,1,59.73,200,
+2026-12-18T22:50:09.367731+00:00,soak,30,exams,28,55.82,200,
+2026-12-18T22:50:09.371287+00:00,soak,30,login,23,148.58,200,
+2026-12-18T22:50:09.392759+00:00,soak,30,login,27,171.73,200,
+2026-12-18T22:50:09.419035+00:00,soak,30,answer_overlap,12,15022.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.436011+00:00,soak,30,exams,23,64.64,200,
+2026-12-18T22:50:09.440495+00:00,soak,30,exams,27,47.65,200,
+2026-12-18T22:50:09.449204+00:00,soak,30,login,8,134.18,200,
+2026-12-18T22:50:09.465715+00:00,soak,30,login,19,231.34,200,
+2026-12-18T22:50:09.467778+00:00,soak,30,exams,8,18.53,200,
+2026-12-18T22:50:09.481938+00:00,soak,30,answer_overlap,24,15017.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.491469+00:00,soak,30,login,15,253.37,200,
+2026-12-18T22:50:09.495587+00:00,soak,30,exams,19,29.82,200,
+2026-12-18T22:50:09.497474+00:00,soak,30,login,13,222.54,200,
+2026-12-18T22:50:09.502521+00:00,soak,30,login,5,255.66,200,
+2026-12-18T22:50:09.518345+00:00,soak,30,answer_overlap,10,15022.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.520457+00:00,soak,30,login,16,194.07,200,
+2026-12-18T22:50:09.522429+00:00,soak,30,answer_overlap,6,15016.22,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.528623+00:00,soak,30,exams,15,37.05,200,
+2026-12-18T22:50:09.539418+00:00,soak,30,exams,5,36.8,200,
+2026-12-18T22:50:09.541402+00:00,soak,30,exams,13,43.83,200,
+2026-12-18T22:50:09.551814+00:00,soak,30,exams,16,31.2,200,
+2026-12-18T22:50:09.557406+00:00,soak,30,login,12,138.26,200,
+2026-12-18T22:50:09.569789+00:00,soak,30,answer_overlap,22,15026.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.588568+00:00,soak,30,exams,12,31.08,200,
+2026-12-18T22:50:09.608055+00:00,soak,30,answer_overlap,3,15016.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.626047+00:00,soak,30,answer_overlap,18,15023.05,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.636932+00:00,soak,30,answer_overlap,21,15017.7,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.665749+00:00,soak,30,answer_overlap,9,15018.27,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:09.686869+00:00,soak,30,login,6,164.36,200,
+2026-12-18T22:50:09.702739+00:00,soak,30,login,10,184.31,200,
+2026-12-18T22:50:09.705245+00:00,soak,30,login,24,223.22,200,
+2026-12-18T22:50:09.720178+00:00,soak,30,exams,6,33.2,200,
+2026-12-18T22:50:09.755413+00:00,soak,30,exams,24,50.09,200,
+2026-12-18T22:50:09.763558+00:00,soak,30,exams,10,60.76,200,
+2026-12-18T22:50:09.821315+00:00,soak,30,login,18,195.16,200,
+2026-12-18T22:50:09.828771+00:00,soak,30,login,22,258.89,200,
+2026-12-18T22:50:09.830748+00:00,soak,30,login,9,164.92,200,
+2026-12-18T22:50:09.835137+00:00,soak,30,login,21,198.11,200,
+2026-12-18T22:50:09.848629+00:00,soak,30,login,3,240.47,200,
+2026-12-18T22:50:09.855940+00:00,soak,30,exams,18,34.52,200,
+2026-12-18T22:50:09.872103+00:00,soak,30,exams,21,36.89,200,
+2026-12-18T22:50:09.877862+00:00,soak,30,exams,9,47.0,200,
+2026-12-18T22:50:09.880949+00:00,soak,30,exams,22,52.08,200,
+2026-12-18T22:50:09.894698+00:00,soak,30,exams,3,45.98,200,
+2026-12-18T22:50:23.440016+00:00,soak,30,answer_overlap,11,15016.02,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:23.552857+00:00,soak,30,login,11,112.75,200,
+2026-12-18T22:50:23.595016+00:00,soak,30,answer_overlap,20,15020.63,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:23.609562+00:00,soak,30,exams,11,56.62,200,
+2026-12-18T22:50:23.627052+00:00,soak,30,answer_overlap,7,15016.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:23.661200+00:00,soak,30,answer_overlap,14,15017.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:23.729716+00:00,soak,30,answer_overlap,29,15021.0,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:23.789861+00:00,soak,30,login,20,194.74,200,
+2026-12-18T22:50:23.820334+00:00,soak,30,login,7,193.18,200,
+2026-12-18T22:50:23.829781+00:00,soak,30,exams,20,39.81,200,
+2026-12-18T22:50:23.851986+00:00,soak,30,answer_overlap,2,15017.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:23.854925+00:00,soak,30,login,14,193.63,200,
+2026-12-18T22:50:23.868709+00:00,soak,30,exams,7,48.3,200,
+2026-12-18T22:50:23.880419+00:00,soak,30,login,29,150.57,200,
+2026-12-18T22:50:23.904937+00:00,soak,30,exams,14,49.95,200,
+2026-12-18T22:50:23.930773+00:00,soak,30,exams,29,50.2,200,
+2026-12-18T22:50:23.998817+00:00,soak,30,login,2,146.74,200,
+2026-12-18T22:50:24.031296+00:00,soak,30,exams,2,32.41,200,
+2026-12-18T22:50:24.292321+00:00,soak,30,answer_overlap,26,15039.66,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.304792+00:00,soak,30,answer_overlap,17,15042.18,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.309626+00:00,soak,30,answer_overlap,4,15023.32,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.313864+00:00,soak,30,answer_overlap,0,15023.26,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.315387+00:00,soak,30,answer_overlap,25,15020.71,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.357437+00:00,soak,30,answer_overlap,1,15019.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.389957+00:00,soak,30,answer_overlap,28,15022.14,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.435541+00:00,soak,30,login,26,143.13,200,
+2026-12-18T22:50:24.453322+00:00,soak,30,answer_overlap,23,15017.24,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.460121+00:00,soak,30,answer_overlap,27,15019.51,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.475838+00:00,soak,30,login,17,170.95,200,
+2026-12-18T22:50:24.483942+00:00,soak,30,answer_overlap,8,15016.11,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.503349+00:00,soak,30,exams,26,67.72,200,
+2026-12-18T22:50:24.517838+00:00,soak,30,login,4,207.44,200,
+2026-12-18T22:50:24.518775+00:00,soak,30,answer_overlap,19,15023.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.522325+00:00,soak,30,login,0,208.4,200,
+2026-12-18T22:50:24.532132+00:00,soak,30,exams,17,56.23,200,
+2026-12-18T22:50:24.551117+00:00,soak,30,login,25,235.65,200,
+2026-12-18T22:50:24.553807+00:00,soak,30,exams,4,35.92,200,
+2026-12-18T22:50:24.559031+00:00,soak,30,answer_overlap,5,15019.46,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.560432+00:00,soak,30,answer_overlap,15,15031.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.562747+00:00,soak,30,answer_overlap,13,15021.29,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.573396+00:00,soak,30,exams,0,51.01,200,
+2026-12-18T22:50:24.575373+00:00,soak,30,answer_overlap,16,15023.48,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.587363+00:00,soak,30,login,28,197.34,200,
+2026-12-18T22:50:24.594305+00:00,soak,30,exams,25,43.12,200,
+2026-12-18T22:50:24.602553+00:00,soak,30,login,1,245.04,200,
+2026-12-18T22:50:24.609550+00:00,soak,30,answer_overlap,12,15020.91,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.620366+00:00,soak,30,exams,28,32.91,200,
+2026-12-18T22:50:24.624529+00:00,soak,30,login,23,171.12,200,
+2026-12-18T22:50:24.648342+00:00,soak,30,exams,1,45.72,200,
+2026-12-18T22:50:24.665328+00:00,soak,30,login,27,205.1,200,
+2026-12-18T22:50:24.688777+00:00,soak,30,login,19,169.38,200,
+2026-12-18T22:50:24.694104+00:00,soak,30,exams,23,69.51,200,
+2026-12-18T22:50:24.717055+00:00,soak,30,exams,27,51.26,200,
+2026-12-18T22:50:24.737633+00:00,soak,30,exams,19,45.62,200,
+2026-12-18T22:50:24.739770+00:00,soak,30,answer_overlap,6,15019.5,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.775036+00:00,soak,30,answer_overlap,24,15019.56,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.781167+00:00,soak,30,answer_overlap,10,15017.55,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.802390+00:00,soak,30,login,16,226.95,200,
+2026-12-18T22:50:24.808036+00:00,soak,30,login,8,324.02,200,
+2026-12-18T22:50:24.817972+00:00,soak,30,login,5,258.87,200,
+2026-12-18T22:50:24.827834+00:00,soak,30,login,15,267.33,200,
+2026-12-18T22:50:24.831375+00:00,soak,30,login,13,268.57,200,
+2026-12-18T22:50:24.838853+00:00,soak,30,exams,8,30.75,200,
+2026-12-18T22:50:24.844932+00:00,soak,30,exams,16,42.48,200,
+2026-12-18T22:50:24.864801+00:00,soak,30,login,12,255.15,200,
+2026-12-18T22:50:24.875092+00:00,soak,30,exams,15,47.16,200,
+2026-12-18T22:50:24.882307+00:00,soak,30,exams,5,64.27,200,
+2026-12-18T22:50:24.886962+00:00,soak,30,exams,13,55.51,200,
+2026-12-18T22:50:24.896571+00:00,soak,30,answer_overlap,18,15040.54,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.902798+00:00,soak,30,exams,12,37.92,200,
+2026-12-18T22:50:24.906153+00:00,soak,30,login,6,166.31,200,
+2026-12-18T22:50:24.908650+00:00,soak,30,answer_overlap,9,15030.69,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.917558+00:00,soak,30,answer_overlap,22,15036.53,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.919960+00:00,soak,30,answer_overlap,21,15047.79,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.921730+00:00,soak,30,answer_overlap,3,15026.95,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:24.936020+00:00,soak,30,exams,6,29.8,200,
+2026-12-18T22:50:24.947091+00:00,soak,30,login,24,171.98,200,
+2026-12-18T22:50:24.955351+00:00,soak,30,login,10,174.08,200,
+2026-12-18T22:50:24.991636+00:00,soak,30,exams,24,44.48,200,
+2026-12-18T22:50:25.001429+00:00,soak,30,exams,10,46.0,200,
+2026-12-18T22:50:25.025873+00:00,soak,30,login,3,104.06,200,
+2026-12-18T22:50:25.030782+00:00,soak,30,login,9,122.04,200,
+2026-12-18T22:50:25.050370+00:00,soak,30,exams,9,19.45,200,
+2026-12-18T22:50:25.064816+00:00,soak,30,login,21,144.79,200,
+2026-12-18T22:50:25.079155+00:00,soak,30,login,22,161.52,200,
+2026-12-18T22:50:25.084414+00:00,soak,30,exams,3,58.47,200,
+2026-12-18T22:50:25.099395+00:00,soak,30,login,18,202.76,200,
+2026-12-18T22:50:25.126969+00:00,soak,30,exams,21,62.05,200,
+2026-12-18T22:50:25.131484+00:00,soak,30,exams,22,52.25,200,
+2026-12-18T22:50:25.161218+00:00,soak,30,exams,18,61.72,200,
+2026-12-18T22:50:38.629137+00:00,soak,30,answer_overlap,11,15019.5,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:38.779178+00:00,soak,30,login,11,149.94,200,
+2026-12-18T22:50:38.800899+00:00,soak,30,exams,11,21.6,200,
+2026-12-18T22:50:38.851312+00:00,soak,30,answer_overlap,20,15021.45,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:38.885773+00:00,soak,30,answer_overlap,7,15016.97,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:38.922255+00:00,soak,30,answer_overlap,14,15017.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:38.949277+00:00,soak,30,answer_overlap,29,15018.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:38.982179+00:00,soak,30,login,20,130.76,200,
+2026-12-18T22:50:39.042981+00:00,soak,30,exams,20,60.68,200,
+2026-12-18T22:50:39.049834+00:00,soak,30,login,14,127.5,200,
+2026-12-18T22:50:39.051079+00:00,soak,30,answer_overlap,2,15019.71,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.053597+00:00,soak,30,login,7,167.74,200,
+2026-12-18T22:50:39.065627+00:00,soak,30,exams,14,15.71,200,
+2026-12-18T22:50:39.080362+00:00,soak,30,exams,7,26.69,200,
+2026-12-18T22:50:39.106953+00:00,soak,30,login,29,157.53,200,
+2026-12-18T22:50:39.134853+00:00,soak,30,exams,29,27.77,200,
+2026-12-18T22:50:39.163725+00:00,soak,30,login,2,112.58,200,
+2026-12-18T22:50:39.222697+00:00,soak,30,exams,2,58.89,200,
+2026-12-18T22:50:39.521039+00:00,soak,30,answer_overlap,26,15017.61,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.550995+00:00,soak,30,answer_overlap,17,15018.81,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.571127+00:00,soak,30,answer_overlap,4,15017.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.595662+00:00,soak,30,answer_overlap,0,15022.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.610948+00:00,soak,30,answer_overlap,25,15016.57,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.640965+00:00,soak,30,answer_overlap,28,15020.52,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.674138+00:00,soak,30,answer_overlap,1,15025.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.712755+00:00,soak,30,answer_overlap,23,15018.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.731561+00:00,soak,30,login,26,210.43,200,
+2026-12-18T22:50:39.742012+00:00,soak,30,answer_overlap,27,15024.86,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.756454+00:00,soak,30,answer_overlap,19,15018.72,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.763603+00:00,soak,30,exams,26,29.98,200,
+2026-12-18T22:50:39.768575+00:00,soak,30,login,25,157.55,200,
+2026-12-18T22:50:39.778833+00:00,soak,30,login,17,227.76,200,
+2026-12-18T22:50:39.791437+00:00,soak,30,login,4,220.23,200,
+2026-12-18T22:50:39.801608+00:00,soak,30,exams,25,32.98,200,
+2026-12-18T22:50:39.810632+00:00,soak,30,login,0,214.88,200,
+2026-12-18T22:50:39.817718+00:00,soak,30,exams,17,38.83,200,
+2026-12-18T22:50:39.820353+00:00,soak,30,exams,4,28.84,200,
+2026-12-18T22:50:39.824259+00:00,soak,30,login,28,183.21,200,
+2026-12-18T22:50:39.845035+00:00,soak,30,login,1,170.8,200,
+2026-12-18T22:50:39.852187+00:00,soak,30,exams,0,41.45,200,
+2026-12-18T22:50:39.855204+00:00,soak,30,exams,28,30.87,200,
+2026-12-18T22:50:39.859463+00:00,soak,30,login,19,102.96,200,
+2026-12-18T22:50:39.863983+00:00,soak,30,answer_overlap,8,15025.06,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.868967+00:00,soak,30,answer_overlap,16,15023.96,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.883487+00:00,soak,30,exams,1,38.37,200,
+2026-12-18T22:50:39.889292+00:00,soak,30,login,27,147.2,200,
+2026-12-18T22:50:39.892972+00:00,soak,30,answer_overlap,15,15017.8,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.896153+00:00,soak,30,exams,19,36.56,200,
+2026-12-18T22:50:39.913605+00:00,soak,30,answer_overlap,5,15031.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.915721+00:00,soak,30,answer_overlap,13,15028.69,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.929482+00:00,soak,30,exams,27,40.1,200,
+2026-12-18T22:50:39.936149+00:00,soak,30,login,23,223.31,200,
+2026-12-18T22:50:39.939821+00:00,soak,30,answer_overlap,12,15036.95,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.955197+00:00,soak,30,answer_overlap,6,15019.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:39.961942+00:00,soak,30,exams,23,25.72,200,
+2026-12-18T22:50:39.994889+00:00,soak,30,login,16,125.84,200,
+2026-12-18T22:50:40.012848+00:00,soak,30,answer_overlap,24,15021.17,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.014129+00:00,soak,30,login,15,121.06,200,
+2026-12-18T22:50:40.023573+00:00,soak,30,answer_overlap,10,15022.08,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.038928+00:00,soak,30,exams,16,43.98,200,
+2026-12-18T22:50:40.041782+00:00,soak,30,exams,15,27.56,200,
+2026-12-18T22:50:40.065463+00:00,soak,30,login,6,110.19,200,
+2026-12-18T22:50:40.075177+00:00,soak,30,answer_overlap,9,15024.72,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.082290+00:00,soak,30,login,12,142.4,200,
+2026-12-18T22:50:40.103340+00:00,soak,30,answer_overlap,3,15018.85,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.122676+00:00,soak,30,exams,6,57.13,200,
+2026-12-18T22:50:40.145549+00:00,soak,30,login,8,281.48,200,
+2026-12-18T22:50:40.147450+00:00,soak,30,login,24,134.53,200,
+2026-12-18T22:50:40.148603+00:00,soak,30,exams,12,66.26,200,
+2026-12-18T22:50:40.150976+00:00,soak,30,answer_overlap,22,15019.39,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.158842+00:00,soak,30,login,13,243.05,200,
+2026-12-18T22:50:40.162942+00:00,soak,30,answer_overlap,21,15035.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.165274+00:00,soak,30,login,5,251.55,200,
+2026-12-18T22:50:40.180435+00:00,soak,30,login,10,156.79,200,
+2026-12-18T22:50:40.182479+00:00,soak,30,exams,8,36.85,200,
+2026-12-18T22:50:40.184178+00:00,soak,30,answer_overlap,18,15022.88,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:40.192174+00:00,soak,30,exams,24,44.67,200,
+2026-12-18T22:50:40.194252+00:00,soak,30,exams,13,35.33,200,
+2026-12-18T22:50:40.217202+00:00,soak,30,exams,5,51.83,200,
+2026-12-18T22:50:40.219245+00:00,soak,30,exams,10,38.74,200,
+2026-12-18T22:50:40.261111+00:00,soak,30,login,3,157.68,200,
+2026-12-18T22:50:40.263998+00:00,soak,30,login,21,100.95,200,
+2026-12-18T22:50:40.286347+00:00,soak,30,login,9,211.07,200,
+2026-12-18T22:50:40.288236+00:00,soak,30,login,18,103.99,200,
+2026-12-18T22:50:40.296016+00:00,soak,30,exams,3,34.81,200,
+2026-12-18T22:50:40.301783+00:00,soak,30,exams,21,37.68,200,
+2026-12-18T22:50:40.304016+00:00,soak,30,login,22,152.98,200,
+2026-12-18T22:50:40.324083+00:00,soak,30,exams,18,35.76,200,
+2026-12-18T22:50:40.326064+00:00,soak,30,exams,9,39.63,200,
+2026-12-18T22:50:40.338186+00:00,soak,30,exams,22,34.08,200,
+2026-12-18T22:50:53.822226+00:00,soak,30,answer_overlap,11,15021.21,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.062188+00:00,soak,30,answer_overlap,20,15019.12,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.083590+00:00,soak,30,answer_overlap,14,15017.89,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.098066+00:00,soak,30,answer_overlap,7,15017.63,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.155255+00:00,soak,30,answer_overlap,29,15020.28,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.242209+00:00,soak,30,answer_overlap,2,15019.42,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.782081+00:00,soak,30,answer_overlap,26,15018.33,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.830165+00:00,soak,30,answer_overlap,25,15028.49,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.835168+00:00,soak,30,answer_overlap,17,15017.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.837176+00:00,soak,30,answer_overlap,4,15016.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.872072+00:00,soak,30,answer_overlap,28,15016.79,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.880689+00:00,soak,30,answer_overlap,0,15028.41,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.905171+00:00,soak,30,answer_overlap,1,15021.59,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.914579+00:00,soak,30,answer_overlap,19,15018.33,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.950073+00:00,soak,30,answer_overlap,27,15020.47,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:54.978068+00:00,soak,30,answer_overlap,23,15016.06,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.055371+00:00,soak,30,answer_overlap,16,15016.38,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.058219+00:00,soak,30,answer_overlap,15,15016.36,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.140993+00:00,soak,30,answer_overlap,6,15018.25,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.166666+00:00,soak,30,answer_overlap,12,15018.01,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.203240+00:00,soak,30,answer_overlap,8,15020.65,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.209099+00:00,soak,30,answer_overlap,24,15016.87,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.213055+00:00,soak,30,answer_overlap,13,15018.73,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.238217+00:00,soak,30,answer_overlap,10,15018.91,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.239019+00:00,soak,30,answer_overlap,5,15021.75,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.321106+00:00,soak,30,answer_overlap,3,15024.98,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.323073+00:00,soak,30,answer_overlap,21,15021.2,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.341357+00:00,soak,30,answer_overlap,18,15017.19,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.348375+00:00,soak,30,answer_overlap,9,15022.23,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
+2026-12-18T22:50:55.354909+00:00,soak,30,answer_overlap,22,15016.64,0,"ReadTimeout: HTTPConnectionPool(host='localhost', port=8080): Read timed out. (read timeout=15)"
