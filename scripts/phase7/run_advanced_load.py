@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import json
 import queue
 import statistics
@@ -22,10 +23,11 @@ import requests
 
 G = "http://localhost:8080"
 ONLINE = "http://localhost:9004"
-OUT = Path(__file__).resolve().parents[2] / "Code-spark/docs/report_pack/05_STD_Testing/performance_load"
+OUT = Path(os.getenv("PHASE7_OUT_DIR", Path(__file__).resolve().parents[2] / "Code-spark/docs/report_pack/05_STD_Testing/performance_load"))
 EXAM_ID = "bbbbbbbb-0000-4000-8000-000000000007"
 QUESTION_ID = "bbbbbbbb-0000-4000-8000-000000000001"
 SESSION_ID = "f9f3b9c4-da3b-4254-966f-916f0286e5bc"
+FILE_PREFIX = os.getenv("PHASE7_FILE_PREFIX", "phase7")
 SUBMISSION_IDS: queue.Queue = queue.Queue()
 TINY_JPEG = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwcJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPDIzNP/AABEIAAEAAQMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/aAAwDAQACEQMRAD8A/v4ooooA/9k="
 
@@ -176,7 +178,7 @@ def metrics(samples: list[dict], by: str) -> dict:
 
 def save(name: str, samples: list[dict], group_by: str, meta: dict) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
-    csv_path = OUT / f"phase7_{name}_samples.csv"
+    csv_path = OUT / f"{FILE_PREFIX}_{name}_samples.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["ts", "phase", "vus", "endpoint", "vu", "latency_ms", "status", "error"])
         w.writeheader()
@@ -184,7 +186,7 @@ def save(name: str, samples: list[dict], group_by: str, meta: dict) -> dict:
     result = {"scenario": name, "generated_at": datetime.now(timezone.utc).isoformat(),
               **meta, "samples": len(samples),
               "metrics": metrics(samples, group_by)}
-    (OUT / f"phase7_{name}_results.json").write_text(
+    (OUT / f"{FILE_PREFIX}_{name}_results.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{name}: {len(samples)} samples -> {csv_path.name}", flush=True)
     return result

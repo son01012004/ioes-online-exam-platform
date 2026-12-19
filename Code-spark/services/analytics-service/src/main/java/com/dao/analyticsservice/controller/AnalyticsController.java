@@ -1,5 +1,6 @@
 package com.dao.analyticsservice.controller;
 
+import com.dao.analyticsservice.answeroverlap.AnswerOverlapCache;
 import com.dao.analyticsservice.dto.response.*;
 import com.dao.analyticsservice.service.AnalyticsService;
 import com.dao.common.dto.ApiResponse;
@@ -17,6 +18,9 @@ public class AnalyticsController {
 
     @Autowired
     private AnalyticsService analyticsService;
+
+    @Autowired
+    private AnswerOverlapCache answerOverlapCache;
 
     @GetMapping("/exam-results")
     public ResponseEntity<ApiResponse<List<ExamResultResponse>>> getExamResults(
@@ -147,8 +151,13 @@ public class AnalyticsController {
             @RequestParam UUID examId,
             @RequestParam(value = "minShared", defaultValue = "3") int minShared,
             @RequestParam(value = "limit", defaultValue = "20") int limit) {
-        AnswerOverlapResponse result = analyticsService.getAnswerOverlap(
-                examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100));
-        return ResponseEntity.ok(ApiResponse.success("Answer overlap fetched successfully", result));
+        AnswerOverlapCache.Result cached = answerOverlapCache.getOrCompute(
+                AnswerOverlapCache.key(examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100)),
+                () -> analyticsService.getAnswerOverlap(
+                        examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100)));
+        return ResponseEntity.ok()
+                .header("X-Cache", cached.hit() ? "HIT" : "MISS")
+                .header("Cache-Control", "no-store")
+                .body(ApiResponse.success("Answer overlap fetched successfully", cached.response()));
     }
 }

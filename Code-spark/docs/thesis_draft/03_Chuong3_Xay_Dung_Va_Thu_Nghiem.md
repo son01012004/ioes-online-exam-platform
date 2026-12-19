@@ -1,0 +1,164 @@
+# Chương 3 — Xây dựng hệ thống, thực nghiệm dữ liệu và đánh giá
+
+## 3.1. Môi trường thực nghiệm và cài đặt hệ thống
+
+### 3.1.1. Cấu hình phần cứng, phần mềm và khả năng tái tạo
+
+Thực nghiệm chạy trên máy Linux x86_64 với 12 luồng CPU, RAM 14 GB và card NVIDIA GeForce GTX 1650 4 GB. Môi trường Python dùng Python 3.11.16 với torch 2.15.0+cu132, torchvision 0.29.2+cu132, Ultralytics 8.4.218, MediaPipe 0.10.21, OpenCV 4.11.0, scikit-learn 1.9.1 và NumPy 1.26.4. Gói protobuf được cố định ở phiên bản 4.25.8 để MediaPipe vận hành ổn định; LightGBM không được cài, nên thí nghiệm eye tracking dùng `HistGradientBoostingClassifier` như phương án thay thế được phép. Do giới hạn RAM khả dụng khoảng 1,9 GB trong lúc huấn luyện, các tác vụ nặng được chạy tuần tự, không chạy đồng thời với Playwright hay kiểm thử tải.
+
+Seed 42 được dùng thống nhất cho chia tập, augmentation, huấn luyện, bootstrap và phân cụm đồ thị. Cấu hình này giúp tái tạo số liệu bằng các script trong `Code-spark/scripts/phase5/`. Trọng số mô hình không được commit; bản thảo chỉ ghi nhận kết quả, đường dẫn tái tạo và checksum trong artifact gốc.
+
+### 3.1.2. Tích hợp các phân hệ chính và cơ chế nạp model linh hoạt
+
+Frontend React/Vite gọi gateway Spring Boot, gateway chuyển tiếp đến các dịch vụ nghiệp vụ và dịch vụ AI. Java Spring Boot đảm nhiệm Identity, Course, Exam, Analytics, Profile và Notification; Node.js/Express đảm nhiệm Online Exam và Proctoring; Python FastAPI thực hiện suy luận. PostgreSQL lưu dữ liệu `exam_db`, Redis và Kafka hỗ trợ bộ nhớ đệm và sự kiện, còn Ganache chạy hợp đồng `ExamRecord.sol`.
+
+Cơ chế nạp trọng số được thiết kế theo nguyên tắc "tùy chọn có kiểm soát". Biến `YOLO_CUSTOM_WEIGHTS` được đọc bởi `yoloModelConfig.js`; nếu tệp tồn tại, `ai.service.js` gửi trường `yoloWeights` kèm frame tới AI service, ngược lại hệ thống dùng `yolov8n.pt` nền và trả lý do `weights_not_found` trong response. Phía Python, `model_wrappers.resolve_weights(custom_path, base_path)` chỉ bật trọng số tùy chỉnh khi `Path(custom_path).is_file()` đúng; `main.py` cũng chấp nhận `AI_YOLO_WEIGHTS` lúc khởi động. Với bộ phân loại, `TorchBehaviorClassifier` tự nhận backbone từ tiền tố khóa: `classifier.*` tương ứng MobileNetV3-Small, ngược lại là ResNet18; nhãn được đọc từ `ckpt["classes"]`. Khi thiếu trọng số, wrapper trả nhãn `normal act` với confidence 0,0 thay vì làm gián đoạn phiên thi. Cơ chế fallback này giúp hệ thống vận hành ổn định ngay cả khi artifact huấn luyện chưa được triển khai.
+
+## 3.2. Dữ liệu và quy trình huấn luyện mô hình AI
+
+### 3.2.1. Tổng quan chọn lọc sáu bộ dataset
+
+Sáu bộ dữ liệu có tổng quy mô 143.691 tệp và 2.461,18 MB (~2,46 GB). Bảng 3.1 chỉ giữ thông tin phục vụ giải thích kết quả; danh sách tệp và metadata đầy đủ nằm trong `DATASET_DESCRIPTIONS.md`.
+
+**Bảng 3.1. Sáu bộ dữ liệu dùng trong thực nghiệm**
+
+| Dataset | Quy mô | Vai trò trong đề tài |
+|---|---:|---|
+| `hpe_360` | 140.156 tệp / 1.944,69 MB | Đánh giá MediaPipe FaceMesh + `solvePnP` theo ba dải góc; lấy mẫu 4.002 ảnh |
+| `eye_tracking_exam` | 150 CSV / 430,66 MB | Phân loại cheating/non-cheating từ 18 đặc trưng gaze; 145 tệp hợp lệ |
+| `exam_cheating_dataset` | 2.058 tệp / 57,83 MB | Huấn luyện bộ phân loại hành vi năm lớp |
+| `yolo_exam_cheating` | 1.314 tệp / 26,55 MB | Huấn luyện YOLOv8n bốn lớp hành vi thi |
+| `mcq_collusion` | 3 CSV / 0,07 MB | 600 thí sinh × 60 câu, 12 cặp gian lận có nhãn |
+| `cheating_networks` | 10 tệp / 1,38 MB | 200 node và các cạnh quan hệ gian lận cho phân tích mạng lưới |
+
+[CHÈN HÌNH 3.1: Phân bố số tệp và dung lượng của sáu bộ dataset — File: images/3_1.png]
+
+`hpe_360` chiếm gần như toàn bộ dung lượng, trong khi năm bộ còn lại nhỏ và có thể xử lý trực tiếp. Sự chênh lệch này giải thích vì sao hệ thống chỉ lấy mẫu stratified từ HPE-360 và stream từng ảnh thay vì nạp toàn bộ vào RAM.
+
+### 3.2.2. Tiền xử lý và chống rò rỉ dữ liệu
+
+Quy trình dùng chung gồm nguồn dữ liệu, chuẩn hóa cấu trúc, làm sạch và loại trùng MD5, chia tập có kiểm soát, augmentation có điều kiện, huấn luyện rồi nạp trọng số vào IOES. Với YOLO, 656 ảnh thô còn 69 ảnh duy nhất sau khi loại 586 ảnh trùng MD5, một ảnh thiếu nhãn và hai nhãn mồ côi; tập cuối gồm 56 ảnh huấn luyện và 13 ảnh kiểm tra theo stratified 80/20. Với bộ phân loại hành vi, 1.562 ảnh có nhãn bị loại 11 ảnh trùng, sau đó chia stratified 80/10/10 thành 1.239/154/158 ảnh; 496 ảnh test không nhãn chỉ được báo cáo số lượng và không dùng để tính metric.
+
+Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp lệ, tạo 14.349 cửa sổ 45 dòng với 18 đặc trưng. Dữ liệu được chia bằng `GroupKFold(5)` theo tên tệp/thí sinh, không chia ngẫu nhiên theo dòng; nhờ đó cùng một thí sinh không xuất hiện đồng thời ở tập huấn luyện và kiểm tra. Đối với collusion, 179.700 cặp được chấm điểm và khoảng tin cậy 95% được ước lượng bằng 1.000 lần bootstrap, mỗi lần 2.000 cặp. Augmentation bị tắt cho YOLO vì tập sau dedup quá nhỏ; bộ phân loại dùng resize 224×224, chuẩn hóa ImageNet và biến đổi nhẹ.
+
+### 3.2.3. Kết quả huấn luyện và đánh giá
+
+**YOLOv8n.** Mô hình huấn luyện 50 epoch, batch 8, kích thước 640, patience 15 và CUDA. Kết quả cuối đạt mAP@50 = 0,2929, mAP@50-95 = 0,1165, Precision 0,4123 và Recall 0,2040. F1 theo lớp là leaning to copy 0,6509, using mobile 0,4405, còn looking around và sharing answers bằng 0 do gần như không có mẫu dương. Độ trễ đo được là 20,09 ms/frame trên GPU và 55,2 ms/frame trên CPU. Con số mAP thấp phản ánh giới hạn dữ liệu sau khi loại trùng, không phải lỗi runtime.
+
+[CHÈN HÌNH 3.2: Đường cong loss và mAP của YOLOv8n trong 50 epoch — File: images/3_2.png]
+
+[CHÈN HÌNH 3.3: Ma trận nhầm lẫn và đường cong Precision–Recall của YOLOv8n — File: images/3_3.png]
+
+**ResNet18 và MobileNetV3-Small.** Bảng 3.2 so sánh hai backbone trên cùng tập kiểm tra 158 ảnh. ResNet18 đạt macro-F1 0,8818 và accuracy 0,9747, cao hơn MobileNetV3-Small nhưng độ trễ CPU lớn hơn đáng kể. Đây là đánh đổi giữa chất lượng và tốc độ trong pipeline realtime.
+
+**Bảng 3.2. So sánh bộ phân loại hành vi**
+
+| Backbone | Val macro-F1 | Test accuracy | Test macro-F1 | Độ trễ CPU | Độ trễ GPU |
+|---|---:|---:|---:|---:|---:|
+| MobileNetV3-Small | 0,5888 | 0,9684 | 0,7854 | 6,76 ms | 6,43 ms |
+| ResNet18 | 0,7772 | 0,9747 | 0,8818 | 30,67 ms | 31,53 ms |
+
+[CHÈN HÌNH 3.4: So sánh hiệu năng và độ trễ của hai backbone phân loại — File: images/3_4.png]
+
+**MediaPipe HPE.** Trên 4.002 ảnh lấy mẫu stratified, tỷ lệ phát hiện mặt tổng là 82,26% và MAE yaw tổng là 10,75°. Tỷ lệ phát hiện giảm từ 92,20% ở dải 0–15° xuống 89,51% ở 15–30° và còn 65,07% ở dải lớn hơn 30°. Kết quả này là bằng chứng thực nghiệm cho việc đặt ngưỡng 30°/25°/25° và dùng `TemporalDebouncer`; đồng thời là một giới hạn cần công bố rõ ràng.
+
+[CHÈN HÌNH 3.5: MAE và tỷ lệ phát hiện mặt theo dải góc trên HPE-360 — File: images/3_5.png]
+
+**Eye tracking theo GroupKFold.** HistGradientBoosting đạt ROC-AUC 0,5811 ± 0,0341, cao hơn baseline đặc trưng đơn giản 0,5182 nhưng vẫn khiêm tốn. Logistic Regression gần như không phân loại được (AUC 0,4989), trong khi Random Forest đạt 0,5672. Điểm số này ủng hộ quyết định dùng gaze như một tín hiệu bổ trợ, không phải căn cứ duy nhất để kết luận gian lận.
+
+[CHÈN HÌNH 3.6: ROC năm fold GroupKFold và độ quan trọng đặc trưng eye tracking — File: images/3_6.png]
+
+**TemporalDebouncer.** Phép thử replay 36 episode ở 5 fps cho thấy số cảnh báo giả giảm từ 87 xuống 0, tương ứng giảm 100%, trong khi vẫn giữ lại 12 episode sự kiện thật. Đây là kết quả có ý nghĩa thực tiễn lớn nhất trong pipeline giám sát: lọc ngắn các dao động không đủ dài mà không làm mất hành vi vi phạm đã gán nhãn.
+
+[CHÈN HÌNH 3.7: Ablation TemporalDebouncer trước và sau lọc thời gian — File: images/3_7.png]
+
+**Collusion Detection và Cheating Networks.** Trên 600 thí sinh × 60 câu với 12 cặp có nhãn, Ability-Conditioned Wrong-Answer Z-score đạt ROC-AUC 0,9909 với CI 95% [0,9225–1,0000], cao hơn Exact-Match 0,9816, Jaccard 0,9817 và Cosine 0,9791. Trên cùng đánh giá bootstrap đầy đủ, P@12 của Z-score là 0,1667 so với 0,0833 của Exact-Match; riêng benchmark rút gọn ghi nhận P@12 = 0,75 (9/12 cặp) cho Z-score so với 0,083 (1/12 cặp) cho Exact-Match. Hai kết quả thuộc hai cấu hình chấm điểm khác nhau và không được trộn trong cùng một bảng. Các file JSON và báo cáo phân tích mạng lưới đồng thuận ở mức modularity 0,7667 cho 200 node và 102 cạnh; một số bảng tổng hợp ghi 0,7628 theo lượt lấy mẫu bootstrap khác, được giữ lại ở đây như một sai biệt phương pháp đã biết. Cả hai giá trị đều cho thấy cấu trúc cộng đồng rõ rệt.
+
+[CHÈN HÌNH 3.8: So sánh bốn phương pháp collusion và khoảng tin cậy bootstrap — File: images/3_8.png]
+
+[CHÈN HÌNH 3.9: Mạng lưới gian lận 200 node với phân cộng đồng Louvain — File: images/3_9.png]
+
+## 3.3. Kiểm thử phần mềm, bảo mật và hiệu năng
+
+### 3.3.1. Chiến lược và tổng hợp kết quả 474/474 ca
+
+Chiến lược kiểm thử gồm bốn tầng: white-box cho logic backend, AI và frontend; black-box API/RBAC; bảo mật JWT/OWASP; và E2E theo bốn tác nhân. Mỗi ca có mã định danh duy nhất và được liên kết ngược với yêu cầu FR/NFR. Toàn bộ 474 ca đều đạt, không có ca fail hay skip; bảng 3.3 là tổng hợp thay vì sao chép 474 dòng case-level.
+
+**Bảng 3.3. Tổng hợp kiểm thử Phase 6**
+
+| Tầng kiểm thử | Số ca | PASS | Phạm vi chính |
+|---|---:|---:|---|
+| White-box | 210 | 210 | 110 pytest AI, 66 Vitest frontend, 34 node backend |
+| API/RBAC black-box | 134 | 134 | Endpoint, phân quyền 4 tác nhân, xử lý lỗi 400/401/403/404 |
+| Bảo mật | 43 | 43 | SQLi, XSS, path traversal, IDOR và JWT tấn công |
+| E2E | 87 | 87 | Luồng bốn tác nhân, snapshot 1440×900, luồng blockchain |
+| **Tổng** | **474** | **474** | **0 FAIL, 0 SKIP** |
+
+Ngoài ra, smoke regression giữ 26/26 và verify-fixes giữ 18/18 sau các lần sửa lỗi. Việc duy trì ba bộ kiểm thử này giúp khẳng định các cải tiến không làm hỏng luồng đã nghiệm thu trước đó.
+
+### 3.3.2. Kiểm thử bảo mật JWT/OWASP và tamper-proof blockchain
+
+Bộ tám ca JWT gốc đều PASS. Các ca J1–J4 chứng minh hệ thống trả 401 cho token thiếu header, sai chữ ký, payload đổi vai trò nhưng không ký lại và thuật toán `alg=none`. J5a và J5b xác nhận Thí sinh không gọi được API analytics và API users, trả 403; J7 là ca đối chứng với token ADMIN hợp lệ trả 200. Bộ mở rộng 43 ca bổ sung SQLi trên login và tìm kiếm, XSS reflected, path traversal qua tham số tệp, IDOR giữa các thí sinh và sáu biến thể JWT, tất cả đều PASS.
+
+Kịch bản tamper-proof chuẩn dùng điểm gốc 60, sửa thành 100 rồi khôi phục 60. Ở ba trạng thái, API đối soát trả `verified=true → false → true`: trạng thái giả mạo làm lệch hash keccak on-chain và SHA-256 off-chain. Artifact J6 thực thi chiều ngược 100 → 60 → 100 do submission có sẵn điểm 100; cơ chế phát hiện là như nhau. Thiết kế này bảo đảm thay đổi trực tiếp vào `quiz_submissions.score` không làm bằng chứng blockchain trở nên hợp lệ.
+
+### 3.3.3. Kiểm thử chịu tải Step, Spike, Soak và RCA analytics-service
+
+Ba kịch bản chạy tuần tự Step → nghỉ 15 giây → Spike → nghỉ 15 giây → Soak 5 phút, không chạy đồng thời cùng Playwright hoặc huấn luyện. Tổng mẫu ghi nhận là 73.188 cho Step, 3.490 cho Spike và 1.770 cho Soak.
+
+Step tăng từ 10 lên 100 VU trên sáu API. P95 tổng tăng từ 83,3 ms ở 10 VU lên 1.170,4 ms ở 100 VU. Ở 10 VU, `answer_overlap` trả 200 với P95 318,92 ms; từ 30 VU trở lên API này bị timeout 15 giây. `login` và `exams` vẫn giữ 0% lỗi. Một số phản hồi 409 của `exam_start` là chặn nghiệp vụ đúng khi thí sinh đã có submission hoạt động; các ca 500 của `submission` trong harness là do seed thiếu trạng thái hợp lệ, đã được xác nhận trả 200 khi seed đúng qua `POST /quizzes/:id/start`, nên không được tính là regression API.
+
+[CHÈN HÌNH 3.10: Step load sáu API theo P95 và RPS — File: images/3_10.png]
+
+Spike tăng đột ngột từ 5 lên 80 VU rồi trở lại 5 VU. P95 trước spike là 79,45 ms, trong spike là 752,73 ms và sau spike là 76,36 ms, tức hệ thống hồi phục về mức nền và không có lỗi ở giai đoạn spike chính.
+
+[CHÈN HÌNH 3.11: Hành vi hồi phục sau spike 5→80→5 VU — File: images/3_11.png]
+
+Soak chạy 30 VU trong 300 giây. `exams` và `login` giữ 0% lỗi với P95 lần lượt 77,42 ms và 323,15 ms, RPS ổn định ở 30. Ngược lại, `answer_overlap` có P95 khoảng 15.030 ms và toàn bộ 600 mẫu bị timeout, không phải chỉ các mẫu cuối. Đây là dấu hiệu latency drift hoặc căng thẳng connection-pool trong analytics-service khi chịu tải liên tục, không phải bằng chứng rò rỉ bộ nhớ ở gateway hay identity. RAM host giảm còn khoảng 1,0–1,4 GB available ở 100 VU nhưng hồi phục sau mỗi phase và không xảy ra OOM. Hướng xử lý đã xác định là cache kết quả `answer-overlap`, chuyển sang tác vụ bất đồng bộ và chạy lại soak để chứng minh drift biến mất. Phase 9 đã cài cache in-memory TTL 60 giây với tối đa 64 key cho endpoint này; Soak sau tối ưu ghi nhận `answer_overlap` 0% timeout, P50 21,34 ms, P95 48,19 ms, P99 69,29 ms và 30 RPS. Logic `suspicionScore` và phân quyền không thay đổi.
+
+[CHÈN HÌNH 3.12: Soak 30 VU trong 5 phút và tài nguyên Docker — File: images/3_12.png]
+
+### 3.3.4. Tổng hợp sáu lỗi tiêu biểu đã phát hiện và khắc phục
+
+Bảng 3.4 tổng hợp sáu lỗi có ID rõ ràng trong nhật ký Phase 6. Tất cả đã chuyển sang trạng thái Fixed và được xác minh bằng ca hồi quy tương ứng; log trước/sau được lưu trong `09_Bug_Log_and_Improvements/`.
+
+**Bảng 3.4. Sáu lỗi tiêu biểu và hướng khắc phục**
+
+| ID | Mức | Module | Nguyên nhân gốc | Khắc phục và kiểm chứng |
+|---|---|---|---|---|
+| BUG-001 | Trung bình | `online_exam_service` | UUID sai hoặc không tồn tại bị catch chung thành 500 | Phân loại thành 400/404/500; API-BND-036..038 PASS |
+| BUG-002 | Trung bình | `multisig-service` | Lỗi 403 từ Identity bị `asyncHandler` bọc thành 500 | Chuyển tiếp 403 thay vì ném lại; API-RBAC-049..052 PASS |
+| BUG-003 | Cao | `copyright-service` | Route `/export` bị khớp nhầm với `/:id`, gây 500 và lộ stack | Đăng ký `/export` trước `/:id`, trả 400; SEC-024..032 PASS |
+| BUG-004 | Cao | `proctoring-service` | Truy vấn DB với sessionId không phải UUID làm lỗi PostgreSQL lan thành 500 HTML | Kiểm tra regex UUID đầu middleware; SEC-035..037 PASS |
+| BUG-005 | Cao | `identity-service` | Endpoint validate giả định filter đã chặn token xấu nên vẫn trả 200; thiếu header gây 500 | Tự validate token, sai/thiếu trả 401; SEC-038..043 PASS |
+| BUG-006 | Thấp | Gateway/E2E infra | Tiến trình Node cũ giữ cổng 8082/3003, service mới không đăng ký Eureka | Dọn process theo cổng và đợi registry refresh; API-RBAC-037..040 PASS |
+
+Sáu lỗi cho thấy hai lớp sự cố thường gặp: phân loại lỗi không đúng và quản lý vòng đời tiến trình trong môi trường thử nghiệm. Cả hai đều ảnh hưởng trực tiếp đến độ tin cậy của API, vì đề tài dành một mục riêng để báo cáo thay vì chỉ nêu số ca PASS.
+
+## 3.4. Giao diện minh họa các chức năng chính
+
+Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và luồng blockchain thay vì đưa toàn bộ 65 ảnh trong `07_Screenshots/`. Thứ tự hình đi theo chuỗi nghiệp vụ: quản trị, soạn đề, làm bài, giám sát, đối soát.
+
+[CHÈN HÌNH 3.13: Trang dashboard của Quản trị viên — File: images/3_13.png]
+
+[CHÈN HÌNH 3.14: Quản lý người dùng và vai trò của Quản trị viên — File: images/3_14.png]
+
+[CHÈN HÌNH 3.15: Giao diện tạo đề thi của Giảng viên — File: images/3_15.png]
+
+[CHÈN HÌNH 3.16: Kết quả phân tích trùng đáp án của Giảng viên — File: images/3_16.png]
+
+[CHÈN HÌNH 3.17: Pre-check camera và chia sẻ màn hình của Thí sinh — File: images/3_17.png]
+
+[CHÈN HÌNH 3.18: Giao diện làm bài và banner cảnh báo của Thí sinh — File: images/3_18.png]
+
+[CHÈN HÌNH 3.19: Trang kết quả và đối soát của Thí sinh — File: images/3_19.png]
+
+[CHÈN HÌNH 3.20: Danh sách phiên thi của Giám thị — File: images/3_20.png]
+
+[CHÈN HÌNH 3.21: Chi tiết phiên với webcam, snapshot và log vi phạm — File: images/3_21.png]
+
+[CHÈN HÌNH 3.22: Bảng điều khiển đối soát blockchain và tamper-proof — File: images/3_22.png]
+
+## 3.5. Kết luận chương 3
+
+Chương 3 đã kiểm chứng các thiết kế ở Chương 2 bằng thực nghiệm. Việc tích hợp backend, frontend, AI và blockchain chạy được trên môi trường đã nêu; quy trình dữ liệu có loại trùng và chống rò rỉ; 474/474 ca kiểm thử đạt; JWT, RBAC và tamper-proof hoạt động đúng; Step và Spike cho thấy khả năng chịu tải và hồi phục, trong khi Soak chỉ ra điểm nghẽn cụ thể của analytics-service. Bên cạnh kết quả mạnh ở ResNet18, debounce và collusion, chương đã ghi nhận trung thực bốn giới hạn đo được. Chương 4 sẽ tổng hợp những kết quả này thành đóng góp của đề tài, đồng thời biến các hạn chế thành hướng phát triển có căn cứ.

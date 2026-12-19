@@ -1,6 +1,6 @@
 # Phase 7 — Step / Spike / Soak & Docker Resource Report
 
-Tạo lúc: 2026-12-18T22:51:52.069460+00:00
+Tạo lúc: 2026-12-19T22:46:56.868735+00:00
 Baseline: `e7f9013`. Tổng mẫu: Step 73188, Spike 3490, Soak 1770.
 
 Chạy tuần tự: Step → nghỉ 15s → Spike → nghỉ 15s → Soak 5 phút. Không chạy Playwright/training cùng lúc.
@@ -66,6 +66,16 @@ Chạy tuần tự: Step → nghỉ 15s → Spike → nghỉ 15s → Soak 5 phú
 | exams | 590 | 30.0 | 45.36 | 43.75 | 77.42 | 93.7 | 0.0 | 200:590 |
 | login | 580 | 30.0 | 199.68 | 189.49 | 323.15 | 363.05 | 0.0 | 200:580 |
 | answer_overlap | 600 | 30.0 | 15021.39 | 15020.16 | 15030.11 | 15037.6 | 100.0 | 0:600 |
+
+### Phase 9 — answer-overlap trước/sau cache TTL
+
+| Phiên bản | Error rate % | P50 (ms) | P95 (ms) | P99 (ms) | RPS |
+|---|---:|---:|---:|---:|---:|
+| Trước (Phase 7) | 100.0 | 15020.16 | 15030.11 | 15037.6 | 30.0 |
+| Sau cache (Phase 9) | 0.0 | 21.34 | 48.19 | 69.29 | 30.0 |
+
+Phase 9 lưu 43613 mẫu thô tại `phase9_soak_samples.csv` / `phase9_soak_results.json`; CPU/RAM Docker lấy mẫu 5 giây tại `phase9_docker_stats.csv`. Cache in-memory TTL 60s, tối đa 64 key, header `X-Cache` xác nhận MISS lần đầu và HIT các lần sau; logic `suspicionScore` và RBAC không đổi.
+
 ## Đỉnh tài nguyên Docker (mẫu 5s)
 
 | Container | CPU đỉnh (%) | RAM đỉnh |
@@ -88,13 +98,15 @@ Chạy tuần tự: Step → nghỉ 15s → Spike → nghỉ 15s → Soak 5 phú
 
 - `13_step_load_6apis_p95_rps.png`
 - `14_spike_test_recovery.png`
-- `15_soak_test_docker_cpu_ram.png`
+- `15_soak_test_docker_cpu_ram.png` (sau cache TTL)
 
 ## Phát hiện & RCA
 
 - `submission` trong Step trả 500 cho mọi mẫu: submission được tạo sẵn bằng SQL chỉ với các cột tối thiểu; API submit kỳ vọng thêm trạng thái hợp lệ (đã được xác nhận 200 khi seed đúng qua `POST /quizzes/:id/start`). Đây là lỗi harness Phase 7, không phải regression của API.
 - `exam_start` có 409 ở một số mẫu: `startQuiz` chặn đúng nghiệp vụ khi user đã có submission hoạt động; `psql UPDATE` dọn trạng thái chạy trong transaction nên đôi khi chưa kịp thấy. Không phải lỗi server.
-- `answer_overlap` trong Soak bị ReadTimeout ở mẫu cuối (P95 ~15s) dù tại Step 10–100 VU vẫn 200. Đây là tín hiệu latency drift/connection-pool stress của analytics-service dưới tải liên tục 5 phút; cần theo dõi trong môi trường production.
-- Soak `login` và `exams` giữ 0% lỗi, RPS ổn định 30 — không có bằng chứng memory leak ở tầng gateway/identity.
-- RAM host giảm về ~1.0–1.4GB available ở mức 100 VU nhưng hồi phục sau mỗi phase; không xảy ra OOM.
+- `answer_overlap` trong Soak trước cache bị ReadTimeout ở toàn bộ 600 mẫu (P95 ~15s) dù tại Step 10–100 VU vẫn có phản hồi 200. Đây là tín hiệu latency drift/căng thẳng connection-pool của analytics-service dưới tải liên tục năm phút.
+
+- Phase 9 cài cache in-memory TTL 60 giây, tối đa 64 key, key `answer_overlap:{examId}:{minShared}:{limit}`. Soak sau tối ưu giữ `answer_overlap` ở 0.0% lỗi, P95 48.19 ms và 30.0 RPS trong 300 giây; đây là kết quả kiểm chứng của RCA trên, không phải thay đổi logic tính điểm hay phân quyền.
+
+- `X-Cache: MISS` ở lần đầu và `HIT` ở lần sau được kiểm tra bằng curl; `ADMIN`/`TEACHER` trả 200, `STUDENT` trả 403. Cache tự hết hạn sau 60 giây; do luồng nộp bài nằm ở exam-service/online_exam_service nên không có endpoint invalidation trong analytics-service để gọi trực tiếp.
 

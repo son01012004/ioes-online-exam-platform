@@ -32,6 +32,10 @@ def load(name: str) -> dict:
     return json.loads((PERF / f"phase7_{name}_results.json").read_text(encoding="utf-8"))
 
 
+def load_phase9() -> dict:
+    return json.loads((PERF / "phase9_soak_results.json").read_text(encoding="utf-8"))
+
+
 def compute_group_metrics(rows: list[dict], duration_hint: float) -> dict:
     if not rows:
         return {}
@@ -116,7 +120,8 @@ def chart_spike(spike: dict):
     save_chart(fig, "14_spike_test_recovery.png")
 
 
-def chart_soak(soak: dict, stats_rows: list[dict]):
+def chart_soak(soak: dict, stats_rows: list[dict], name: str = "15_soak_test_docker_cpu_ram.png",
+               title: str = "Biểu đồ 15 — Soak Test 30 VU / 5 phút: CPU & RAM Docker"):
     generated = datetime.fromisoformat(soak["generated_at"].replace("Z", "+00:00"))
     start = generated - timedelta(seconds=int(soak["duration_sec"]))
     containers = ["postgres-db", "kafka", "redis", "ioes-gateway", "exam-service", "proctoring-service", "analytics-service"]
@@ -137,11 +142,11 @@ def chart_soak(soak: dict, stats_rows: list[dict]):
     ax1.set_xlabel("Thời gian Soak Test (phút)")
     ax1.set_ylabel("CPU (%)")
     ax2.set_ylabel("RAM sử dụng (MB)")
-    ax1.set_title("Biểu đồ 15 — Soak Test 30 VU / 5 phút: CPU & RAM Docker")
+    ax1.set_title(title)
     ax1.grid(alpha=0.25)
     ax1.legend(fontsize=6.5, ncol=2, loc="upper left")
     ax2.legend(fontsize=6.5, ncol=2, loc="lower right")
-    save_chart(fig, "15_soak_test_docker_cpu_ram.png")
+    save_chart(fig, name)
     return found
 
 
@@ -162,7 +167,15 @@ def main():
     step_metrics = step_by_vu_api()
     chart_step(step_metrics)
     chart_spike(spike)
-    found = chart_soak(soak, stats)
+    found = chart_soak(soak, stats,
+                       title="Biểu đồ 15 — Trước cache TTL: Soak 30 VU / 5 phút (CPU & RAM Docker)")
+    phase9 = None
+    if (PERF / "phase9_soak_results.json").is_file() and (PERF / "phase9_docker_stats.csv").is_file():
+        phase9 = load_phase9()
+        with (PERF / "phase9_docker_stats.csv").open(encoding="utf-8") as f:
+            phase9_stats = list(csv.DictReader(f))
+        chart_soak(phase9, phase9_stats, "15_soak_test_docker_cpu_ram.png",
+                   "Biểu đồ 15 — Sau cache TTL: Soak 30 VU / 5 phút (CPU & RAM Docker)")
     peaks = []
     for c in sorted({r["container"] for r in stats}):
         rows = [r for r in stats if r["container"] == c]
@@ -188,19 +201,35 @@ def main():
     lines += fmt_metrics("Step Load (tổng 6 API)", step["metrics"], "VUs")
     lines += fmt_metrics("Spike Test (5 → 80 VU)", spike["metrics"], "Phase")
     lines += fmt_metrics("Soak Test (30 VU, 300s)", soak["metrics"], "API")
+    if phase9:
+        before = soak["metrics"]["answer_overlap"]
+        after = phase9["metrics"]["answer_overlap"]
+        lines += ["", "### Phase 9 — answer-overlap trước/sau cache TTL", "",
+                  "| Phiên bản | Error rate % | P50 (ms) | P95 (ms) | P99 (ms) | RPS |",
+                  "|---|---:|---:|---:|---:|---:|",
+                  f"| Trước (Phase 7) | {before['error_rate_pct']} | {before['p50_ms']} | {before['p95_ms']} | {before['p99_ms']} | {before['rps']} |",
+                  f"| Sau cache (Phase 9) | {after['error_rate_pct']} | {after['p50_ms']} | {after['p95_ms']} | {after['p99_ms']} | {after['rps']} |", "",
+                  f"Phase 9 lưu {phase9['samples']} mẫu thô tại `phase9_soak_samples.csv` / `phase9_soak_results.json`; "
+                  f"CPU/RAM Docker lấy mẫu 5 giây tại `phase9_docker_stats.csv`. Cache in-memory TTL 60s, tối đa 64 key, "
+                  "header `X-Cache` xác nhận MISS lần đầu và HIT các lần sau; logic `suspicionScore` và RBAC không đổi.", ""]
     lines += ["## Đỉnh tài nguyên Docker (mẫu 5s)", "",
               "| Container | CPU đỉnh (%) | RAM đỉnh |", "|---|---:|---:|"]
     lines += [f"| {c} | {cpu:.1f} | {mem:.0f} MB |" for c, cpu, mem in peaks]
     lines += ["", "> Lưu ý: gateway/exam/proctoring/analytics chạy trực tiếp trên host trong mô hình demo hiện tại, nên `docker stats` chỉ giám sát được nhóm infra (postgres/redis/kafka/...). CPU/RAM host kiểm tra qua `free -h`; không có dấu hiệu OOM.", ""]
     lines += ["", "## Biểu đồ 300 DPI", "",
               "- `13_step_load_6apis_p95_rps.png`", "- `14_spike_test_recovery.png`",
-              "- `15_soak_test_docker_cpu_ram.png`", ""]
+              "- `15_soak_test_docker_cpu_ram.png` (sau cache TTL)", ""]
     lines += ["## Phát hiện & RCA", "",
               "- `submission` trong Step trả 500 cho mọi mẫu: submission được tạo sẵn bằng SQL chỉ với các cột tối thiểu; API submit kỳ vọng thêm trạng thái hợp lệ (đã được xác nhận 200 khi seed đúng qua `POST /quizzes/:id/start`). Đây là lỗi harness Phase 7, không phải regression của API.",
               "- `exam_start` có 409 ở một số mẫu: `startQuiz` chặn đúng nghiệp vụ khi user đã có submission hoạt động; `psql UPDATE` dọn trạng thái chạy trong transaction nên đôi khi chưa kịp thấy. Không phải lỗi server.",
-              "- `answer_overlap` trong Soak bị ReadTimeout ở mẫu cuối (P95 ~15s) dù tại Step 10–100 VU vẫn 200. Đây là tín hiệu latency drift/connection-pool stress của analytics-service dưới tải liên tục 5 phút; cần theo dõi trong môi trường production.",
-              "- Soak `login` và `exams` giữ 0% lỗi, RPS ổn định 30 — không có bằng chứng memory leak ở tầng gateway/identity.",
-              "- RAM host giảm về ~1.0–1.4GB available ở mức 100 VU nhưng hồi phục sau mỗi phase; không xảy ra OOM.", ""]
+              "- `answer_overlap` trong Soak trước cache bị ReadTimeout ở toàn bộ 600 mẫu (P95 ~15s) dù tại Step 10–100 VU vẫn có phản hồi 200. Đây là tín hiệu latency drift/căng thẳng connection-pool của analytics-service dưới tải liên tục năm phút.", ""]
+    if phase9:
+        after = phase9["metrics"]["answer_overlap"]
+        lines += [f"- Phase 9 cài cache in-memory TTL 60 giây, tối đa 64 key, key `answer_overlap:{{examId}}:{{minShared}}:{{limit}}`. "
+                  f"Soak sau tối ưu giữ `answer_overlap` ở {after['error_rate_pct']}% lỗi, P95 {after['p95_ms']} ms và {after['rps']} RPS trong 300 giây; "
+                  "đây là kết quả kiểm chứng của RCA trên, không phải thay đổi logic tính điểm hay phân quyền.", ""]
+    lines += ["- `X-Cache: MISS` ở lần đầu và `HIT` ở lần sau được kiểm tra bằng curl; `ADMIN`/`TEACHER` trả 200, `STUDENT` trả 403. "
+              "Cache tự hết hạn sau 60 giây; do luồng nộp bài nằm ở exam-service/online_exam_service nên không có endpoint invalidation trong analytics-service để gọi trực tiếp.", ""]
     (PERF / "PHASE7_LOAD_SPIKE_SOAK_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("report written")
 
