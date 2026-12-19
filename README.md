@@ -1,1040 +1,125 @@
-# 🎓 NCKH Online Examination System
+# IOES — Online Examination System
 
-> Hệ thống thi trực tuyến hiện đại với giám sát camera và xác thực blockchain
+IOES là nền tảng thi trực tuyến phục vụ đồ án tốt nghiệp, tập trung vào 4 actor chuẩn: **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**. Hệ thống ghép luồng thi thật với giám sát AI, phân tích gian lận theo cặp và đối soát kết quả trên blockchain local.
 
-[![React](https://img.shields.io/badge/React-18.3.1-61dafb?logo=react)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6.3-3178c6?logo=typescript)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-7.1.9-646cff?logo=vite)](https://vitejs.dev/)
-[![Redux Toolkit](https://img.shields.io/badge/Redux%20Toolkit-2.9.0-764abc?logo=redux)](https://redux-toolkit.js.org/)
+README này là bản đồ trung tâm cho lập trình viên và Hội đồng chấm: kiến trúc, số liệu chốt, Quick Start, kiểm thử và điều hướng toàn bộ tài liệu trong [`Code-spark/docs/report_pack/`](Code-spark/docs/report_pack/README.md). Baseline hiện tại: `41ffa32` (Phase 8). Mọi con số trong README bám theo artifact thật trong repository; không dùng metric suy diễn.
 
-## ✨ Tính năng nổi bật
+## 1. Tổng quan dự án
 
-### 🎓 Hệ thống thi trực tuyến
-- 🎥 **Giám sát camera thời gian thực** - Đảm bảo tính công bằng trong thi cử
-- ⏱️ **Quản lý thời gian thông minh** - Đồng hồ đếm ngược và cảnh báo
-- 🔒 **Bảo mật cao** - Chống gian lận với nhiều lớp bảo mật
-- 📊 **Dashboard trực quan** - Theo dõi tiến độ và kết quả
-- 💾 **Auto-save** - Tự động lưu câu trả lời mỗi 30 giây
+| Thành phần | Công nghệ / dịch vụ thật |
+|---|---|
+| API Gateway & dịch vụ nghiệp vụ | Java 21, Spring Boot 3, Spring Cloud Gateway, Netflix Eureka |
+| Dịch vụ Node/Express | `online_exam_service`, `proctoring-service`, `copyright-service`, `token-reward-service`, `multisig-service`, `ai-service`, `organization_service`, `leaderboard-service` |
+| AI / giám sát | Python 3.11 + FastAPI, YOLOv8n, ResNet18, MediaPipe, TemporalDebouncer |
+| Frontend | React 18, TypeScript 5.6, Vite 7, Redux Toolkit |
+| Dữ liệu & hạ tầng | PostgreSQL 17, Redis 7, Kafka, Prometheus, Grafana, Ganache |
+| Blockchain | [`ExamRecord.sol`](Code-spark/services/online_exam_service/contracts/ExamRecord.sol) trên Ganache (`networkId 5777`, cổng `7545`) để ký/hash kết quả thi; `Copyright.sol`, `Token.sol`, `MultiSigWallet.sol` là module phụ |
 
-### 🛠️ Admin Panel chuyên nghiệp
-- 👥 **Quản lý người dùng** - CRUD đầy đủ với tìm kiếm và lọc
-- 📝 **Quản lý bài thi** - Tạo, chỉnh sửa, sao chép, nhập/xuất Excel
-- 🎯 **Giám sát real-time** - Theo dõi phiên thi với camera và vi phạm
-- 🔐 **Bảo mật & Blockchain** - Dashboard 4 module blockchain
-- 🎁 **Hệ thống thưởng** - Quản lý token và quà tặng
+Luồng cốt lõi: **Quản trị viên** quản trị người dùng/cấu hình/blockchain → **Giảng viên** tạo đề, phát hành và xem phân tích `answer-overlap` → **Thí sinh** pre-check, làm bài, nộp bài → **Giám thị** theo dõi phiên, cảnh báo và xử lý vi phạm. AI proctoring và blockchain là phân hệ `<<system>>`, không phải actor người dùng.
 
-### 🔗 Blockchain & Token System
-- 🪙 **Token ERC-20** - Smart contract LearnToken với thưởng tự động
-- 💰 **Ví đa chữ ký** - Bảo mật cao cho giao dịch
-- 🏪 **Reward Store** - Đổi token lấy khóa học và quà tặng
-- 🏦 **Rút tiền** - Chuyển token về ngân hàng Việt Nam
+> Lưu ý vận hành: chạy dev khởi động service theo `application.properties`/`.env` (ví dụ online-exam `:9004`, proctoring `:8082`), còn `docker-compose.profiles.yml` dùng cổng ops khác (`:3005`, `:5001`) cho bản đóng gói tài nguyên. Đây là điểm cần đối chiếu khi chuyển môi trường, không phải lỗi nghiệp vụ; không tự ý đổi code đang chạy ổn.
 
-### 🎨 Giao diện & Trải nghiệm
-- 🎨 **Giao diện hiện đại** - Dark/Light theme với Glassmorphism
-- 📱 **Responsive design** - Hoạt động mượt mà trên mọi thiết bị
-- ⚡ **Performance tối ưu** - React.memo, useMemo, useCallback
-- ♿ **Accessibility** - ARIA labels và keyboard navigation
+## 2. Điểm nổi bật & kết quả thực nghiệm chốt (Phase 1–7)
 
-## 🚀 Bắt đầu nhanh
+| Nhóm | Kết quả chốt | Bằng chứng |
+|---|---|---|
+| Dataset | 6 bộ, **143.691 file / 2.461,18 MB (~2,46 GB)** | [`DATASET_DESCRIPTIONS.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/DATASET_DESCRIPTIONS.md) |
+| Phát hiện đối tượng | YOLOv8n mAP@50 **0,2929** (69 ảnh sau MD5-dedup), latency GPU **20,09 ms/frame** | [`PHASE5_TRAINING_SUMMARY.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/PHASE5_TRAINING_SUMMARY.md), [`ai_evaluation.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/ai_evaluation.md) |
+| Hành vi & gaze | ResNet18 test macro-F1 **0,8818**; MediaPipe phát hiện >30° **65,07%**; Eye Tracking GroupKFold ROC-AUC **0,5811** | [`ai_evaluation.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/ai_evaluation.md) |
+| Giảm báo động giả | TemporalDebouncer FP **87 → 0** | [`ai_evaluation.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/ai_evaluation.md) |
+| Collusion / graph | AUC **0,9909** (method chuẩn); graph centrality + 4 phương pháp so sánh | [`collusion_and_graph.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/collusion_and_graph.md) |
+| Kiểm thử | **474 case ID duy nhất, 474 PASS / 0 FAIL / 0 SKIP**; smoke **26/26**, verify-fixes **18/18**; **6 bug Fixed** | [`STD.md`](Code-spark/docs/report_pack/05_STD_Testing/STD.md), [`BUG_TRACKING_LOG.md`](Code-spark/docs/report_pack/09_Bug_Log_and_Improvements/BUG_TRACKING_LOG.md) |
+| Load test & tamper | **155.522 mẫu / 0% lỗi** (Phase 6); Step P95 **83,3 → 1.170,4 ms**, Spike hồi phục ~76 ms; Soak 30 VU/5 phút ghi nhận drift `answer_overlap`; tamper blockchain **60 → 100 → 60** | [`LOAD_TEST_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/performance_load/LOAD_TEST_REPORT.md), [`PHASE7_LOAD_SPIKE_SOAK_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md), [`POC.md`](Code-spark/docs/report_pack/04_POC_Proof_of_Concept/POC.md) |
 
-### Yêu cầu hệ thống
+Các giới hạn được ghi nhận trung thực tại [`LITERATURE_AND_LIMITATIONS.md`](Code-spark/docs/report_pack/08_Literature_Review/LITERATURE_AND_LIMITATIONS.md): tập YOLO sau dedup còn nhỏ, gaze AUC khiêm tốn, chưa đo gas trên Polygon/Mainnet và có latency drift ở analytics-service sau soak.
 
-- **Node.js** >= 20.19 (khuyến nghị 22.x)
-- **npm** >= 10
-- **JDK** 21 (bắt buộc cho backend Spring Boot)
-- **Maven** >= 3.9
-- **Docker + Docker Compose** (Postgres, Kafka, RabbitMQ, Redis, Ganache)
-- **Camera** (để sử dụng tính năng giám sát)
-- **Browser**: Chrome 90+, Firefox 88+, Safari 14+
-- **MetaMask** (để sử dụng blockchain features)
+## 3. Cấu trúc thư mục
 
-### Cài đặt Frontend
-
-```bash
-# Clone repository
-git clone https://github.com/son01012004/ioes-online-exam-platform.git
-cd ioes-online-exam-platform/web-frontend
-
-# Cài đặt dependencies
-npm ci
-
-# Chạy development server
-npm run dev
-```
-
-Mở trình duyện và truy cập: `http://localhost:4173`
-
-### Cài đặt Backend (Spring Boot microservices)
-
-```bash
-# Build toàn bộ module
-cd Code-spark
-mvn -B package --file pom.xml
-
-# Khởi động stack (cần Docker đang chạy)
-bash scripts/start-all-services.sh
-
-# Dừng stack
-bash scripts/stop-all-services.sh
-```
-
-API Gateway: `http://localhost:8080` · Eureka: `http://localhost:9999` · Config Server: `http://localhost:8888`
-
-### Kiểm thử tự động
-
-```bash
-# Frontend — unit test (Vitest)
-cd web-frontend && npx vitest run --config vitest.config.unit.ts
-
-# Frontend — type-check + build
-npm run build:check
-
-# Backend — unit test (Maven, cần Postgres ở localhost:5433)
-cd Code-spark && mvn -B test --file pom.xml
-
-# Backend — build
-mvn -B package --file pom.xml
-```
-
-### Nghiệm thu E2E 4 actor
-
-Các script dưới `Code-spark/scripts/` chạy trên stack đã khởi động:
-
-```bash
-cd Code-spark
-bash scripts/verify-fixes.sh         # đăng nhập 4 actor + kiểm tra B1–B12
-bash scripts/smoke-regression.sh     # hồi quy các luồng chính
-bash scripts/verify-exam-flow.sh     # luồng thi trọn vẹn
-python3 scripts/check_rbac_matrix.py # ma trận phân quyền theo vai trò
-```
-
-### Deploy Smart Contract
-
-```bash
-# Di chuyển vào thư mục contract
-cd Code-spark/services/token-reward-service
-
-# Cài đặt dependencies
-npm ci
-
-# Tạo file .env từ template
-cp .env.example .env
-
-# Cấu hình .env với API keys
-# - SEPOLIA_RPC_URL (Infura/Alchemy)
-# - PRIVATE_KEY (MetaMask private key)
-# - ETHERSCAN_API_KEY
-
-# Deploy lên Sepolia testnet
-npx hardhat run scripts/deploy.js --network sepolia
-
-# Verify contract trên Etherscan
-npx hardhat run scripts/verify.js --network sepolia
-```
-
-### Cấu hình Frontend với Smart Contract
-
-```bash
-# Thêm contract address vào .env
-echo "VITE_LEARN_TOKEN_ADDRESS=0xYourContractAddress" >> .env
-
-# Restart dev server
-npm run dev
-```
-
-### Build cho production
-
-```bash
-# Build project
-npm run build
-
-# Preview production build
-npm run preview
-```
-
-## 🔗 Smart Contract Deployment
-
-### Hardhat Setup
-- **Hardhat** - Ethereum development environment
-- **OpenZeppelin Contracts** - Secure smart contract standards
-- **Ethers.js** - Blockchain interaction library
-- **Sepolia Testnet** - Ethereum test network
-
-### Contract Features
-```solidity
-// LearnToken.sol - ERC-20 Token
-contract LearnToken is ERC20, Ownable, Pausable {
-    // Auto-reward functions
-    function awardLessonCompletion(address user) external onlyMinter
-    function awardExamPass(address user, uint256 score) external onlyMinter
-    function awardCertification(address user) external onlyMinter
-    function awardContestWin(address user, uint256 rank) external onlyMinter
-    
-    // Security features
-    function pause() external onlyOwner
-    function unpause() external onlyOwner
-    function addMinter(address minter) external onlyOwner
-    function removeMinter(address minter) external onlyOwner
-}
-```
-
-### Deployment Scripts
-- **deploy.js** - Main deployment script với balance check
-- **verify.js** - Etherscan verification script
-- **interact.js** - Interactive testing script
-
-### Environment Configuration
-```env
-# .env file
-SEPOLIA_RPC_URL=https://sepolia.infura.io/v3/YOUR_KEY
-PRIVATE_KEY=your_private_key_here
-ETHERSCAN_API_KEY=your_etherscan_api_key
-```
-
-### Deployment Process
-1. **Get Test ETH**: Sepolia faucets (5-10 phút)
-2. **Get API Keys**: Infura/Alchemy + Etherscan (free)
-3. **Configure .env**: Add keys và private key
-4. **Deploy**: `npx hardhat run scripts/deploy.js --network sepolia`
-5. **Verify**: `npx hardhat run scripts/verify.js --network sepolia`
-6. **Update Frontend**: Add contract address to .env
-
-### Cost & Time
-- **Deploy Cost**: ~0.01-0.03 ETH (testnet)
-- **Total Setup Time**: ~15-20 phút
-- **Verification Time**: ~2-3 phút
-
-### Security Features
-- ✅ **Access Control**: Owner và Minter roles
-- ✅ **Pause/Unpause**: Emergency stop functionality
-- ✅ **Gas Optimization**: 200 runs optimization
-- ✅ **OpenZeppelin**: Battle-tested contracts
-- ✅ **Testnet First**: Deploy testnet trước mainnet
-
-## 📁 Cấu trúc dự án
-
-```
+```text
 ioes-online-exam-platform/
-├── .github/workflows/ci.yml       # CI: backend Maven + frontend Vitest/TS build
-├── package.json                   # Monorepo scripts (gộp web-frontend)
-├── Code-spark/                    # 🖥️ Backend — Spring Boot microservices + Node services
-│   ├── pom.xml                    # Parent POM (JDK 21), modules: services/*
-│   ├── docker-compose.yml         # Postgres, Kafka, RabbitMQ, Redis, Ganache, Eureka
-│   ├── scripts/                   # start/stop-all-services.sh + bộ script nghiệm thu E2E
-│   ├── docs/                      # Tài liệu, prototype mobile-app, báo cáo nghiệm thu
-│   └── services/
-│       ├── discovery-service/     # Eureka Server            (:9999)
-│       ├── config-server/         # Spring Cloud Config      (:8888)
-│       ├── api-gateway/           # API Gateway + WebSocket  (:8080)
-│       ├── identity-service/      # Auth, RBAC, JWT, OAuth2  (:9000)
-│       ├── profile-service/       # Hồ sơ người dùng         (:9001)
-│       ├── course-service/        # Khóa học, chứng chỉ      (:9002)
-│       ├── exam-service/          # Bài thi, ngân hàng đề, blueprint  (:9005)
-│       ├── analytics-service/     # Thống kê, báo cáo nâng cao (:9009)
-│       ├── file-service/          # Upload / media           (:9036)
-│       ├── notification-service/  # WebSocket + SSE thông báo (:9004)
-│       ├── common-library/        # Shared DTO, entity, security
-│       ├── online_exam_service/   # Node — blockchain ExamRecord, shuffle Bloom
-│       ├── proctoring-service/    # Node — giám sát thi, Kafka events
-│       ├── ai-service/            # Node — AI proctoring, OpenRouter
-│       ├── token-reward-service/  # Node + Hardhat — ERC-20 LearnToken, RewardEscrow
-│       ├── multisig-service/      # Node — ví đa chữ ký
-│       └── copyright-service/     # Node — bảo vệ bản quyền
-└── web-frontend/                  # 🎨 Frontend — React 18 + TypeScript + Vite
-    ├── src/
-    │   ├── foundation/            # Nền tảng: router, store, hooks, types, theme, auth
-    │   ├── features/              # Tính năng theo domain (admin, exams, proctoring, rewards...)
-    │   ├── pages/                 # Route → component mapping
-    │   ├── shared/                # UI primitives + utils dùng chung
-    │   ├── widgets/               # NotificationWidget
-    │   └── setupTests.ts
-    ├── vitest.config.unit.ts      # Unit test config (jsdom)
-    └── vite.config.ts             # Dev proxy → API Gateway :8080
+├── README.md                         # Bản đồ trung tâm (file này)
+├── Code-spark/                       # Backend Spring Boot + Node + FastAPI
+│   ├── docker-compose.yml            # Hạ tầng: postgres, mongo, redis, kafka, ganache, eureka, prometheus, grafana
+│   ├── docker-compose.profiles.yml   # Profile infra/core/ai-cpu/ai-gpu, giới hạn RAM
+│   ├── scripts/                      # start/stop-all-services.sh + smoke/verify-fixes/verify-exam-flow
+│   ├── services/                     # Dịch vụ Java, Node, AI; contract ExamRecord.sol
+│   └── docs/report_pack/             # Bộ tài liệu ĐATN 01 → 10 + ảnh + biểu đồ
+├── web-frontend/                     # React 18 + TypeScript + Vite + Vitest
+├── data/raw/                         # 6 dataset thô (không commit artifact lớn; chỉ metadata)
+├── scripts/                          # check_system_resources.sh, demo_ready.sh, verify_report_pack.py
+└── scripts/phase7/                   # Harness Step/Spike/Soak + docker stats
 ```
 
-## 🎯 Luồng hoạt động hệ thống thi
+## 4. Cài đặt & Quick Start (ngày bảo vệ)
 
-```
-┌─────────────────┐
-│   Dashboard     │  User xem danh sách bài thi
-└────────┬────────┘
-         │ Click "Start Exam"
-         ▼
-┌─────────────────┐
-│ Pre-Check Page  │  Kiểm tra camera & hướng dẫn
-└────────┬────────┘
-         │ Camera Ready
-         ▼
-┌─────────────────┐
-│ Exam Taking     │  Làm bài thi với giám sát
-│    Page         │  • Auto-save mỗi 30s
-│                 │  • Screenshot mỗi 10s
-│                 │  • Timer countdown
-└────────┬────────┘
-         │ Submit hoặc hết giờ
-         ▼
-┌─────────────────┐
-│ Result Page     │  Hiển thị kết quả và thống kê
-└─────────────────┘
-```
-
-## 🛠️ Admin Module - Quản trị hệ thống
-
-### 📊 Dashboard Tổng quan
-- **Thống kê real-time**: Số lượng users, exams, sessions đang hoạt động
-- **Biểu đồ trực quan**: Charts về performance và usage
-- **Quick actions**: Truy cập nhanh các tính năng quan trọng
-- **Notifications**: Cảnh báo và thông báo hệ thống
-
-### 👥 Quản lý Người dùng
-- **CRUD đầy đủ**: Tạo, xem, chỉnh sửa, xóa users
-- **Tìm kiếm & lọc**: Theo tên, email, vai trò, trạng thái
-- **Phân trang**: 10 items/trang với navigation
-- **Bulk actions**: Khóa/mở khóa nhiều users cùng lúc
-- **Role management**: Admin, Giảng viên, Học viên, User
-
-### 📝 Quản lý Bài thi
-- **10 tính năng chính**:
-  - ➕ Thêm đề thi với form 14 trường
-  - ✏️ Chỉnh sửa đề thi (pre-filled data)
-  - 📋 Sao chép đề thi với 1 click
-  - 🗑️ Xóa đề thi với confirmation
-  - 👁️ Xem chi tiết đầy đủ
-  - 🔀 Sinh đề ngẫu nhiên (4 modes độ khó)
-  - ⬆️ Nhập từ Excel với preview
-  - ⬇️ Xuất Excel với 19 columns
-  - 🔍 Tìm kiếm & lọc (4 filters)
-  - 📄 Phân trang với navigation
-- **Excel Integration**: Import/Export với validation
-- **Auto-calculation**: Tự động tính điểm và thời gian
-
-### 🎯 Giám sát Real-time
-- **Live Dashboard**: 4 stats cards với auto-refresh
-- **Session Cards**: Hiển thị 6 phiên thi với metrics
-- **Risk Assessment**: 4 mức độ rủi ro (Low/Medium/High/Critical)
-- **Violation Tracking**: 13 loại vi phạm với severity levels
-- **Admin Actions**: Gửi cảnh báo, dừng phiên thi
-- **Event Log**: Nhật ký hoạt động với timestamps
-
-### 🔐 Bảo mật & Blockchain
-- **4 Blockchain Modules**:
-  - Chống gian lận (Anti-cheat) - Ethereum
-  - Bảo vệ bản quyền (Copyright) - Ethereum
-  - Token thưởng (Rewards) - Polygon
-  - Ví đa chữ ký (Multisig) - Ethereum
-- **Real-time Monitoring**: Module status, transactions, alerts
-- **Security Alerts**: 8 loại cảnh báo với 4 mức độ
-- **Activity Log**: 8 loại hoạt động với chi tiết
-- **Performance Metrics**: Response time, uptime, error rate
-
-### 🎁 Hệ thống Thưởng
-- **Token Management**: Quản lý LearnToken ERC-20
-- **Reward Store**: 50+ quà tặng (courses, vouchers, electronics)
-- **Transaction History**: Lịch sử earn/spend/reward/withdrawal
-- **Bank Integration**: 19 ngân hàng Việt Nam
-- **Analytics**: Thống kê token usage và trends
-
-### 📈 Analytics & Báo cáo
-- **Exam Analytics**: Thống kê kết quả thi, độ khó
-- **User Analytics**: Hoạt động users, engagement
-- **Token Analytics**: Token flow, popular rewards
-- **Security Analytics**: Violations, risk trends
-- **Export Reports**: PDF, Excel, CSV formats
-
-### 🏢 Quản lý Tổ chức
-- **Organization CRUD**: Tạo và quản lý organizations
-- **User Assignment**: Gán users vào organizations
-- **Hierarchy Management**: Cấu trúc phân cấp
-- **Bulk Operations**: Import/Export users
-
-### 📚 Quản lý Khóa học
-- **Course Management**: CRUD operations
-- **Content Management**: Videos, documents, quizzes
-- **Progress Tracking**: User progress và completion
-- **Certification**: Tự động cấp chứng chỉ
-
-### 🔧 Quản trị Hệ thống
-- **System Settings**: Cấu hình global settings
-- **User Roles**: Quản lý permissions và roles
-- **Audit Logs**: Nhật ký hoạt động admin
-- **Backup & Restore**: Sao lưu và khôi phục dữ liệu
-
-## 🔑 Tính năng chính
-
-### 1. 🎥 Hệ thống giám sát
-
-**Camera Monitoring**
-- Yêu cầu quyền camera/microphone
-- Video stream trực tiếp
-- Chụp ảnh giám sát định kỳ (10s)
-- Mã hóa và gửi lên server
-
-**Anti-Cheating**
-- Phát hiện rời khỏi tab
-- Theo dõi focus window
-- Phát hiện nhiều người
-- Ghi âm môi trường
-
-### 2. ⏰ Quản lý thời gian
-
-- Đồng hồ đếm ngược chính xác
-- Thanh tiến trình trực quan
-- Cảnh báo trước khi hết giờ (5 phút, 1 phút)
-- Tự động nộp bài khi timeout
-
-### 3. 📝 Quản lý câu hỏi
-
-- Hỗ trợ nhiều loại: trắc nghiệm, code, tự luận
-- Navigation linh hoạt giữa câu hỏi
-- Đánh dấu để xem lại
-- Theo dõi trạng thái (đã làm/chưa làm)
-
-### 4. 💾 Lưu trữ thông minh
-
-- Auto-save câu trả lời (30s)
-- Lưu khi chuyển câu hỏi
-- Sync với server real-time
-- Backup local storage
-
-### 5. 🔐 Bảo mật
-
-- HTTPS required cho camera
-- JWT authentication
-- Session management
-- Blockchain verification (Ethers.js)
-- Encryption for screenshots
-
-### 6. 🪙 Hệ thống Token ERC-20
-
-**Smart Contract LearnToken**
-- ✅ Token tiêu chuẩn ERC-20 với OpenZeppelin
-- ✅ Phát thưởng tự động cho các hoạt động:
-  - Hoàn thành bài học: 10 token
-  - Vượt qua kỳ thi: 50 token (+ bonus nếu điểm cao)
-  - Chuỗi ngày học tập: 5 token/ngày (+ bonus theo tuần)
-  - Đạt chứng chỉ: 200 token
-  - Thắng cuộc thi: 500 token (x2 nếu hạng 1)
-- ✅ Rút token về ngân hàng (minimum 100 token)
-- ✅ Chi tiêu token để mua khóa học/đổi quà
-- ✅ Pause/unpause functions
-- ✅ Access control (Owner, Minters)
-
-**Token Wallet System**
-- ✅ Kết nối MetaMask
-- ✅ Hiển thị số dư real-time từ blockchain
-- ✅ Hiển thị tổng token đã kiếm
-- ✅ Lịch sử giao dịch với timestamps
-- ✅ Auto-sync với smart contract
-
-**Reward Store**
-- ✅ 50+ quà tặng đa dạng:
-  - Khóa học: Python, React/Node, Data Science
-  - Vouchers: Shopee, Grab Food, Lazada, Starbucks
-  - Đồ điện tử: Tai nghe, chuột gaming, webcam
-  - Quà vật lý: Áo thun, balo, bình nước
-- ✅ Filter theo category và giá
-- ✅ Search và pagination
-- ✅ Stock management
-- ✅ Redemption tracking
-
-**Bank Integration**
-- ✅ 19 ngân hàng Việt Nam hỗ trợ
-- ✅ Rút token về ngân hàng
-- ✅ Phí giao dịch 2%
-- ✅ Minimum withdrawal: 100 tokens
-- ✅ Transaction history với status tracking
-
-### 7. 🔗 Blockchain Integration
-
-**4 Blockchain Modules**
-1. **Chống gian lận** (Anti-cheat) - Ethereum
-   - Immutable exam records
-   - Tamper-proof results
-   - Smart contract verification
-
-2. **Bảo vệ bản quyền** (Copyright Protection) - Ethereum
-   - Content fingerprinting
-   - Plagiarism detection
-   - Copyright claims
-
-3. **Token thưởng** (Token Rewards) - Polygon
-   - Low-cost transactions
-   - Fast confirmation
-   - Reward distribution
-
-4. **Ví đa chữ ký** (Multisig Wallet) - Ethereum
-   - Enhanced security
-   - Multi-party approval
-   - Fund protection
-
-**Technical Features**
-- ✅ Ethers.js v6 integration
-- ✅ MetaMask wallet connection
-- ✅ Real-time transaction monitoring
-- ✅ Gas optimization
-- ✅ Error handling và retry logic
-- ✅ Network switching (Mainnet/Testnet)
-
-## 🛠️ Tech Stack
-
-### Frontend Core
-- **React 18** - UI library với hooks và concurrent features
-- **TypeScript 5.6.3** - Type safety và better DX
-- **Vite 7.1.9** - Build tool & dev server siêu nhanh
-- **React Router v6** - Client-side routing với data loading
-
-### State Management
-- **Redux Toolkit 2.9.0** - Global state với RTK Query
-- **React Context** - Local state và theme management
-- **Zustand** - Lightweight state cho admin module
-
-### Styling & UI
-- **CSS Modules** - Scoped styling với variables
-- **CSS Variables** - Dynamic theming (Dark/Light)
-- **OKLCH Color Space** - Modern color system
-- **Glassmorphism** - Modern UI effects
-- **Responsive Design** - Mobile-first approach
-
-### HTTP & API
-- **Axios 1.12.2** - HTTP client với interceptors
-- **REST API** - Backend communication
-- **Mock Data** - Development với realistic data
-- **API Types** - 413 lines TypeScript interfaces
-
-### Blockchain & Web3
-- **Ethers.js 6.15.0** - Web3 integration và smart contracts
-- **MetaMask** - Wallet connection và transaction signing
-- **Hardhat** - Smart contract development và deployment
-- **OpenZeppelin** - Secure smart contract standards
-
-### Testing & Quality
-- **Vitest 3.2.4** - Fast unit testing framework
-- **React Testing Library** - Component testing utilities
-- **Jest DOM** - Custom matchers cho DOM testing
-- **Testing Library User Event** - User interaction simulation
-- **24 Tests Passing** - 100% pass rate
-
-### Development Tools
-- **ESLint** - Code linting với TypeScript rules
-- **Prettier** - Code formatting
-- **TypeScript ESLint** - TypeScript-specific linting
-- **JSX A11y** - Accessibility linting
-- **React Hooks ESLint** - Hooks rules
-
-### File Processing
-- **XLSX 0.18.5** - Excel file parsing và generation
-- **File Saver 2.0.5** - Client-side file downloads
-- **Date-fns 4.1.0** - Modern date utility library
-
-### Icons & Assets
-- **Lucide React 0.468.0** - Beautiful icon library
-- **Custom Components** - Design system components
-- **SVG Icons** - Scalable vector graphics
-
-### Performance Optimization
-- **React.memo** - Prevent unnecessary re-renders
-- **useMemo** - Memoize expensive calculations
-- **useCallback** - Stable function references
-- **Code Splitting** - Lazy loading components
-- **Bundle Analysis** - Optimize bundle size
-
-## ⚡ Performance Optimization
-
-### React Performance Features
-- **React.memo** - Prevent unnecessary re-renders
-- **useMemo** - Memoize expensive calculations
-- **useCallback** - Stable function references
-- **Code Splitting** - Lazy loading components
-- **Bundle Analysis** - Optimize bundle size
-
-### Optimized Components
-- **Button Component**: Memoized với sizeStyles, variantStyles
-- **ExamQuestion Component**: Memoized với typeInfo calculation
-- **ExamNavigation Component**: Memoized với pre-calculated values
-- **QuestionNavigator Component**: Memoized với ARIA roles
-
-### Performance Metrics
-- **Before Optimization**:
-  - Button re-renders: ~50-60 per user interaction
-  - ExamQuestion re-renders: ~30-40 when switching questions
-  - Bundle size: 617.71 KB
-
-- **After Optimization**:
-  - Button re-renders: ~10-15 per user interaction (↓ 75%)
-  - ExamQuestion re-renders: ~15-20 when switching questions (↓ 50%)
-  - Bundle size: 617.71 KB (same, but runtime performance improved significantly)
-
-### useExamSession Hook Optimization
-```typescript
-// Memoized calculations
-const currentQuestion = useMemo(() => 
-  exam.questions[currentQuestionIndex], 
-  [exam.questions, currentQuestionIndex]
-)
-
-const totalQuestions = useMemo(() => 
-  exam.questions.length, 
-  [exam.questions]
-)
-
-// Stable function references
-const handleAnswerChange = useCallback((questionId: number, answer: any) => {
-  // Implementation
-}, [dispatch])
-
-const handleNextQuestion = useCallback(() => {
-  // Implementation
-}, [currentQuestionIndex, totalQuestions])
-```
-
-### Accessibility Improvements
-- **ARIA Labels**: Clear descriptive labels in Vietnamese
-- **Keyboard Navigation**: Full keyboard support
-- **Screen Reader**: Proper semantic HTML
-- **Focus Management**: Logical tab order
-- **Color Contrast**: WCAG AA compliant
-
-## 📚 API Services
-
-### examService
-```typescript
-// Lấy thông tin bài thi
-fetchExamDetails(examId: string): Promise<ExamDetails>
-
-// Bắt đầu session thi
-startExamSession(examId: string): Promise<SessionData>
-
-// Lưu câu trả lời
-saveAnswer(questionId: number, answer: any): Promise<void>
-
-// Nộp bài thi
-submitExam(examId: string, answers: Answer[]): Promise<Result>
-
-// Gửi ảnh giám sát
-sendScreenshot(examId: string, image: Blob): Promise<void>
-```
-
-### monitorService
-```typescript
-// Ghi lại hành vi
-logBehavior(event: BehaviorEvent): Promise<void>
-
-// Phát hiện gian lận
-detectCheating(data: MonitorData): Promise<CheatingAlert>
-```
-
-## 🎨 Design System
-
-### Colors
-- **Primary**: `oklch(0.65 0.25 30)` - Orange gradient
-- **Secondary**: `oklch(0.95 0.01 60)` - Light gray
-- **Accent**: `oklch(0.70 0.20 180)` - Cyan
-- **Success**: `oklch(0.70 0.20 140)` - Green
-- **Warning**: `oklch(0.75 0.20 80)` - Yellow
-- **Error**: `oklch(0.60 0.25 20)` - Red
-
-### Typography
-- **Display**: Poppins (headings)
-- **Body**: Inter (content)
-- **Mono**: JetBrains Mono (code)
-- **Accent**: Space Grotesk (special)
-
-### Spacing Scale
-```
-xs: 4px, sm: 8px, md: 16px, lg: 24px,
-xl: 32px, 2xl: 48px, 3xl: 64px, 4xl: 96px
-```
-
-## 🧪 Testing & Quality Assurance
-
-### Test Setup với Vitest
-- **Vitest 3.2.4** - Fast unit testing framework
-- **React Testing Library** - Component testing utilities
-- **Jest DOM** - Custom matchers cho DOM testing
-- **Testing Library User Event** - User interaction simulation
-
-### Test Configuration
-```typescript
-// vitest.config.unit.ts
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
-    globals: true,
-    coverage: {
-      reporter: ['text', 'json', 'html'],
-      exclude: ['node_modules/', 'src/test/']
-    }
-  }
-})
-```
-
-### Test Coverage (24 Tests Passing)
-
-4 test files, 24 test — tất cả đều pass:
-
-- **`src/foundation/constants/proctoring.test.ts`** (11 tests)
-  - Phân loại mức độ vi phạm và hành động tương ứng
-  - Ngưỡng rủi ro theo tần suất vi phạm
-
-- **`src/shared/utils/webauthn.test.ts`** (6 tests)
-  - Parse/validate WebAuthn challenge và credential
-  - Xử lý base64url encoding
-
-- **`src/features/users/utils/excelHelpers.test.ts`** (3 tests)
-  - Parse và export danh sách user qua Excel
-
-- **`src/features/exams/utils/examExcelHelpers.test.ts`** (4 tests)
-  - Import bộ câu hỏi từ Excel, validate và chuẩn hóa dữ liệu
-
-### Test Utilities
-```typescript
-// src/setupTests.ts — thiết lập môi trường test (jsdom + jest-dom matchers)
-import '@testing-library/jest-dom'
-```
-
-### Running Tests
-```bash
-npx vitest run --config vitest.config.unit.ts   # Run all tests (CI)
-npm test                                          # Watch mode
-npm run test:ui                                   # Run với UI interface
-npm run test:coverage                             # Run với coverage report
-```
-
-
-### Test Utilities
-```typescript
-// src/test/test-utils.tsx
-export function renderWithProviders(
-  ui: React.ReactElement,
-  options?: RenderOptions
-) {
-  // Render với Redux store & Router
-}
-
-export function createMockExam() {
-  // Mock exam data factory
-}
-
-export function createMockQuestion() {
-  // Mock question factory
-}
-```
-
-### Running Tests
-```bash
-npm test                    # Run all tests
-npm run test:ui            # Run với UI interface
-npm run test:coverage      # Run với coverage report
-npm test -- --watch       # Watch mode
-```
-
-## 🔧 Scripts
+Yêu cầu: Docker + Docker Compose, JDK 21, Maven, Node ≥20, Python 3.11 (có `.venv` cho AI), RAM khả dụng ≥1,5 GiB và đĩa trống ≥5 GiB cho demo.
 
 ```bash
-npm run dev        # Start dev server (localhost:4173)
-npm run build      # Build cho production
-npm run preview    # Preview production build
-npm run lint       # Chạy ESLint
-npm test           # Run tests với Vitest
-npm run test:ui    # Run tests với UI
-npm run test:coverage # Run tests với coverage
+# 0. Từ root repo — kiểm tra tài nguyên (chỉ đọc)
+bash scripts/check_system_resources.sh
+
+# 1. Bật hạ tầng + core theo profile tiết kiệm RAM
+docker compose -f Code-spark/docker-compose.yml \
+  -f Code-spark/docker-compose.profiles.yml \
+  --profile infra --profile core up -d
+
+# 2. Khởi động dịch vụ nghiệp vụ (đã build jar/ai-service .venv)
+bash Code-spark/scripts/start-all-services.sh
+
+# 3. Một chạm kiểm tra demo: health 4 service, login 4 actor, in URL + luồng demo
+bash scripts/demo_ready.sh
 ```
 
-## 📖 Hướng dẫn sử dụng
+`demo_ready.sh` là script **idempotent, chỉ kiểm tra**, không xóa dữ liệu và không tự dừng stack. Bảng đăng nhập mẫu: `admin@codespark.com / Admin123!`, `teacher@codespark.com / Teacher123!`, `proctor@codespark.com / Proctor123!`, `user@codespark.com / User123!`. Frontend mặc định `http://localhost:4173`, gateway `http://localhost:8080`.
 
-### Cho học sinh
+Hai luồng demo sống nên trình bày:
 
-1. **Đăng ký/Đăng nhập**
-   - Tạo tài khoản mới hoặc đăng nhập
-   - Xác thực email (nếu cần)
+1. **Giám thị** — tại `/admin/proctoring`: thí sinh bấm F5 liên tục và tắt chia sẻ màn hình trong `/exam/<examId>/take`; banner `SCREEN_SHARE_STOPPED` xuất hiện ở phiên tương ứng.
+2. **Quản trị viên** — tại `/admin/security`: tamper điểm **60 → 100 → 60**, bấm verify hash; hash lệch ở 100 và khớp lại ở 60. Bổ sung đối chiếu `answer-overlap` trong analytics để show phát hiện cặp bài trùng.
 
-2. **Xem danh sách bài thi**
-   - Truy cập Dashboard
-   - Chọn bài thi cần làm
+Dừng stack khi kết thúc: `bash Code-spark/scripts/stop-all-services.sh`.
 
-3. **Chuẩn bị thi**
-   - Đọc kỹ hướng dẫn
-   - Cho phép quyền camera/microphone
-   - Kiểm tra camera hoạt động
+## 5. Kiểm thử & tái tạo biểu đồ
 
-4. **Làm bài thi**
-   - Đọc và trả lời câu hỏi
-   - Sử dụng navigation để di chuyển
-   - Đánh dấu câu cần xem lại
-   - Nộp bài hoặc chờ hết giờ
+Chạy từ **root repo** trừ khi ghi chú khác:
 
-5. **Xem kết quả**
-   - Kiểm tra điểm số
-   - Xem phân tích chi tiết
-   - Lưu chứng chỉ (nếu đạt)
+```bash
+# White-box Python (AI + phase6 extended): 147 test collected
+Code-spark/services/proctoring-service/ai-service/.venv/bin/python -m pytest -q
 
-### Cho giám thị
+# White-box Frontend (Vitest): 7 file / 29 test
+cd web-frontend && npx vitest run --config vitest.config.unit.ts && cd ..
 
-1. **Giám sát real-time**
-   - Theo dõi camera của thí sinh
-   - Nhận cảnh báo gian lận
-   - Xem hành vi bất thường
+# E2E sau khi stack đã chạy (cần Gateway :8080, Postgres :5433)
+bash Code-spark/scripts/verify-fixes.sh          # 18/18 bug-fix checks, tạo /tmp/*.token
+bash Code-spark/scripts/smoke-regression.sh      # 26/26 luồng hồi quy chính
+bash Code-spark/scripts/verify-exam-flow.sh      # luồng thi trọn vẹn
 
-2. **Quản lý bài thi**
-   - Tạo bài thi mới
-   - Cấu hình thời gian
-   - Thêm câu hỏi
-
-3. **Xem báo cáo**
-   - Thống kê kết quả
-   - Phân tích dữ liệu
-   - Export reports
-
-## 🔍 Troubleshooting
-
-### Camera không hoạt động
-```
-✓ Kiểm tra quyền truy cập trong browser
-✓ Đảm bảo không có app khác dùng camera
-✓ Thử refresh hoặc restart browser
-✓ Kiểm tra HTTPS (camera chỉ hoạt động trên HTTPS)
+# Kiểm tra tính toàn vẹn report pack (không cần stack)
+python3 scripts/verify_report_pack.py
 ```
 
-### Lỗi kết nối
-```
-✓ Kiểm tra internet connection
-✓ Xem console log để debug
-✓ Clear cache và reload
-✓ Thử browser khác
-```
+Kết quả mong đợi của lệnh cuối: `Markdown links checked: 259`, `Charts checked: 15/15`, `Diagrams checked: 7/7`, `Broken links: 0`, `Zero-byte files: 0`, `Wrong-DPI PNG: 0`. 15 biểu đồ và 7 sơ đồ PNG chuẩn 300 DPI nằm tại [`charts/`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/charts/) và [`diagrams/`](Code-spark/docs/report_pack/03_SDD_Design/diagrams/).
 
-### Bài thi không load
-```
-✓ Kiểm tra API endpoint
-✓ Xem network tab trong DevTools
-✓ Kiểm tra authentication token
-✓ Liên hệ support
-```
+> `Code-spark/README.md` là tài liệu hướng dẫn nội bộ service cũ (có một số tên port/dev và dependency lỗi thời như MongoDB/RabbitMQ/S3). Khi cần số liệu chốt hoặc đường dẫn chuẩn cho bảo vệ, dùng README gốc này và `Code-spark/docs/report_pack/README.md` làm nguồn trung tâm.
 
-## 🚦 Browser Support
+## 6. Bảng điều hướng tài liệu `01` → `10`
 
-| Browser | Version | Status |
-|---------|---------|--------|
-| Chrome  | 90+     | ✅ Supported |
-| Firefox | 88+     | ✅ Supported |
-| Safari  | 14+     | ✅ Supported |
-| Edge    | 90+     | ✅ Supported |
+| Thư mục | File chính | Nội dung / đối chiếu chương ĐATN |
+|---|---|---|
+| [`01_US_User_Stories/`](Code-spark/docs/report_pack/01_US_User_Stories/) | [`USER_STORIES.md`](Code-spark/docs/report_pack/01_US_User_Stories/USER_STORIES.md) | 13 story, 4 actor chuẩn — Chương 1 |
+| [`02_SRS_Requirements/`](Code-spark/docs/report_pack/02_SRS_Requirements/) | [`SRS.md`](Code-spark/docs/report_pack/02_SRS_Requirements/SRS.md) | FR-01…FR-15, NFR-01…NFR-08, RBAC 56 ô — Chương 1/3 |
+| [`03_SDD_Design/`](Code-spark/docs/report_pack/03_SDD_Design/) | [`SDD.md`](Code-spark/docs/report_pack/03_SDD_Design/SDD.md) | Kiến trúc AI, DTO, state machine, Docker profile, 7 sơ đồ — Chương 3 |
+| [`04_POC_Proof_of_Concept/`](Code-spark/docs/report_pack/04_POC_Proof_of_Concept/) | [`POC.md`](Code-spark/docs/report_pack/04_POC_Proof_of_Concept/POC.md) | Bằng chứng Phase 5–7: YOLO, ResNet18, debounce, collusion, tamper, load — Chương 4 |
+| [`05_STD_Testing/`](Code-spark/docs/report_pack/05_STD_Testing/) | [`STD.md`](Code-spark/docs/report_pack/05_STD_Testing/STD.md) | 474 case ID, RTM. **Baseline Phase 3**: [`WHITE_BOX_RESULTS.md`](Code-spark/docs/report_pack/05_STD_Testing/white_box/WHITE_BOX_RESULTS.md), [`BLACK_BOX_RESULTS.md`](Code-spark/docs/report_pack/05_STD_Testing/black_box/BLACK_BOX_RESULTS.md), [`JWT_SECURITY_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/security_jwt_devsecops/JWT_SECURITY_REPORT.md), [`LOAD_TEST_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/performance_load/LOAD_TEST_REPORT.md). **Mở rộng chốt Phase 6–7**: [`WHITE_BOX_EXTENDED_RESULTS.md`](Code-spark/docs/report_pack/05_STD_Testing/white_box/WHITE_BOX_EXTENDED_RESULTS.md), [`API_MATRIX_RESULTS.md`](Code-spark/docs/report_pack/05_STD_Testing/black_box/API_MATRIX_RESULTS.md), [`E2E_EXPERIENCE_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/black_box/E2E_EXPERIENCE_REPORT.md), [`SECURITY_EXTENDED_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/security_jwt_devsecops/SECURITY_EXTENDED_REPORT.md), [`PHASE7_LOAD_SPIKE_SOAK_REPORT.md`](Code-spark/docs/report_pack/05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md), [`PHASE6_SUMMARY.json`](Code-spark/docs/report_pack/05_STD_Testing/PHASE6_SUMMARY.json) — Chương 4 |
+| [`06_Datasets_and_Benchmarks/`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/) | [`DATASET_DESCRIPTIONS.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/DATASET_DESCRIPTIONS.md) · [`ai_evaluation.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/ai_evaluation.md) · [`collusion_and_graph.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/collusion_and_graph.md) · [`PHASE5_TRAINING_SUMMARY.md`](Code-spark/docs/report_pack/06_Datasets_and_Benchmarks/PHASE5_TRAINING_SUMMARY.md) | 6 dataset, pipeline A–Z, 15 biểu đồ 300 DPI — Chương 2/4 |
+| [`07_Screenshots/`](Code-spark/docs/report_pack/07_Screenshots/) | [`README.md`](Code-spark/docs/report_pack/07_Screenshots/README.md) | 21 ảnh Phase 4–5 + 44 ảnh Phase 6 theo 4 actor & blockchain — Chương 4 |
+| [`08_Literature_Review/`](Code-spark/docs/report_pack/08_Literature_Review/) | [`LITERATURE_AND_LIMITATIONS.md`](Code-spark/docs/report_pack/08_Literature_Review/LITERATURE_AND_LIMITATIONS.md) | So sánh Proctorio/Examity/SEB, hướng nghiên cứu, 4 giới hạn — Chương 2/5 |
+| [`09_Bug_Log_and_Improvements/`](Code-spark/docs/report_pack/09_Bug_Log_and_Improvements/) | [`BUG_TRACKING_LOG.md`](Code-spark/docs/report_pack/09_Bug_Log_and_Improvements/BUG_TRACKING_LOG.md) · [`IMPROVEMENTS_SUMMARY.md`](Code-spark/docs/report_pack/09_Bug_Log_and_Improvements/IMPROVEMENTS_SUMMARY.md) | 6 bug Fixed và đối chiếu Trước/Sau Phase 1–7 — Chương 5 |
+| [`10_Defense_Pack/`](Code-spark/docs/report_pack/10_Defense_Pack/) | [`DEFENSE_GUIDE.md`](Code-spark/docs/report_pack/10_Defense_Pack/DEFENSE_GUIDE.md) | 15 slide, demo 5 phút, 20 câu phản biện — Chương 5 |
 
-## 🎯 Roadmap
-
-### Phase 1 - Core Features ✅ COMPLETED
-- [x] Authentication system với JWT
-- [x] Exam management với CRUD operations
-- [x] Camera monitoring với real-time detection
-- [x] Timer & auto-submit functionality
-- [x] Admin panel với 13 pages
-- [x] User management với search & filters
-- [x] Excel import/export cho exams
-- [x] Real-time proctoring dashboard
-- [x] Security & blockchain monitoring
-- [x] Token ERC-20 system với rewards
-- [x] Reward store với 50+ items
-- [x] Bank integration cho withdrawals
-- [x] Performance optimization với React.memo
-- [x] Testing setup với Vitest (24 tests)
-- [x] Smart contract deployment setup
-- [x] TypeScript strict types (413 lines)
-
-### Phase 2 - Advanced Features ✅ COMPLETED
-- [x] AI-powered cheat detection simulation
-- [x] Real-time monitoring dashboard
-- [x] Advanced filtering & search
-- [x] Excel integration với validation
-- [x] Mock data system cho development
-- [x] Accessibility improvements (ARIA)
-- [x] Responsive design optimization
-- [x] Error handling & validation
-- [x] Loading states & user feedback
-- [x] Professional UI/UX design
-
-### Phase 3 - Ecosystem 🚧 IN PROGRESS
-- [ ] Mobile app (React Native)
-- [ ] AI question generation
-- [ ] Advanced analytics dashboard
-- [ ] Multi-language support (i18n)
-- [ ] Real-time notifications
-- [ ] Advanced reporting system
-- [ ] API documentation
-- [ ] WebSocket integration
-
-### Phase 4 - Enterprise 🔮 PLANNED
-- [ ] SSO integration (OAuth, SAML)
-- [ ] Advanced reporting & BI
-- [ ] API for third-party integration
-- [ ] White-label solution
-- [ ] Multi-tenant architecture
-- [ ] Advanced security features
-- [ ] Compliance & audit trails
-- [ ] Enterprise support
-
-### Phase 5 - AI & ML 🔮 FUTURE
-- [ ] AI-powered proctoring
-- [ ] Eye tracking integration
-- [ ] Facial recognition
-- [ ] Voice analysis
-- [ ] Behavioral analysis
-- [ ] Automated grading
-- [ ] Plagiarism detection
-- [ ] Smart recommendations
-
-## 🎉 Tính năng mới đã hoàn thành
-
-### 🛠️ Admin Module (13 pages)
-- **Dashboard**: Thống kê real-time với charts
-- **Users**: CRUD với search, filter, pagination
-- **Exams**: 10 tính năng bao gồm Excel import/export
-- **Proctoring**: Real-time monitoring với 13 loại vi phạm
-- **Security**: Dashboard 4 blockchain modules
-- **Rewards**: Quản lý token và reward store
-- **Courses**: Quản lý khóa học và content
-- **Organizations**: Quản lý tổ chức và hierarchy
-- **Analytics**: Báo cáo và thống kê chi tiết
-- **Copyright**: Bảo vệ bản quyền tài liệu
-- **System Admin**: Cấu hình hệ thống
-- **Monitor**: Giám sát real-time
-- **Certify**: Quản lý chứng chỉ
-
-### 🪙 Token System ERC-20
-- **Smart Contract**: LearnToken với OpenZeppelin
-- **Auto Rewards**: 5 loại thưởng tự động
-- **Reward Store**: 50+ quà tặng đa dạng
-- **Bank Integration**: 19 ngân hàng Việt Nam
-- **Transaction History**: Lịch sử đầy đủ
-- **MetaMask Integration**: Wallet connection
-
-### 🧪 Testing & Quality
-- **Vitest Setup**: 24 tests passing (100%)
-- **React Testing Library**: Component testing
-- **Mock Data**: Realistic development data
-- **TypeScript**: 413 lines strict types
-- **ESLint**: Code quality enforcement
-
-### ⚡ Performance Optimization
-- **React.memo**: 75% giảm re-renders
-- **useMemo/useCallback**: Stable references
-- **Bundle Analysis**: Optimized size
-- **Accessibility**: ARIA labels và keyboard nav
-
-### 🔗 Blockchain Integration
-- **Hardhat Setup**: Complete deployment environment
-- **4 Blockchain Modules**: Anti-cheat, Copyright, Rewards, Multisig
-- **Ethers.js v6**: Modern Web3 integration
-- **Security Features**: Access control, pause/unpause
-
-## 📊 Project Statistics
-
-### Code Quality
-- **TypeScript**: 100% type coverage
-- **Tests**: 24/24 passing (100%)
-- **Linter**: 0 errors
-- **Build**: Success (14.64s)
-- **Bundle Size**: 617.71 KB
-
-### Features Completed
-- **Admin Pages**: 13/13 (100%)
-- **User Features**: 8/8 (100%)
-- **Blockchain**: 4/4 modules (100%)
-- **Testing**: 24/24 tests (100%)
-- **Performance**: Optimized (75% improvement)
-
-### Documentation
-- **README**: Comprehensive (1000+ lines)
-- **Admin Docs**: Complete module documentation
-- **API Types**: 413 lines TypeScript interfaces
-- **Deployment Guide**: 400+ lines Hardhat setup
-- **Test Coverage**: Detailed testing documentation
-
-Chúng tôi rất hoan nghênh mọi đóng góp! Vui lòng làm theo các bước:
-
-1. Fork repository
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
-
-### Code Style
-- Sử dụng TypeScript strict mode
-- Follow ESLint rules
-- Write meaningful commit messages
-- Add comments cho logic phức tạp
-- Update documentation
-
-## 📄 License
-
-Dự án này được cấp phép theo giấy phép **MIT License** - xem file [LICENSE](LICENSE) để biết chi tiết.
-
-## 👥 Team
-
-- **son01012004** - *Maintainer* - [@son01012004](https://github.com/son01012004)
-
-## 📞 Liên hệ & Hỗ trợ
-
-- **GitHub Issues**: [Create an issue](https://github.com/son01012004/ioes-online-exam-platform/issues)
-- **Email**: support@nckh-exam.com
-- **Documentation**: [Wiki](https://github.com/son01012004/ioes-online-exam-platform/wiki)
-
-## 🙏 Acknowledgments
-
-- [React](https://reactjs.org/) - UI framework tuyệt vời
-- [Vite](https://vitejs.dev/) - Build tool siêu nhanh
-- [Redux Toolkit](https://redux-toolkit.js.org/) - State management đơn giản
-- [Lucide](https://lucide.dev/) - Beautiful icons
-- [Ethers.js](https://docs.ethers.org/) - Web3 integration
+Bản đồ chi tiết, đối chiếu Chương 1–5 và nguyên tắc ghép báo cáo: [`Code-spark/docs/report_pack/README.md`](Code-spark/docs/report_pack/README.md).
 
 ---
 
-## 🚀 Ready for Production!
-
-Dự án đã hoàn thiện với:
-- ✅ **13 Admin Pages** với đầy đủ tính năng
-- ✅ **Token ERC-20 System** với smart contract
-- ✅ **24 Tests Passing** (100% pass rate)
-- ✅ **Performance Optimized** (75% improvement)
-- ✅ **TypeScript Strict** (413 lines types)
-- ✅ **Smart Contract Ready** để deploy
-
-### Quick Start
-```bash
-# Frontend
-cd web-frontend && npm ci && npm run dev
-
-# Backend
-cd Code-spark && mvn -B package --file pom.xml
-bash scripts/start-all-services.sh
-
-# Smart Contract
-cd Code-spark/services/token-reward-service && npm ci
-npx hardhat run scripts/deploy.js --network sepolia
-```
-
-### Admin Access
-```
-URL: http://localhost:4173/admin/dashboard
-Role: admin (required)
-```
-
-### Token Features
-```
-Reward Store: http://localhost:4173/reward
-Token Transfer: http://localhost:4173/token-transfer
-MetaMask: Required for blockchain features
-```
-
----
-
-<div align="center">
-  <strong>🎓 NCKH Online Examination System</strong>
-  <br>
-  <em>Modern, Secure, Blockchain-Powered</em>
-  <br><br>
-  <strong>Made with ❤️ using React + TypeScript + Blockchain</strong>
-  <br>
-  <sub>© 2024 NCKH Online Examination System - Production Ready ✅</sub>
-</div>
+MIT License · Maintainer: [@son01012004](https://github.com/son01012004) · [GitHub Issues](https://github.com/son01012004/ioes-online-exam-platform/issues)
