@@ -78,7 +78,7 @@ z_{ij}=\frac{C^{wrong}_{ij}-(1-a_i)(1-a_j)Q}
 
 trong đó tử số là phần vượt kỳ vọng thống kê. Giá trị lớn hơn cho thấy mức độ trùng sai bất thường. Các cặp có điểm cao nhất được xếp hạng và trả về qua API `answer-overlap`.
 
-Ở cấp mạng lưới, mỗi Thí sinh là một đỉnh và mối quan hệ đáng ngờ là một cạnh. Degree đo mức độ tham gia, betweenness đo vai trò cầu nối và PageRank đo tầm ảnh hưởng. Thuật toán Louvain [2] tìm cộng đồng có modularity cao; PageRank [3] bổ sung thứ hạng ảnh hưởng của từng đỉnh. kết quả giúp Giảng viên điều tra theo cụm thay vì kiểm tra từng cặp một.
+Ở cấp mạng lưới, mỗi Thí sinh là một đỉnh và mối quan hệ đáng ngờ là một cạnh. Degree đo mức độ tham gia, betweenness đo vai trò cầu nối và PageRank đo tầm ảnh hưởng. Thuật toán Louvain [2] tìm cộng đồng có modularity cao; PageRank [3] bổ sung thứ hạng ảnh hưởng của từng đỉnh. Kết quả giúp Giảng viên điều tra theo cụm thay vì kiểm tra từng cặp một.
 
 ### 1.3.4. Blockchain và Smart Contract
 
