@@ -58,17 +58,19 @@ Yêu cầu: Docker + Docker Compose, JDK 21, Maven, Node ≥20, Python 3.11 (có
 # 0. Từ root repo — kiểm tra tài nguyên (chỉ đọc)
 bash scripts/check_system_resources.sh
 
-# 1. Bật hạ tầng + core theo profile tiết kiệm RAM
+# 1. Bật hạ tầng cần thiết (Postgres/Redis/Kafka/Ganache) theo profile infra
 docker compose -f Code-spark/docker-compose.yml \
   -f Code-spark/docker-compose.profiles.yml \
-  --profile infra --profile core up -d
+  --profile infra up -d postgres-db redis kafka ganache
 
-# 2. Khởi động dịch vụ nghiệp vụ (đã build jar/ai-service .venv)
+# 2. Khởi động dịch vụ nghiệp vụ (đã build jar/ai-service .venv) — CÁCH CHẠY DEMO CHÍNH
 bash Code-spark/scripts/start-all-services.sh
 
 # 3. Một chạm kiểm tra demo: health 4 service, login 4 actor, in URL + luồng demo
 bash scripts/demo_ready.sh
 ```
+
+Hệ thống có bốn Docker profile (`infra`, `core`, `ai-cpu`, `ai-gpu`). Khi kiểm tra lại sau freeze trên Docker mới (containerd 2.1), hai image `online-exam-service` (`node:22-alpine`, pull lại manifest OCI) và `eureka-server` (`springcloud/eureka:latest` schema 1, đã đổi sang build local `code-spark/eureka-server:local` từ `discovery-service/Dockerfile` với `eclipse-temurin:21-jre`) bị lỗi manifest cũ. Cả hai đã build/pull lại thành công và có thể khởi chạy riêng (`--profile core up -d online-exam-service`, `--profile infra up -d eureka-server`), nhưng `--profile core up -d` toàn phần vẫn vướng bước build của `identity-service`/`exam-service`/`api-gateway` do Dockerfile context của các service đó giả định root `Code-spark`. Vì vậy **cách chạy demo chính là `docker compose ... --profile infra up -d postgres-db redis kafka ganache` rồi `bash Code-spark/scripts/start-all-services.sh`**; đã kiểm chứng `bash scripts/demo_ready.sh` PASS ngày 20/12/2026 (gateway `:8080`, online-exam `:9004`, proctoring `:8082`, Postgres OK; 4/4 tài khoản đăng nhập). Khi triển khai thực tế sẽ build lại toàn bộ image core để tương thích hoàn toàn.
 
 `demo_ready.sh` là script **idempotent, chỉ kiểm tra**, không xóa dữ liệu và không tự dừng stack. Bảng đăng nhập mẫu: `admin@codespark.com / Admin123!`, `teacher@codespark.com / Teacher123!`, `proctor@codespark.com / Proctor123!`, `user@codespark.com / User123!`. Frontend mặc định `http://localhost:4173`, gateway `http://localhost:8080`.
 

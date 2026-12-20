@@ -1,6 +1,6 @@
 # Bộ tài liệu bảo vệ đồ án (Defense Pack)
 
-Baseline chốt Phase 12: `6b7aa2c` (tag `v1.0-freeze`). Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 22 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
+Baseline chốt Phase 12: `6b7aa2c` (tag `v1.0-freeze`). Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 23 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
 
 Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**; thuật ngữ kỹ thuật giữ nguyên tiếng Anh.
 
@@ -32,9 +32,10 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 
 ### B.0. Chuẩn bị (trước giờ demo, không tính vào 5 phút)
 
-1. Chạy `bash scripts/demo_ready.sh` từ repo root: kiểm tra RAM available ≥ 1,5 GiB, disk ≥ 5 GiB, Docker daemon, health gateway/online exam/proctoring/Postgres và đăng nhập 4 tài khoản mẫu.
-2. Kỳ vọng cuối script: `Cả 4 tài khoản đăng nhập thành công` và `Môi trường sẵn sàng cho demo.`
-3. Mở sẵn 2 tab: tab Thí sinh `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/pre-check`, tab quản trị `/admin/security`.
+1. Bật hạ tầng rồi khởi động dịch vụ (cách demo chính đã kiểm chứng sau freeze): từ repo root chạy `docker compose -f Code-spark/docker-compose.yml -f Code-spark/docker-compose.profiles.yml --profile infra up -d postgres-db redis kafka ganache` rồi `bash Code-spark/scripts/start-all-services.sh`.
+2. Chạy `bash scripts/demo_ready.sh` từ repo root: kiểm tra RAM available ≥ 1,5 GiB, disk ≥ 5 GiB, Docker daemon, health gateway/online exam/proctoring/Postgres và đăng nhập 4 tài khoản mẫu.
+3. Kỳ vọng cuối script: `Cả 4 tài khoản đăng nhập thành công` và `Môi trường sẵn sàng cho demo.` Đã chạy lại ngày 20/12/2026 và đạt.
+4. Mở sẵn 2 tab: tab Thí sinh `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/pre-check`, tab quản trị `/admin/security`.
 
 ### B.1. Dòng thời gian
 
@@ -147,3 +148,6 @@ Hai lần đo không cùng cấu hình: Phase 6 (`scripts/load_test_hot_apis.py:
 
 **22. Dữ liệu giám sát có bị giữ mãi không? (30–45 giây)**
 Không. Ở `/exam/:examId/pre-check`, Thí sinh phải tick checkbox đồng ý thì nút bắt đầu mới mở; nội dung checkbox nói rõ thu thập ảnh webcam, ảnh chụp màn hình và sự kiện giám sát, lưu tối đa 30 ngày. Phía server, `RETENTION_DAYS=30` được đưa vào env và config proctoring-service; script `Code-spark/scripts/cleanup_expired_media.py` quét `media_captures`, mặc định chỉ chạy `--dry-run`, còn `--apply` mới xóa bản ghi và tệp. Hiện chưa có cron job tự động; quản trị viên sẽ chạy `--apply` thủ công định kỳ sau mỗi đợt thi kết thúc, còn tự động hóa bằng cron/scheduler là hướng khi đưa vào vận hành thật. Blockchain chỉ nhận hash, không nhận ảnh gốc.
+
+**23. Docker profile chạy demo thế nào sau khi kiểm tra lại trên containerd 2.1? (30–45 giây)**
+Hệ thống có bốn Docker profile. Khi kiểm tra lại sau freeze trên Docker mới (containerd 2.1), hai image `online-exam-service` và `eureka-server` bị lỗi manifest cũ nên em chạy demo bằng `start-all-services.sh`; em sẽ build lại hai image đó để tương thích hoàn toàn khi triển khai. Cụ thể: `docker compose -f Code-spark/docker-compose.yml -f Code-spark/docker-compose.profiles.yml --profile infra up -d postgres-db redis kafka ganache` rồi `bash Code-spark/scripts/start-all-services.sh`, cuối cùng `bash scripts/demo_ready.sh` — lúc 20/12/2026 script báo bốn health OK và 4/4 tài khoản đăng nhập thành công. Riêng `online-exam-service` đã pull lại `node:22-alpine` (manifest OCI) và `eureka-server` đã đổi sang build local `code-spark/eureka-server:local` từ `discovery-service/Dockerfile` (`eclipse-temurin:21-jre`) nên không còn lỗi manifest; `--profile core up -d` toàn phần vẫn vướng bước build của ba service Java khác, nên demo dùng script host như trên.

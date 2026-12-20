@@ -105,8 +105,13 @@ services:
       - microservice-net
 
   # 6. Eureka Server - Service Discovery
+  # Build từ discovery-service (Spring Cloud Eureka Server, Java 21) thay vì
+  # springcloud/eureka:latest (Docker manifest v1, không tương thích containerd 2.1).
   eureka-server:
-    image: springcloud/eureka:latest
+    build:
+      context: ./services/discovery-service
+      dockerfile: Dockerfile
+    image: code-spark/eureka-server:local
     container_name: eureka-server
     environment:
       SPRING_APPLICATION_NAME: eureka-server
