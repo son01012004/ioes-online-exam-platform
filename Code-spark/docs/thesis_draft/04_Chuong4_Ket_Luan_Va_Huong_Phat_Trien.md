@@ -58,13 +58,13 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [3] L. Page, S. Brin, R. Motwani, and T. Winograd, “The PageRank citation ranking: Bringing order to the Web,” Stanford InfoLab, Technical Report 1999-66, 1999.
 
-[4] V. Buterin, “Ethereum white paper: A next-generation smart contract and decentralized application platform,” 2014. [Online]. Available: https://ethereum.org/en/whitepaper/
+[4] V. Buterin, “Ethereum white paper: A next-generation smart contract and decentralized application platform,” 2014. [Online]. Available: https://ethereum.org/en/whitepaper/. Accessed: Dec. 20, 2026.
 
-[5] Solidity Documentation, “Solidity 0.8.20 documentation,” 2023. [Online]. Available: https://docs.soliditylang.org/en/v0.8.20/
+[5] Solidity Documentation, “Solidity 0.8.20 documentation,” 2023. [Online]. Available: https://docs.soliditylang.org/en/v0.8.20/. Accessed: Dec. 20, 2026.
 
 [6] J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, “You only look once: Unified, real-time object detection,” in *Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, Las Vegas, NV, USA, 2016, pp. 779–788, doi: 10.1109/CVPR.2016.91.
 
-[7] Ultralytics, “YOLOv8 documentation,” 2023. [Online]. Available: https://docs.ultralytics.com/models/yolov8/
+[7] Ultralytics, “YOLOv8 documentation,” 2023. [Online]. Available: https://docs.ultralytics.com/models/yolov8/. Accessed: Dec. 20, 2026.
 
 [8] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for image recognition,” in *Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)*, Las Vegas, NV, USA, 2016, pp. 770–778, doi: 10.1109/CVPR.2016.90.
 
@@ -72,15 +72,15 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [10] V. Lepetit, F. Moreno-Noguer, and P. Fua, “EPnP: An accurate O(n) solution to the PnP problem,” *International Journal of Computer Vision*, vol. 81, no. 2, pp. 155–166, 2009, doi: 10.1007/s11263-008-0152-6.
 
-[11] HPE-360: bộ ảnh gốc đã được chuyển thành phiên bản méo fisheye từ ba bộ công khai BIWI, 300W-LP và AFLW2000 (v1.0), kèm nhãn yaw/roll/pitch/rho/theta. Tập thô tại máy được dùng để đánh giá MediaPipe FaceMesh và `solvePnP` [CẦN XÁC MINH NGUỒN DATASET HPE-360].
+[11] B. Li, D. Zhang, C. Huang, Y. Xian, M. Li, and D.-J. Lee, “Location-guided head pose estimation for fisheye image,” *IEEE Transactions on Cognitive and Developmental Systems*, vol. 17, no. 3, pp. 682–697, 2025, doi: 10.1109/TCDS.2024.3506060.
 
-[12] Proctorio, “Proctorio: Online exam proctoring,” 2026. [Online]. Available: https://proctorio.com/
+[12] Proctorio, “Proctorio: Online exam proctoring,” 2026. [Online]. Available: https://proctorio.com/. Accessed: Dec. 20, 2026.
 
-[13] Examity, “Online proctoring solutions,” 2026. [Online]. Available: https://www.examity.com/
+[13] Examity, “Online proctoring solutions,” 2026. [Online]. Available: https://www.examity.com/. Accessed: Dec. 20, 2026.
 
-[14] Safe Exam Browser, “Official documentation,” 2026. [Online]. Available: https://safeexambrowser.org/
+[14] Safe Exam Browser, “Official documentation,” 2026. [Online]. Available: https://safeexambrowser.org/. Accessed: Dec. 20, 2026.
 
-[15] M. Fowler, *Microservices: A Definition of This New Architectural Term*, 2014. [Online]. Available: https://martinfowler.com/articles/microservices.html
+[15] M. Fowler, *Microservices: A Definition of This New Architectural Term*, 2014. [Online]. Available: https://martinfowler.com/articles/microservices.html. Accessed: Dec. 20, 2026.
 
 [16] P. W. Holland, “Assessing unusual agreement between the incorrect answers of two examinees using the K-index: Statistical theory and empirical support,” Educational Testing Service, Princeton, NJ, USA, Research Report RR-96-07, 1996.
 
@@ -92,9 +92,9 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [20] A. Howard *et al.*, “Searching for MobileNetV3,” in *Proc. IEEE/CVF International Conference on Computer Vision (ICCV)*, Seoul, Korea, 2019, pp. 1314–1324, doi: 10.1109/ICCV.2019.00140.
 
-[21] OWASP Foundation, “OWASP Top 10:2021,” 2021. [Online]. Available: https://owasp.org/www-project-top-ten/
+[21] OWASP Foundation, “OWASP Top 10:2021,” 2021. [Online]. Available: https://owasp.org/www-project-top-ten/. Accessed: Dec. 20, 2026.
 
-[22] OWASP Foundation, *OWASP Web Security Testing Guide*, v4.2. [Online]. Available: https://owasp.org/www-project-web-security-testing-guide/
+[22] OWASP Foundation, *OWASP Web Security Testing Guide*, v4.2, 2020. [Online]. Available: https://owasp.org/www-project-web-security-testing-guide/. Accessed: Dec. 20, 2026.
 
 [23] A. Nigam, R. Pasricha, T. Singh, and P. Churi, “A systematic review on AI-based proctoring systems: Past, present and future,” *Education and Information Technologies*, vol. 26, no. 5, pp. 6421–6445, 2021, doi: 10.1007/s10639-021-10597-x.
 

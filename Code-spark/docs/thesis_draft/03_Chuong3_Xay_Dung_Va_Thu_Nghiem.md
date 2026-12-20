@@ -33,7 +33,7 @@ Sáu bộ dữ liệu có tổng quy mô 143.691 tệp và 2.461,18 MB (~2,46 GB
 
 [CHÈN HÌNH 3.1: Phân bố số tệp và dung lượng của sáu bộ dataset — File: images/3_1.png]
 
-`hpe_360` chiếm gần như toàn bộ dung lượng, trong khi năm bộ còn lại nhỏ và có thể xử lý trực tiếp. Sự chênh lệch này giải thích vì sao hệ thống chỉ lấy mẫu stratified từ HPE-360 và stream từng ảnh thay vì nạp toàn bộ vào RAM.
+`hpe_360` chiếm gần như toàn bộ dung lượng, trong khi năm bộ còn lại nhỏ và có thể xử lý trực tiếp. Sự chênh lệch này giải thích vì sao hệ thống chỉ lấy mẫu stratified từ HPE-360 và stream từng ảnh thay vì nạp toàn bộ vào RAM. Nguồn HPE-360 [11] là phiên bản méo fisheye của ba bộ BIWI, 300W-LP và AFLW2000 do Li và cộng sự xây dựng.
 
 ### 3.2.2. Tiền xử lý và chống rò rỉ dữ liệu
 
@@ -151,8 +151,6 @@ Bảng 3.6 tổng hợp sáu lỗi có ID rõ ràng trong nhật ký Phase 6. T�
 Sáu lỗi cho thấy hai lớp sự cố thường gặp: phân loại lỗi không đúng và quản lý vòng đời tiến trình trong môi trường thử nghiệm. Cả hai đều ảnh hưởng trực tiếp đến độ tin cậy của API, vì đề tài dành một mục riêng để báo cáo thay vì chỉ nêu số ca PASS.
 
 ## 3.4. Giao diện minh họa các chức năng chính
-
-### 3.4. Minh họa giao diện theo luồng nghiệp vụ
 
 Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và luồng blockchain thay vì đưa toàn bộ 65 ảnh trong `07_Screenshots/`. Thứ tự hình đi theo chuỗi nghiệp vụ: quản trị, soạn đề, làm bài, giám sát, đối soát.
 
