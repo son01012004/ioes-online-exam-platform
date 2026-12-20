@@ -86,7 +86,7 @@ Trên bộ dữ liệu có nhãn, Ability-Conditioned Wrong-Answer Z-score [16] 
 
 ### 3.3.1. Chiến lược và tổng hợp kết quả 474/474 ca
 
-Chiến lược kiểm thử gồm bốn tầng: white-box cho logic backend, AI và frontend; black-box API/RBAC; bảo mật JWT/OWASP; và E2E theo bốn tác nhân. Mỗi ca có mã định danh duy nhất và được liên kết ngược với yêu cầu FR/NFR. Toàn bộ 474 ca đều đạt, không có ca fail hay skip; bảng 3.3 là tổng hợp thay vì sao chép 474 dòng case-level.
+Chiến lược kiểm thử gồm bốn tầng: white-box cho logic backend, AI và frontend; black-box API/RBAC; bảo mật JWT/OWASP; và E2E theo bốn tác nhân. Mỗi ca có mã định danh duy nhất và được liên kết ngược với yêu cầu FR/NFR. Toàn bộ 474 ca đều đạt, không có ca fail hay skip; bảng 3.3 là tổng hợp thay vì sao chép 474 dòng case-level. Tổng số 474 ca là kết quả tổng hợp từ Phase 6 trong `STD.md` (không phải một lệnh đơn lẻ). Sau khi đóng băng mã nguồn (`v1.0-freeze`, ngày 20/12/2026), hệ thống đã chạy lại tự động 244 ca (148 pytest + 96 vitest) cùng unit test Java analytics — đều đạt — và ghi nhận kết quả chạy lại `smoke-regression.sh` (26/26) / `verify-fixes.sh` (18/18) tại `POST_FREEZE_VERIFICATION.md`.
 
 **Bảng 3.3. Tổng hợp kiểm thử Phase 6**
 
@@ -118,7 +118,9 @@ Spike tăng đột ngột từ 5 lên 80 VU rồi trở lại 5 VU. P95 trước
 
 [CHÈN HÌNH 3.11: Hành vi hồi phục sau spike 5→80→5 VU — File: images/3_11.png]
 
-Soak chạy 30 VU trong 300 giây. Ở lần đo trước tối ưu, `exams` và `login` giữ 0% lỗi với P95 lần lượt 77,42 ms và 323,15 ms, RPS ổn định ở 30. Ngược lại, `answer_overlap` có P95 15.030,11 ms và toàn bộ 600 mẫu bị timeout, không phải chỉ các mẫu cuối. Đây là dấu hiệu latency drift hoặc căng thẳng connection-pool trong analytics-service khi chịu tải liên tục, không phải bằng chứng rò rỉ bộ nhớ ở gateway hay identity. RAM host giảm còn khoảng 1,0–1,4 GB available ở 100 VU nhưng hồi phục sau mỗi phase và không xảy ra OOM.
+Soak chạy 30 VU trong 300 giây. Ở lần đo trước tối ưu, `exams` và `login` giữ 0% lỗi với P95 lần lượt 77,42 ms và 323,15 ms, RPS ổn định ở 30. Ngược lại, `answer_overlap` có P95 15.030,11 ms và toàn bộ 600 mẫu bị timeout, không phải chỉ các mẫu cuối. Đây **nhiều khả năng là latency drift hoặc căng connection-pool (giả thuyết chưa được đo trực tiếp qua DB connection/thread pool)** trong analytics-service khi chịu tải liên tục, không phải bằng chứng rò rỉ bộ nhớ ở gateway hay identity. RAM host giảm còn khoảng 1,0–1,4 GB available ở 100 VU nhưng hồi phục sau mỗi phase và không xảy ra OOM.
+
+Đối chiếu đúng dòng gọi endpoint ở hai script: Phase 6 (`scripts/load_test_hot_apis.py:93`) dùng `GET http://localhost:8080/analytics/answer-overlap?examId=59c3703a-abe2-46f2-8725-c7f5622da783`, không gửi `minShared` hay `limit`, `timeout=15` giây, đo 30 giây/API ở 10/30/50 VU với một `requests.Session()` riêng cho mỗi VU. Phase 7 (`scripts/phase7/run_advanced_load.py:106`) dùng `GET http://localhost:8080/analytics/answer-overlap?examId=bbbbbbbb-0000-4000-8000-000000000007&limit=20`, vẫn không gửi `minShared`, cùng `timeout=15` giây nhưng đo 10 giây/API trong Step 10–100 VU và 30 VU × 300 giây ở Soak, cũng với session riêng mỗi VU. `/api/exam/quizzes` và `/exam/api/v1/exams` là endpoint `exams`, không phải dòng gọi `answer-overlap`; khác biệt giữa hai phase nằm ở `limit`/`examId`, thời gian đo và bối cảnh seed 30.000 submission, không phải ở `minShared`.
 
 Phase 9 cài bộ nhớ đệm trong bộ nhớ với TTL 60 giây và tối đa 64 khóa cho `GET /analytics/answer-overlap`; khóa gồm `examId`, `minShared` và `limit`, header `X-Cache` xác nhận MISS ở lần đầu và HIT ở các lần sau. Soak 30 VU × 300 giây được chạy lại và kết quả được tóm tắt trong bảng 3.5.
 

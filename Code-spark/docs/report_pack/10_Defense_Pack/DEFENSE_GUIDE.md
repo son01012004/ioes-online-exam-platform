@@ -60,7 +60,7 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 
 - Nếu `/exam/:examId/take` lỗi mạng: dùng ảnh chụp sẵn [06_student_warning_banner.png](../07_Screenshots/04_student/06_student_warning_banner.png) và giải thích luồng.
 - Nếu blockchain chậm: dùng panel [02_blockchain_verification_panel.png](../07_Screenshots/05_blockchain_devsecops/02_blockchain_verification_panel.png).
-- Nếu answer-overlap timeout: nói đây là điểm nghẽn trước cache đã ghi nhận tại [PHASE7_LOAD_SPIKE_SOAK_REPORT.md](../05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md); Phase 9 đã dùng cache TTL 60s, đo lại 0% lỗi và P95 48,19 ms. Giới hạn còn lại là multi-node/distributed cache chưa thử nghiệm.
+- Nếu answer-overlap timeout: nói đây là hiện tượng trước cache đã ghi nhận tại [PHASE7_LOAD_SPIKE_SOAK_REPORT.md](../05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md); **nhiều khả năng là latency drift hoặc căng connection-pool (giả thuyết chưa được đo trực tiếp qua DB connection/thread pool)**. Phase 9 đã dùng cache TTL 60s, đo lại 0% lỗi và P95 48,19 ms. Giới hạn còn lại là multi-node/distributed cache chưa thử nghiệm.
 
 ---
 
@@ -119,7 +119,7 @@ Môi trường phát triển nhanh, cục bộ, không tốn phí, phù hợp ch
 Không. Phase 6 phát hiện **6 bug** và đã Fixed; vẫn còn giới hạn đã biết (YOLO, gaze, gas, multi-node/distributed cache chưa kiểm chứng). PASS chỉ chứng minh các tiêu chí đã định nghĩa.
 
 **13. Vì sao có lỗi 409 và 500 trong báo cáo tải?**
-`409` ở `exam_start` là nghiệp vụ đúng (đã có submission hoạt động). `500` ở `submission` là lỗi harness seed dữ liệu thiếu cột, không phải regression API. `answer_overlap` timeout trong soak trước cache là drift thật, đã được khắc phục bằng cache TTL 60 giây ở Phase 9.
+`409` ở `exam_start` là nghiệp vụ đúng (đã có submission hoạt động). `500` ở `submission` là lỗi harness seed dữ liệu thiếu cột, không phải regression API. `answer_overlap` timeout trong Soak trước cache là hiện tượng đã đo được; **nhiều khả năng là latency drift hoặc căng connection-pool (giả thuyết chưa được đo trực tiếp qua DB connection/thread pool)**, đã được khắc phục bằng cache TTL 60 giây ở Phase 9.
 
 **14. Spike 80 VU có làm sập hệ thống không?**
 Không: P95 sau spike **76,36 ms**, gần mức trước spike **79,45 ms**; 0% lỗi ở API đo spike. P99 cao hơn trong lúc spike là kỳ vọng.
@@ -128,7 +128,7 @@ Không: P95 sau spike **76,36 ms**, gần mức trước spike **79,45 ms**; 0% 
 RAM host còn **~1,0–1,4 GB available**, hồi phục sau phase, **không OOM**. Nhưng đây là môi trường demo một máy, chưa phải tải production.
 
 **16. 26/26 và 18/18 là gì?**
-`smoke-regression.sh` 26 endpoint/health check qua gateway và `verify-fixes.sh` 18 kiểm tra hồi quy DevSecOps/API; cả hai PASS và vẫn giữ sau các sửa Phase 6.
+`smoke-regression.sh` 26 endpoint/health check qua gateway và `verify-fixes.sh` 18 kiểm tra hồi quy DevSecOps/API; cả hai đã được chạy lại sau freeze ngày 20/12/2026 và PASS 26/26 + 18/18. Do smoke đọc token do verify-fixes tạo, thứ tự chạy thực tế là verify-fixes trước, smoke sau; chi tiết tại `POST_FREEZE_VERIFICATION.md`.
 
 **17. Làm sao đảm bảo RBAC đúng cho 4 Actor?**
 Ma trận 56 ô trong SRS, kiểm bằng JWT case J5a/J5b (Thí sinh gọi API quản trị → 403) và J7 (admin hợp lệ → 200), cộng 134 case API/RBAC Phase 6.
@@ -142,8 +142,8 @@ Phase 12 đã bịt hai điểm hở trực tiếp: bước pre-check `/exam/:ex
 **20. Nếu có thêm 3 tháng, làm gì trước?**
 Theo thứ tự ưu tiên có bằng chứng: (1) distributed cache và invalidation giữa nhiều node analytics, đo lại với hàng nghìn Thí sinh; (2) bổ sung ảnh YOLO thật và dữ liệu collusion ngoài bộ cấy sẵn; (3) gaze 3D có hiệu chuẩn đa thiết bị; (4) neo hash lên mạng có nhiều bên đối soát và đo gas.
 
-**21. Điểm yếu của cache TTL 60 giây là gì? (30–45 giây)**
-Cache chỉ tăng tốc khi truy vấn lặp lại và trả `X-Cache: HIT`; lần đầu tiên hoặc sau khi TTL hết hạn vẫn là `MISS` và phải tính lại — ở 10 VU, Phase 7 đo `answer-overlap` MISS ~318 ms. Vì vậy cache không sửa được thuật toán chậm, chỉ che độ trễ cho truy vấn lặp. Hướng giải quyết lâu dài là tính toán bất đồng bộ qua Kafka và dùng distributed cache có invalidation giữa các node, rồi đo lại Step/Spike/Soak. Trên UI giảng viên hiện có badge `X-Cache` và nút “Làm mới” để bấm liên tiếp cho Hội đồng thấy `MISS → HIT`.
+**21. Vì sao Phase 6 0% lỗi nhưng Phase 7 timeout `answer-overlap` từ 30 VU, và điểm yếu của cache TTL 60 giây là gì? (30–45 giây)**
+Hai lần đo không cùng cấu hình: Phase 6 (`scripts/load_test_hot_apis.py:93`) gọi `http://localhost:8080/analytics/answer-overlap?examId=59c3703a-abe2-46f2-8725-c7f5622da783`, không có `limit`/`minShared`, `timeout=15` giây, 30 giây/API, mỗi VU một `requests.Session()`; Phase 7 (`scripts/phase7/run_advanced_load.py:106`) gọi `http://localhost:8080/analytics/answer-overlap?examId=bbbbbbbb-0000-4000-8000-000000000007&limit=20`, cùng `timeout=15` giây và session riêng nhưng chỉ 10 giây/API sau seed 30.000 submission, rồi Soak mixed 30 VU × 300 giây. `/api/exam/quizzes` và `/exam/api/v1/exams` là endpoint `exams`, không phải dòng gọi `answer-overlap`. Timeout từ 30 VU **nhiều khả năng là latency drift hoặc căng connection-pool (giả thuyết chưa được đo trực tiếp qua DB connection/thread pool)**, không phải khác biệt `minShared`. Cache chỉ tăng tốc khi truy vấn lặp lại và trả `X-Cache: HIT`; lần đầu hoặc sau TTL vẫn `MISS` và phải tính lại — ở 10 VU, Phase 7 đo MISS ~318 ms. Hướng dài hạn là tính toán bất đồng bộ qua Kafka và dùng distributed cache có invalidation giữa các node, rồi đo lại Step/Spike/Soak. Trên UI giảng viên có badge `X-Cache` và nút “Làm mới” để bấm liên tiếp cho Hội đồng thấy `MISS → HIT`.
 
 **22. Dữ liệu giám sát có bị giữ mãi không? (30–45 giây)**
 Không. Ở `/exam/:examId/pre-check`, Thí sinh phải tick checkbox đồng ý thì nút bắt đầu mới mở; nội dung checkbox nói rõ thu thập ảnh webcam, ảnh chụp màn hình và sự kiện giám sát, lưu tối đa 30 ngày. Phía server, `RETENTION_DAYS=30` được đưa vào env và config proctoring-service; script `Code-spark/scripts/cleanup_expired_media.py` quét `media_captures`, mặc định chỉ chạy `--dry-run`, còn `--apply` mới xóa bản ghi và tệp. Hiện chưa có cron job tự động; quản trị viên sẽ chạy `--apply` thủ công định kỳ sau mỗi đợt thi kết thúc, còn tự động hóa bằng cron/scheduler là hướng khi đưa vào vận hành thật. Blockchain chỉ nhận hash, không nhận ảnh gốc.
