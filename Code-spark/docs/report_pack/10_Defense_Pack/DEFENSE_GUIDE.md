@@ -1,6 +1,6 @@
 # Bộ tài liệu bảo vệ đồ án (Defense Pack)
 
-Baseline `4aeafc7`. Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 20 câu hỏi phản biện kèm trả lời ngắn có số liệu thật.
+Baseline `b048074`. Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 20 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
 
 Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**; thuật ngữ kỹ thuật giữ nguyên tiếng Anh.
 
@@ -18,13 +18,13 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 | 6 | AI Proctoring | Đa tín hiệu: YOLO + classifier + MediaPipe head pose + `TemporalDebouncer` | [05_seq_ai_proctoring_screen.png](../03_SDD_Design/diagrams/05_seq_ai_proctoring_screen.png) |
 | 7 | Giảm cảnh báo giả | FP **87 → 0** (-100%) mà vẫn giữ **12** episode sự kiện thật | [06_ai_debounce_ablation.png](../06_Datasets_and_Benchmarks/charts/06_ai_debounce_ablation.png) |
 | 8 | Head pose & gaze | HPE-360: detection **82,26%**, còn **65,07%** ở >30°; eye tracking GroupKFold **AUC 0,5811** | [10_hpe360_real_mae_by_angle.png](../06_Datasets_and_Benchmarks/charts/10_hpe360_real_mae_by_angle.png) · [11_eye_tracking_groupkfold_roc_fi.png](../06_Datasets_and_Benchmarks/charts/11_eye_tracking_groupkfold_roc_fi.png) |
-| 9 | Phát hiện thông đồng | Ability-conditioned Z-score **AUC 0,9909**, **P@12 = 1,0**; mạng lưới **modularity 0,7628** | [12_collusion_4methods_bootstrap.png](../06_Datasets_and_Benchmarks/charts/12_collusion_4methods_bootstrap.png) |
+| 9 | Phát hiện thông đồng | Ability-conditioned Z-score **AUC 0,9909** trên dữ liệu mô phỏng có 12 cặp cấy sẵn; **P@12 = 0,1667** (bootstrap 179.700 cặp, kết quả chính), benchmark rút gọn **P@12 = 0,75**; modularity **0,7667** | [12_collusion_4methods_bootstrap.png](../06_Datasets_and_Benchmarks/charts/12_collusion_4methods_bootstrap.png) |
 | 10 | Toàn vẹn Blockchain | Hash 2 lớp SHA-256/keccak256, đối soát 3 lớp; **60 → 100 → 60** cho `true → false → true` | [04_seq_exam_blockchain.png](../03_SDD_Design/diagrams/04_seq_exam_blockchain.png) |
 | 11 | Trộn đề theo Bloom | Ma trận Bloom chọn câu, seed theo submission, lưu `exam_session_shuffles` | [06_algo_bloom_shuffle.png](../03_SDD_Design/diagrams/06_algo_bloom_shuffle.png) |
 | 12 | Kiểm thử | **474 case PASS / 0 FAIL / 0 SKIP**, 44 screenshot; smoke **26/26**, verify-fixes **18/18** | [07_Screenshots/](../07_Screenshots/) (text link) |
-| 13 | Hiệu năng | Step P95 **83,3 → 1.170,4 ms** (10→100 VU); Spike hồi phục P95 **~76 ms**; soak lộ drift `answer_overlap` | [13_step_load_6apis_p95_rps.png](../06_Datasets_and_Benchmarks/charts/13_step_load_6apis_p95_rps.png) · [14_spike_test_recovery.png](../06_Datasets_and_Benchmarks/charts/14_spike_test_recovery.png) |
-| 14 | Giới hạn trung thực | YOLO mAP **0,2929** trên **69 ảnh** sau dedup; gaze **AUC 0,5811**; gas Ganache chưa đo trên Polygon/Mainnet; latency drift soak | [07_yolo_training_curves.png](../06_Datasets_and_Benchmarks/charts/07_yolo_training_curves.png) |
-| 15 | Kết luận & hướng phát triển | Hệ thống chạy E2E cho 4 Actor, dữ liệu mở; tiếp theo: caching/async analytics, chain thật, gaze 3D hiệu chuẩn | [15_soak_test_docker_cpu_ram.png](../06_Datasets_and_Benchmarks/charts/15_soak_test_docker_cpu_ram.png) |
+| 13 | Hiệu năng | Step P95 **83,3 → 1.170,4 ms** (10→100 VU); Spike hồi phục P95 **~76 ms**; Soak 30 VU × 5 phút: `answer_overlap` **error 100% → 0%**, **P95 15.030,11 ms → 48,19 ms**, RPS giữ **30** sau cache TTL 60s | [13_step_load_6apis_p95_rps.png](../06_Datasets_and_Benchmarks/charts/13_step_load_6apis_p95_rps.png) · [14_spike_test_recovery.png](../06_Datasets_and_Benchmarks/charts/14_spike_test_recovery.png) |
+| 14 | Giới hạn trung thực | YOLO mAP **0,2929** trên **69 ảnh** sau dedup và gaze **AUC 0,5811** chỉ là tín hiệu phụ trợ; ganache chưa đo gas; cache đã hết drift một node, multi-node chưa kiểm chứng | [07_yolo_training_curves.png](../06_Datasets_and_Benchmarks/charts/07_yolo_training_curves.png) |
+| 15 | Kết luận & hướng phát triển | Hệ thống chạy E2E cho 4 Actor; cache TTL 60s đã áp dụng; tiếp theo: distributed cache, dữ liệu YOLO/collusion thực, chain nhiều bên và gaze hiệu chuẩn | [15_soak_test_docker_cpu_ram.png](../06_Datasets_and_Benchmarks/charts/15_soak_test_docker_cpu_ram.png) |
 
 ---
 
@@ -46,7 +46,7 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 | 2:30–3:00 | Thí sinh | **Tắt chia sẻ màn hình** (stop share) | Banner giám thị hiện cảnh báo **SCREEN_SHARE_STOPPED** |
 | 3:00–4:00 | Quản trị viên | `/admin/security` → Đối soát Blockchain: sửa điểm **60 → 100** → bấm verify | `verified = false`, hash keccak/SHA-256 lệch; giải thích đây là bằng chứng chống sửa điểm |
 | 4:00–4:30 | Quản trị viên | Khôi phục điểm **100 → 60** → verify lại | `verified = true`, 3/3 check khớp |
-| 4:30–5:00 | Giảng viên / Quản trị viên | Mở `/admin/analytics` → API `answer-overlap` cho một đề có nhiều bài nộp | Chỉ ra `sharedQuestions`, `wrongMatchingAnswers`, `overlapRate`, `suspicionScore` |
+| 4:30–5:00 | Giảng viên / Quản trị viên | Mở `/admin/analytics` → gọi `answer-overlap` hai lần, quan sát header `X-Cache: MISS` rồi `HIT` | Chỉ ra `sharedQuestions`, `wrongMatchingAnswers`, `overlapRate`, `suspicionScore`; chốt số liệu Soak **100% → 0% lỗi**, **P95 15.030,11 → 48,19 ms**, **30 RPS** |
 | Kết thúc | Người trình bày | Tóm tắt: giám sát AI, toàn vẹn dữ liệu, phân tích thông đồng | Chuyển sang Q&A |
 
 ### B.2. Câu chốt sau mỗi thao tác
@@ -54,17 +54,33 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 - F5: "Phiên thi được giữ, không mất bài, và mỗi lần tải lại là một tín hiệu được ghi nhận."
 - Tắt share: "Hệ thống không im lặng: track màn hình kết thúc thì sự kiện `SCREEN_SHARE_STOPPED` bắn thẳng về giao diện thí sinh và giám thị."
 - Tamper 60→100→60: "Điểm trong DB có thể bị sửa, nhưng hash on-chain thì không; đối soát chỉ trả `true` khi cả 3 lớp khớp."
-- Answer-overlap: "Đây không phải đếm trùng đáp án đơn thuần mà là bất thường theo năng lực thí sinh."
+- Answer-overlap: "Đây là bất thường theo năng lực thí sinh, không phải đếm trùng thô. Cache TTL 60 giây giữ logic tính điểm và RBAC nguyên vẹn nhưng đưa P95 từ 15.030,11 ms xuống 48,19 ms và error rate về 0% trong Soak 30 VU."
 
 ### B.3. Phương án dự phòng
 
 - Nếu `/take` lỗi mạng: dùng ảnh chụp sẵn [06_student_warning_banner.png](../07_Screenshots/04_student/06_student_warning_banner.png) và giải thích luồng.
 - Nếu blockchain chậm: dùng panel [02_blockchain_verification_panel.png](../07_Screenshots/05_blockchain_devsecops/02_blockchain_verification_panel.png).
-- Nếu answer-overlap timeout (đã biết trong soak): nói rõ đây là điểm nghẽn đã ghi nhận ở [PHASE7_LOAD_SPIKE_SOAK_REPORT.md](../05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md) và đã có hướng caching/async.
+- Nếu answer-overlap timeout: nói đây là điểm nghẽn trước cache đã ghi nhận tại [PHASE7_LOAD_SPIKE_SOAK_REPORT.md](../05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md); Phase 9 đã dùng cache TTL 60s, đo lại 0% lỗi và P95 48,19 ms. Giới hạn còn lại là multi-node/distributed cache chưa thử nghiệm.
 
 ---
 
-## Phần C — 20 câu hỏi phản biện và trả lời ngắn
+## Phần C — Câu hỏi phản biện và trả lời ngắn
+
+### C.1. Ba câu chắc chắn sẽ được hỏi
+
+**C1. Vì sao YOLOv8n (`mAP@50 = 0,2929`) và Eye Tracking (`AUC = 0,5811`) yếu mà vẫn đưa vào hệ thống?**
+
+Vì định vị của hai thành phần này là tín hiệu phụ trợ và thực nghiệm đối chứng, không phải căn cứ duy nhất kết luận gian lận. YOLOv8n bị giới hạn bởi dữ liệu: 656 ảnh thô nhưng loại trùng MD5 còn 69 ảnh duy nhất; `mAP@50 = 0,2929` phản ánh đúng điều đó. Eye tracking dùng `GroupKFold(5)` nhưng dữ liệu thu bằng thiết bị Tobii trong phòng lab, khác webcam thực tế, nên `AUC = 0,5811` được giữ lại để đối chiếu. Quyết định giám sát vẫn nằm ở đa tín hiệu: ResNet18 macro-F1 `0,8818`, head pose, màn hình và `TemporalDebouncer` giảm FP `87 → 0`.
+
+**C2. Vì sao dùng Blockchain (`ExamRecord.sol` trên Ganache) thay vì bảng Audit Log có chữ ký số cho đơn giản?**
+
+Chữ ký số chứng minh log không bị sửa sau khi ký, nhưng vẫn do một bên ký và một hệ thống lưu; khi DBA sửa điểm trong PostgreSQL hoặc admin sửa log ứng dụng, trường, khoa, thanh tra và thí sinh vẫn phải cùng tin một thực thể. Blockchain tạo TxHash để các bên đối chiếu độc lập, kết hợp SHA-256 off-chain và keccak256 on-chain; thử nghiệm sửa điểm `60 → 100 → 60` cho `verified=true → false → true`. Đề tài thành thật giới hạn: Ganache là chuỗi cục bộ, chưa có node độc lập về vận hành và chưa đo gas thật.
+
+**C3. Trong dự án lớn như vậy, phần nào do chính em làm?**
+
+Sinh viên trực tiếp khảo sát và xác định 4 Actor, viết 13 user stories, tổng hợp 15 FR/8 NFR, thiết kế RBAC 4×14, use case, kiến trúc microservices, 4 Docker profiles và schema 38 bảng. Phần lập trình gồm luồng thi từ trộn đề Bloom, pre-check, làm bài, nộp bài đến đối soát; tích hợp AI gồm YOLOv8n, ResNet18, MediaPipe/`solvePnP`, debounce, Z-score, Louvain/PageRank và `ExamRecord.sol`. Phần kiểm thử gồm 474 ca, bảo mật JWT/OWASP, tamper-proof, Step/Spike/Soak, RCA analytics và cài cache TTL 60s; sinh viên cũng trực tiếp viết báo cáo và biểu đồ. Tài liệu học thuật được dùng làm tham khảo, không tính là đóng góp riêng.
+
+### C.2. Câu hỏi thường gặp khác
 
 **1. Điểm khác biệt của IOES so với Proctorio hay Examity?**
 IOES minh bạch thuật toán và dữ liệu đánh giá, tự host, có đối soát blockchain và phân tích thông đồng công khai; các sản phẩm kia là dịch vụ thương mại đóng. Đồ án không so sánh độ chính xác trực tiếp với họ vì không có dữ liệu đo độc lập.
@@ -84,8 +100,8 @@ Ablation trên 36 episode có nhãn: sau debounce còn **12 episode sự kiện 
 **6. Collusion AUC 0,9909 có bị overfit vì chỉ 12 cặp nhãn?**
 Có nguy cơ đó, nên báo cáo kèm **bootstrap 95% CI [0,9225–1,0000]** và so 4 phương pháp; exact-match cũng 0,9816 nhưng P@12 chỉ 0,083. CI rộng ở cận trên phản ánh đúng số cặp ít.
 
-**7. P@12 = 1,0 nghĩa là gì?**
-Trong top-12 cặp nghi vấn nhất, cả 12 đều là cặp gian lận thật (trên 12 cặp có nhãn). Với exact-match chỉ 1/12.
+**7. Hai bộ số P@12 được hiểu thế nào?**
+Bộ chính lấy từ đánh giá bootstrap 179.700 cặp cho `P@12 = 0,1667`; benchmark rút gọn trả 12 cặp nên ghi `P@12 = 0,75` (9/12). Không trộn hai bộ này: bộ bootstrap dùng toàn ma trận và có CI 95%, còn bộ rút gọn chỉ đối chiếu artifact. `ROC-AUC = 0,9909` chứng minh thuật toán đúng trên dữ liệu có cặp gian lận cấy sẵn, chưa khái quát cho mọi kỳ thi thật.
 
 **8. Blockchain có thực sự chống sửa điểm không, hay chỉ là hash khác?**
 Có: `verified` chỉ `true` khi tx confirmed, keccak on-chain khớp hash tính lại, và SHA-256 off-chain khớp bản ghi. Kịch bản 60→100→60 cho `true→false→true` (case J6).
@@ -100,10 +116,10 @@ Chưa đo. Đồ án chạy Ganache cục bộ nên không nêu con số gas. K�
 Môi trường phát triển nhanh, cục bộ, không tốn phí, phù hợp chứng minh cơ chế E2E. Đây là giới hạn đã công bố, không phải tuyên bố production.
 
 **12. 474 case PASS có nghĩa hệ thống không còn lỗi?**
-Không. Phase 6 phát hiện **6 bug** và đã Fixed; vẫn còn giới hạn đã biết (YOLO, gaze, gas, latency drift soak). PASS chỉ chứng minh các tiêu chí đã định nghĩa.
+Không. Phase 6 phát hiện **6 bug** và đã Fixed; vẫn còn giới hạn đã biết (YOLO, gaze, gas, multi-node/distributed cache chưa kiểm chứng). PASS chỉ chứng minh các tiêu chí đã định nghĩa.
 
 **13. Vì sao có lỗi 409 và 500 trong báo cáo tải?**
-`409` ở `exam_start` là nghiệp vụ đúng (đã có submission hoạt động). `500` ở `submission` là lỗi harness seed dữ liệu thiếu cột, không phải regression API. `answer_overlap` timeout trong soak là drift thật.
+`409` ở `exam_start` là nghiệp vụ đúng (đã có submission hoạt động). `500` ở `submission` là lỗi harness seed dữ liệu thiếu cột, không phải regression API. `answer_overlap` timeout trong soak trước cache là drift thật, đã được khắc phục bằng cache TTL 60 giây ở Phase 9.
 
 **14. Spike 80 VU có làm sập hệ thống không?**
 Không: P95 sau spike **76,36 ms**, gần mức trước spike **79,45 ms**; 0% lỗi ở API đo spike. P99 cao hơn trong lúc spike là kỳ vọng.
@@ -124,4 +140,4 @@ Có xử lý: dedup MD5 trước chia, stratified 80/10/10 seed 42, GroupKFold t
 Chưa đủ sâu. Hiện hệ thống lưu snapshot màn hình và sự kiện giám sát có thời hạn; trước khi triển khai thật cần chính sách đồng ý, thời hạn lưu, phân quyền truy cập và tuân thủ quy định bảo vệ dữ liệu cá nhân.
 
 **20. Nếu có thêm 3 tháng, làm gì trước?**
-Theo thứ tự ưu tiên có bằng chứng: (1) caching + async cho `analytics-service` để hết latency drift soak; (2) bổ sung dữ liệu YOLO đa class và đo lại mAP; (3) gaze 3D có hiệu chuẩn; (4) neo hash lên Polygon testnet và đo gas.
+Theo thứ tự ưu tiên có bằng chứng: (1) distributed cache và invalidation giữa nhiều node analytics, đo lại với hàng nghìn thí sinh; (2) bổ sung ảnh YOLO thật và dữ liệu collusion ngoài bộ cấy sẵn; (3) gaze 3D có hiệu chuẩn đa thiết bị; (4) neo hash lên mạng có nhiều bên đối soát và đo gas.
