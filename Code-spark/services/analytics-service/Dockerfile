@@ -1,69 +1,42 @@
-# ==================== JVM Tuned Dockerfile ====================
-# JVM Tuning: -Xms512m -Xmx768m (analytics-service - JPA, Kafka, Security)
-# GC: ZGC - tối ưu cho data processing và analytics
-# Total Container: 1GB
+# syntax=docker/dockerfile:1
+# analytics-service — multi-stage, RAM-safe (root Code-spark là build context).
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+WORKDIR /build
 
-# Multi-stage build for analytics-service with common-library dependency
+COPY pom.xml /root/pom-parent.xml
+RUN cd /root && mvn -B -ntp install:install-file -N \
+      -Dfile=/root/pom-parent.xml -DgroupId=com.codespark \
+      -DartifactId=code_spark -Dversion=1.0.0-SNAPSHOT -Dpackaging=pom
 
-# Stage 1: Build common-library and analytics-service
-FROM eclipse-temurin:21-jdk AS builder
+COPY services/common-library/pom.xml .mvn-parent/common-library/pom.xml
+COPY services/common-library/src .mvn-parent/common-library/src
+RUN mvn -B -ntp -f .mvn-parent/common-library/pom.xml clean install -DskipTests
 
-WORKDIR /app
+COPY services/analytics-service/pom.xml pom.xml
+COPY services/analytics-service/src src
+RUN MAVEN_OPTS="-Xmx512m" mvn -B -ntp clean package -DskipTests
 
-# Install Maven
-RUN apt-get update && apt-get install -y maven && rm -rf /var/lib/apt/lists/*
+WORKDIR /build/extracted
+RUN java -Djarmode=layertools -jar /build/target/analytics-service-1.0.0-SNAPSHOT.jar extract
 
-# Copy and build common-library first
-COPY common-library/pom.xml /app/common-library/pom.xml
-COPY common-library/src /app/common-library/src
-WORKDIR /app/common-library
-RUN mvn clean install -DskipTests
-
-# Now build analytics-service
-WORKDIR /app
-COPY analytics-service/pom.xml pom.xml
-COPY analytics-service/src src
-RUN mvn clean package -DskipTests
-
-# Extract layers
-RUN java -Djarmode=layertools -jar target/*.jar extract || \
-    java -Djarmode=layertools -jar target/analytics-service-*.jar extract
-
-# Runtime stage
 FROM eclipse-temurin:21-jre
-
 WORKDIR /app
 
-RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser \
+    && mkdir -p /var/log && chown -R appuser:appgroup /var/log
 
-# Copy the jar file from builder
-COPY --from=builder /app/dependencies/ ./
-COPY --from=builder /app/spring-boot-loader/ ./
-COPY --from=builder /app/snapshot-dependencies/ ./
-COPY --from=builder /app/application/ ./
+COPY --from=builder /build/extracted/dependencies/ ./
+COPY --from=builder /build/extracted/spring-boot-loader/ ./
+COPY --from=builder /build/extracted/snapshot-dependencies/ ./
+COPY --from=builder /build/extracted/application/ ./
 
-# JVM Tuning for Analytics Service
-# Kafka consumers có thể buffer messages
-# JPA queries có thể tạo large result sets
-ENV JAVA_OPTS="\
-  -Xms512m \
-  -Xmx768m \
-  -XX:+UseZGC \
-  -XX:MaxGCPauseMillis=100 \
-  -XX:+HeapDumpOnOutOfMemoryError \
-  -XX:HeapDumpPath=/var/log/heapdump.hprof \
-  -Djava.security.egd=file:/dev/./urandom \
-  -Dspring.kafka.consumer.max-poll-records=200"
-
-ENV CONTAINER_MAX_MEMORY="1024m"
-
-RUN mkdir -p /var/log && chown -R appuser:appgroup /var/log
+ENV JAVA_OPTS="-Xms128m -Xmx384m -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom -Dspring.kafka.consumer.max-poll-records=200"
+ENV CONTAINER_MAX_MEMORY="512m"
 
 USER appuser
+EXPOSE 9036
 
-EXPOSE 9007
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+  CMD curl -fsS http://localhost:9036/actuator/health >/dev/null 2>&1 || exit 1
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=45s --retries=3 \
-  CMD curl -f http://localhost:9007/actuator/health || exit 1
-
-ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} org.springframework.boot.loader.launch.JarLauncher"]

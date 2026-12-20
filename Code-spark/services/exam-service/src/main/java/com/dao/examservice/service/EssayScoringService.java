@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * Sử dụng AI để đánh giá câu trả lời của học sinh dựa trên câu hỏi và đáp án mẫu.
  */
 @Service
-@ConditionalOnProperty(name = "spring.ai.openai.api-key")
+@ConditionalOnProperty(name = "OPENROUTER_API_ENABLED", havingValue = "true")
 public class EssayScoringService {
 
     private static final Logger log = LoggerFactory.getLogger(EssayScoringService.class);

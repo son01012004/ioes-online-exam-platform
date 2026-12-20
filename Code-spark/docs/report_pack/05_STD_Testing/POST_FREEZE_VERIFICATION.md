@@ -1,8 +1,8 @@
-# Post-Freeze Verification — `v1.0-freeze` (`6b7aa2c`)
+# Post-Freeze Verification — `v1.0-freeze` (`6b7aa2c`) + bản kiểm chứng Docker `v1.1-docker` (chưa gắn tag)
 
-- Thời điểm kiểm chứng: `2026-12-20 16:52–17:03 UTC+7`.
-- Trạng thái trong lúc chạy: `main` sạch, HEAD `333e952`; tag `v1.0-freeze` trỏ tới `6b7aa2c4feec099fac1db3e034c2e704eb448ef7`.
-- Phạm vi code: `git diff --name-only 6b7aa2c..HEAD -- scripts Code-spark/services web-frontend package.json Code-spark/pom.xml` không trả về tệp nào. Mọi khác biệt sau freeze chỉ nằm ở `.md`; code ứng dụng kiểm chứng tương đương tag `v1.0-freeze`.
+- Thời điểm kiểm chứng v1.0-freeze: `2026-12-20 16:52–17:03 UTC+7`; thời điểm kiểm chứng bản Docker hiện tại: `2026-12-21 00:37–01:11 UTC+7`.
+- Tag `v1.0-freeze` vẫn trỏ tới `6b7aa2c4feec099fac1db3e034c2e704eb448ef7` và không bị ghi đè. Bản Docker hiện tại là các thay đổi chưa commit trong working tree; chưa tạo tag `v1.1-docker`.
+- Phạm vi code: bản đóng băng `v1.0-freeze` (`6b7aa2c`) vẫn dùng làm baseline. Bản Docker `v1.1-docker` có thêm các thay đổi mã nguồn/Compose đang nằm trong working tree (xem `git status --short`), đã được kiểm thử như một tập thống nhất trước khi đề xuất gắn tag; tag mới chưa được tạo vì chờ phê duyệt.
 
 ## Kết quả kiểm thử (chạy tuần tự, không song song)
 
@@ -17,15 +17,44 @@
 
 Tổng số ca tự động chạy lại trực tiếp: **288 PASS / 0 FAIL / 0 SKIP** (148 pytest + 96 vitest + 18 verify-fixes + 26 smoke), cộng unit test Java analytics và kiểm tra toàn vẹn tài liệu đều PASS.
 
+## Bản kiểm chứng Docker `v1.1-docker` (chưa gắn tag)
+
+Từ 00:37 đến 01:11 UTC+7 ngày 21/12/2026, toàn bộ hạ tầng (`postgres-db`, `redis`, `kafka`, `ganache`, `eureka-server`) và profile `core` (`identity-service`, `exam-service`, `analytics-service`, `online-exam-service`, `api-gateway`) được dựng lại bằng `docker compose -f docker-compose.yml -f docker-compose.profiles.yml --profile infra --profile core`. Kết quả cuối: tất cả service thuộc compose project `code-spark` đều `Up (healthy)`; `demo_ready.sh` báo bốn health OK và 4/4 tài khoản đăng nhập thành công.
+
+| Hạng mục | Lệnh / cách kiểm tra | Kết quả thực tế |
+|---|---|---|
+| verify-fixes | `bash scripts/verify-fixes.sh` | **18 PASS / 0 FAIL**, exit 0 |
+| smoke regression | `bash scripts/smoke-regression.sh` | **26 PASS / 0 FAIL**, exit 0 (chạy sau verify-fixes để có token) |
+| JWT/RBAC | `curl` tới `/identity/api/v1/auth/validate`, `/analytics/answer-overlap`, `/identity/api/v1/users` | Thiếu token/sai chữ ký/`alg=none` → **401**; STUDENT → **403**; ADMIN → **200** |
+| Redis cache | `GET /analytics/answer-overlap?examId=71c3703a-abe2-46f2-8725-c7f5622da783&minShared=3&limit=20` | Lần 1 **MISS** (336,9 ms), lần 2 **HIT** (16,8 ms); khóa Redis tồn tại với TTL **60 giây** |
+| Fallback Redis | `docker stop redis` rồi gọi endpoint | Vẫn **200**, `MISS → HIT`; cache in-memory 64 khóa/TTL 60 giây tiếp quản; `docker start redis` → healthy lại |
+| Blockchain tamper-proof | `node scripts/e2e-blockchain-test.js` với `BLOCKCHAIN_RPC_URL=http://127.0.0.1:7545` | **27/27 PASS**: verified=true → sửa điểm → verified=false → khôi phục → verified=true |
+| Python pytest | `.venv/bin/python -m pytest -q` trong `services/proctoring-service/ai-service` | **18 PASS**, exit 0 |
+| Vitest | `npx vitest run --config vitest.config.unit.ts` trong `web-frontend/` | **96 PASS / 9 file**, exit 0 |
+| Java unit test | `MAVEN_OPTS="-Xmx512m" mvn -q -ntp -Dtest=... -Dsurefire.failIfNoSpecifiedTests=false test` | **4 PASS / 0 FAIL**, exit 0 (1 controller cache + 3 answer-overlap cache) |
+| Demo readiness | `bash scripts/demo_ready.sh` | Bốn health OK, 4/4 tài khoản đăng nhập, exit 0 |
+
+RAM cuối cùng: `Mem: 14Gi`, dùng 7,5 GiB, available **6,9 GiB** (cao hơn ngưỡng 1,5 GiB). Trong một lần lặp trung gian, smoke ghi 25/26 do Eureka còn instance cũ trỏ tới `localhost` từ các service Node chạy trên host; sau khi xóa đăng ký stale và làm mới gateway, hai lần chạy liên tiếp ghi nhận verify-fixes 18/18 và smoke 26/26. Đây là sự cố discovery cache, không phải regression ứng dụng.
+
+### Cấu hình cần nhớ khi chạy bản Docker
+
+- Các service Java trong profile `core` nhận `JWT_SECRET` từ `.env` để token do Identity ký được các service khác xác minh.
+- `api-gateway` có `extra_hosts: host.docker.internal:host-gateway` và `TOKEN_REWARD_SERVICE_URL=http://host.docker.internal:3001`, vì token-reward vẫn chạy trên host.
+- `online-exam-service` dùng `BLOCKCHAIN_RPC_URL=http://ganache-cli:7545`; alias `ganache:8545` không phản hồi từ container này trên Docker/containerd hiện tại.
+- Cache Redis của analytics bật khi có `REDIS_HOST=redis`, `REDIS_PORT=6379`, `ANALYTICS_CACHE_REDIS_ENABLED=true`, `ANALYTICS_CACHE_TTL_SECONDS=60`.
+
+
 ### Khởi động stack cho E2E
 
-Lần đầu thử `docker compose -f Code-spark/docker-compose.yml -f Code-spark/docker-compose.profiles.yml --profile infra --profile core up -d` lúc `17:00:24+07:00` thất bại vì image `online-exam-service`/`eureka-server` dùng manifest `application/vnd.docker.distribution.manifest.v1+prettyjws`, không còn được containerd v2.1 hỗ trợ. Đây là vấn đề tương thích image, không phải RAM hay lỗi ứng dụng (RAM available lúc đó 8,64 GiB).
+Lần đầu thử trước bản Docker `v1.1-docker`, lúc `17:00:24+07:00`, lệnh `docker compose ... --profile infra --profile core up -d` thất bại vì image `online-exam-service`/`eureka-server` dùng manifest `application/vnd.docker.distribution.manifest.v1+prettyjws`, không còn được containerd v2.1 hỗ trợ. Đây là vấn đề tương thích image, không phải RAM hay lỗi ứng dụng (RAM available lúc đó 8,64 GiB).
 
-Khắc phục bằng cách khởi động riêng nhóm infra đã có image local (`docker compose -f Code-spark/docker-compose.yml --profile infra up -d postgres-db redis kafka ganache`, `17:00:44+07:00`) rồi chạy `bash Code-spark/scripts/start-all-services.sh` (`17:00:51–17:02:17+07:00`). `bash scripts/demo_ready.sh` lúc `17:02:27+07:00` xác nhận gateway `:8080`, online-exam `:9004/health`, proctoring `:8082/health` và `postgres-db` đều OK; cả 4 tài khoản mẫu đăng nhập thành công. RAM available còn 3,79 GiB, disk 225 GiB — đủ để chạy E2E.
+Khi đó đã khắc phục tạm thời bằng cách khởi động riêng nhóm infra đã có image local (`docker compose -f Code-spark/docker-compose.yml --profile infra up -d postgres-db redis kafka ganache`, `17:00:44+07:00`) rồi chạy `bash Code-spark/scripts/start-all-services.sh` (`17:00:51–17:02:17+07:00`). `bash scripts/demo_ready.sh` lúc `17:02:27+07:00` xác nhận gateway `:8080`, online-exam `:9004/health`, proctoring `:8082/health` và `postgres-db` đều OK; cả 4 tài khoản mẫu đăng nhập thành công. RAM available còn 3,79 GiB, disk 225 GiB — đủ để chạy E2E.
 
 ### Thứ tự chạy E2E thực tế
 
 Đề xuất ban đầu là smoke → verify-fixes, nhưng `smoke-regression.sh` đọc `/tmp/admin.token`, `/tmp/teacher.token`, `/tmp/user.token` do `verify-fixes.sh` tạo; chạy smoke trước lúc `17:02:37+07:00` trả lỗi `Thiếu token. Chạy scripts/verify-fixes.sh trước để đăng nhập.` và exit 1. Sau khi chạy `verify-fixes.sh` để tạo token, `smoke-regression.sh` chạy PASS 26/26. Đây là dependency thứ tự có ghi rõ trong header của `smoke-regression.sh`, không phải FAIL của ứng dụng.
+
+### Ghi chú lịch sử trước bản Docker `v1.1-docker`
 
 Bộ `474 case ID` là tập hợp tổng hợp từ Phase 6 trong `STD.md`, không có một lệnh chạy đơn nào tạo ra đúng 474 ca trong một lần; do đó không có lệnh "full 474" để gọi trực tiếp.
 

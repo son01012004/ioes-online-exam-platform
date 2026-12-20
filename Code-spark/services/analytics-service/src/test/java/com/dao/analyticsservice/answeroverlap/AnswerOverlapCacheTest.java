@@ -54,4 +54,31 @@ class AnswerOverlapCacheTest {
         cache.invalidatePrefix("answer_overlap:" + examId + ":");
         assertEquals(0, cache.size());
     }
+
+    @Test
+    void fallsBackToInMemoryWhenRedisIsUnavailable() {
+        AnswerOverlapCache local = new AnswerOverlapCache();
+        AnswerOverlapRedisCache cache = new AnswerOverlapRedisCache(local, null, true, 60,
+                new com.fasterxml.jackson.databind.ObjectMapper());
+        UUID examId = UUID.randomUUID();
+        String key = AnswerOverlapRedisCache.key(examId, 3, 20);
+        AnswerOverlapResponse payload = AnswerOverlapResponse.builder()
+                .examId(examId).totalSubmissions(2).pairs(List.of()).build();
+        AtomicInteger loaderCalls = new AtomicInteger();
+
+        AnswerOverlapCache.Result first = cache.getOrCompute(key, () -> {
+            loaderCalls.incrementAndGet();
+            return payload;
+        });
+        AnswerOverlapCache.Result second = cache.getOrCompute(key, () -> {
+            loaderCalls.incrementAndGet();
+            throw new AssertionError("loader must not run on fallback cache hit");
+        });
+
+        assertFalse(first.hit());
+        assertTrue(second.hit());
+        assertEquals(1, loaderCalls.get());
+        assertEquals("analytics:answer_overlap:" + examId + ":3:20", key);
+        assertEquals(1, local.size());
+    }
 }

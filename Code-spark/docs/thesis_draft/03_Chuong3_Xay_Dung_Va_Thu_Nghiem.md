@@ -122,7 +122,7 @@ Soak chạy 30 VU trong 300 giây. Ở lần đo trước tối ưu, `exams` và
 
 Đối chiếu đúng dòng gọi endpoint ở hai script: Phase 6 (`scripts/load_test_hot_apis.py:93`) dùng `GET http://localhost:8080/analytics/answer-overlap?examId=59c3703a-abe2-46f2-8725-c7f5622da783`, không gửi `minShared` hay `limit`, `timeout=15` giây, đo 30 giây/API ở 10/30/50 VU với một `requests.Session()` riêng cho mỗi VU. Phase 7 (`scripts/phase7/run_advanced_load.py:106`) dùng `GET http://localhost:8080/analytics/answer-overlap?examId=bbbbbbbb-0000-4000-8000-000000000007&limit=20`, vẫn không gửi `minShared`, cùng `timeout=15` giây nhưng đo 10 giây/API trong Step 10–100 VU và 30 VU × 300 giây ở Soak, cũng với session riêng mỗi VU. `/api/exam/quizzes` và `/exam/api/v1/exams` là endpoint `exams`, không phải dòng gọi `answer-overlap`; khác biệt giữa hai phase nằm ở `limit`/`examId`, thời gian đo và bối cảnh seed 30.000 submission, không phải ở `minShared`.
 
-Phase 9 cài bộ nhớ đệm trong bộ nhớ với TTL 60 giây và tối đa 64 khóa cho `GET /analytics/answer-overlap`; khóa gồm `examId`, `minShared` và `limit`, header `X-Cache` xác nhận MISS ở lần đầu và HIT ở các lần sau. Soak 30 VU × 300 giây được chạy lại và kết quả được tóm tắt trong bảng 3.5.
+Phase 9 cài bộ nhớ đệm trong bộ nhớ với TTL 60 giây và tối đa 64 khóa cho `GET /analytics/answer-overlap`; khóa gồm `examId`, `minShared` và `limit`, header `X-Cache` xác nhận MISS ở lần đầu và HIT ở các lần sau. Bản kiểm chứng Docker tiếp theo bổ sung tầng Redis tùy chọn ở phía trước cache in-memory: khóa `analytics:answer_overlap:{examId}:{minShared}:{limit}`, TTL 60 giây. Trên stack Docker, lần đầu trả MISS sau 336,9 ms, lần hai trả HIT sau 16,8 ms và khóa Redis có TTL 60 giây; khi dừng Redis, API vẫn trả 200 và tiếp tục MISS → HIT nhờ cache in-memory 64 khóa/TTL 60 giây. `suspicionScore`, RBAC và định dạng JSON không thay đổi. Soak 30 VU × 300 giây được chạy lại và kết quả được tóm tắt trong bảng 3.5.
 
 **Bảng 3.5. Soak 30 VU × 5 phút trước và sau tối ưu cache `answer-overlap`**
 
@@ -131,7 +131,7 @@ Phase 9 cài bộ nhớ đệm trong bộ nhớ với TTL 60 giây và tối đa
 | Trước cache (Phase 7) | 100% | 15.020,16 ms | 15.030,11 ms | 15.037,60 ms | 30 |
 | Sau cache TTL 60s (Phase 9) | 0% | 21,34 ms | 48,19 ms | 69,29 ms | 30 |
 
-Sau tối ưu, `answer_overlap` không còn mẫu timeout; P95 giảm từ 15.030,11 ms xuống 48,19 ms và thông lượng vẫn giữ 30 RPS. Logic `suspicionScore`, RBAC và định dạng phản hồi không thay đổi. Giới hạn của cache là phạm vi một node: hành vi của bộ nhớ đệm phân tán khi nhiều node analytics chạy phía sau cân bằng tải chưa được thử nghiệm.
+Sau tối ưu, `answer_overlap` không còn mẫu timeout; P95 giảm từ 15.030,11 ms xuống 48,19 ms và thông lượng vẫn giữ 30 RPS. Logic `suspicionScore`, RBAC và định dạng phản hồi không thay đổi. Redis tầng trước đã giúp dùng chung cache trong một node Redis cục bộ và có fallback an toàn khi Redis tắt, nhưng hành vi của bộ nhớ đệm phân tán khi nhiều node analytics chạy phía sau cân bằng tải, cũng như chiến lược invalidation tập trung, vẫn chưa được thử nghiệm.
 
 [CHÈN HÌNH 3.12: Soak 30 VU trong 5 phút và tài nguyên Docker — File: images/3_12.png]
 

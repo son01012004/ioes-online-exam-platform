@@ -9,6 +9,7 @@ services:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     networks:
       - microservice-net
+      - default
 
   # 2. Dịch vụ trực quan hóa Grafana
   grafana:
@@ -20,6 +21,7 @@ services:
       - grafana-data:/var/lib/grafana
     networks:
       - microservice-net
+      - default
 
   # 3. Cơ sở dữ liệu
   postgres-db:
@@ -39,6 +41,7 @@ services:
       - ./infra/postgres/init:/docker-entrypoint-initdb.d
     networks:
       - microservice-net
+      - default
 
   mongo-db:
     # Cố định phiên bản MongoDB (Ví dụ bản 7) để đảm bảo ổn định
@@ -53,6 +56,7 @@ services:
       - mongo_data:/data/db
     networks:
       - microservice-net
+      - default
 
   redis:
     # Cố định phiên bản Redis (Ví dụ bản 7)
@@ -64,6 +68,7 @@ services:
       - redis_data:/data
     networks:
       - microservice-net
+      - default
 
   # 4. Ganache local blockchain
   ganache:
@@ -82,6 +87,10 @@ services:
     networks:
       microservice-net:
         aliases:
+          - ganache-cli
+      default:
+        aliases:
+          - ganache
           - ganache-cli
 
   # 5. Apache Kafka message broker
@@ -103,6 +112,7 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     networks:
       - microservice-net
+      - default
 
   # 6. Eureka Server - Service Discovery
   # Build từ discovery-service (Spring Cloud Eureka Server, Java 21) thay vì
@@ -123,10 +133,13 @@ services:
       - "9999:9999"
     networks:
       - microservice-net
+      - default
 
 # Khai báo mạng chung cho các container
 networks:
   microservice-net:
+    driver: bridge
+  default:
     driver: bridge
 
 # Khai báo volume để lưu trữ dữ liệu

@@ -33,6 +33,8 @@ PG_CONTAINER = os.environ.get("PG_CONTAINER", "postgres-db")
 PG_USER = os.environ.get("PG_USER", "postgres")
 PG_PASSWORD = os.environ.get("PG_PASSWORD", "password")
 PG_DATABASE = os.environ.get("PG_DATABASE", "identity_db")
+EXAM_DB = os.environ.get("EXAM_DB", "exam_db")
+DEMO_EXAM_ID = os.environ.get("DEMO_EXAM_ID", "f7e08502-7be2-4d48-b8dd-348b8ecf685d")
 
 DEMO_PASSWORD = "Demo@2026"
 
@@ -54,12 +56,12 @@ PROCTOR_PERMISSIONS = [
 ]
 
 
-def psql(sql: str) -> str:
+def psql(sql: str, database: str | None = None) -> str:
     """Chạy SQL trong container postgres và trả về stdout."""
     result = subprocess.run(
         [
             "docker", "exec", "-i", PG_CONTAINER,
-            "psql", "-U", PG_USER, "-d", PG_DATABASE,
+            "psql", "-U", PG_USER, "-d", database or PG_DATABASE,
             "-v", "ON_ERROR_STOP=1", "-tAc", sql,
         ],
         capture_output=True,
@@ -68,6 +70,66 @@ def psql(sql: str) -> str:
     if result.returncode != 0:
         raise RuntimeError(f"psql lỗi: {result.stderr.strip()}")
     return result.stdout.strip()
+
+
+def seed_exam_session_state() -> None:
+    """Đảm bảo có đề thi và bản ghi phiên thi hợp lệ cho luồng demo."""
+    exam_exists = psql(f"SELECT 1 FROM exams WHERE id = '{DEMO_EXAM_ID}'", EXAM_DB)
+    if not exam_exists:
+        psql(
+            "INSERT INTO exams (id, title, description, status, start_at, end_at, "
+            "duration_minutes, max_attempts, pass_score, total_questions, created_at, updated_at) "
+            f"VALUES ('{DEMO_EXAM_ID}', 'Đề thi demo IOES', 'Đề thi phục vụ buổi bảo vệ', "
+            "'PUBLISHED', NOW() - INTERVAL '1 day', NOW() + INTERVAL '30 days', "
+            "30, 5, 50, 2, NOW(), NOW())",
+            EXAM_DB,
+        )
+        print("✓ Tạo đề thi demo")
+
+    student_id = psql(
+        "SELECT id FROM users WHERE username = 'nguyễn.minh.anh'"
+    )
+    if not student_id:
+        print("• Bỏ qua seed phiên thi: chưa có tài khoản thí sinh demo")
+        return
+
+    sessions = psql(
+        f"SELECT COUNT(*) FROM exam_sessions WHERE exam_id = '{DEMO_EXAM_ID}' AND user_id = '{student_id}'",
+        EXAM_DB,
+    )
+    if sessions and int(sessions) > 0:
+        print("• Phiên thi demo đã tồn tại")
+        return
+
+    session_id = str(uuid.uuid4())
+    psql(
+        "INSERT INTO exam_sessions (id, exam_id, user_id, status, start_time, created_at, updated_at, "
+        "violation_threshold_count, high_severity_violation_count, grace_period_minutes, is_auto_closed) "
+        f"VALUES ('{session_id}', '{DEMO_EXAM_ID}', '{student_id}', 'ACTIVE', NOW(), NOW(), NOW(), "
+        "5, 3, 5, false)",
+        EXAM_DB,
+    )
+    print("✓ Tạo phiên thi demo (exam_sessions)")
+
+    existing_submission = psql(
+        f"SELECT id FROM quiz_submissions WHERE quiz_id = '{DEMO_EXAM_ID}' AND student_id = '{student_id}' LIMIT 1",
+        EXAM_DB,
+    )
+    submission_id = existing_submission or str(uuid.uuid4())
+    if not existing_submission:
+        psql(
+            "INSERT INTO quiz_submissions (id, quiz_id, student_id, started_at, is_final, answers, "
+            "correct_answers, wrong_answers, total_questions, score, user_agent, ip_address, version) "
+            f"VALUES ('{submission_id}', '{DEMO_EXAM_ID}', '{student_id}', NOW(), false, '[]', "
+            "0, 0, 0, 0, 'demo-seed', '127.0.0.1', 0)",
+            EXAM_DB,
+        )
+        print("✓ Tạo bài nộp demo (quiz_submissions)")
+
+    psql(
+        f"UPDATE exam_sessions SET submission_id = '{submission_id}' WHERE id = '{session_id}'",
+        EXAM_DB,
+    )
 
 
 def main() -> None:
@@ -149,6 +211,8 @@ def main() -> None:
                 "INSERT INTO user_roles (id, user_id, role_id) VALUES "
                 f"('{uuid.uuid4()}', '{user_id}', '{role_id_for_user}')"
             )
+
+    seed_exam_session_state()
 
     print()
     print("=" * 62)

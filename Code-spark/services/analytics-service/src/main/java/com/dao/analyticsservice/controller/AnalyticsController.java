@@ -1,6 +1,7 @@
 package com.dao.analyticsservice.controller;
 
 import com.dao.analyticsservice.answeroverlap.AnswerOverlapCache;
+import com.dao.analyticsservice.answeroverlap.AnswerOverlapRedisCache;
 import com.dao.analyticsservice.dto.response.*;
 import com.dao.analyticsservice.service.AnalyticsService;
 import com.dao.common.dto.ApiResponse;
@@ -20,7 +21,7 @@ public class AnalyticsController {
     private AnalyticsService analyticsService;
 
     @Autowired
-    private AnswerOverlapCache answerOverlapCache;
+    private AnswerOverlapRedisCache answerOverlapCache;
 
     @GetMapping("/exam-results")
     public ResponseEntity<ApiResponse<List<ExamResultResponse>>> getExamResults(
@@ -152,7 +153,7 @@ public class AnalyticsController {
             @RequestParam(value = "minShared", defaultValue = "3") int minShared,
             @RequestParam(value = "limit", defaultValue = "20") int limit) {
         AnswerOverlapCache.Result cached = answerOverlapCache.getOrCompute(
-                AnswerOverlapCache.key(examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100)),
+                AnswerOverlapRedisCache.key(examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100)),
                 () -> analyticsService.getAnswerOverlap(
                         examId, Math.max(1, minShared), Math.min(Math.max(limit, 1), 100)));
         return ResponseEntity.ok()

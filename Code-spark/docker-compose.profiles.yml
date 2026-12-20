@@ -10,6 +10,13 @@
 #
 # Máy 8–16GB RAM: luôn chạy từng profile nhóm, không bật ai-cpu và ai-gpu cùng lúc.
 
+x-java-env: &java-env
+  JAVA_OPTS: >-
+    -Xms128m -Xmx384m -XX:+UseSerialGC
+    -Djava.security.egd=file:/dev/./urandom
+    -Dspring.jpa.open-in-view=false
+  SPRING_PROFILES_ACTIVE: docker
+
 x-java-template: &java-template
   restart: unless-stopped
   deploy:
@@ -54,6 +61,11 @@ services:
 
   redis:
     profiles: ["infra"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     deploy:
       resources:
         limits:
@@ -76,6 +88,11 @@ services:
     mem_reservation: 384m
     environment:
       KAFKA_HEAP_OPTS: "-Xms192m -Xmx384m"
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:29092 >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
 
   ganache:
     profiles: ["infra"]
@@ -87,6 +104,11 @@ services:
           memory: 256M
     mem_limit: 512m
     mem_reservation: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - --header=Content-Type:application/json --post-data='{\"jsonrpc\":\"2.0\",\"method\":\"eth_blockNumber\",\"params\":[],\"id\":1}' http://127.0.0.1:7545 | grep -q result"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   mongo-db:
     profiles: ["infra"]
@@ -111,6 +133,11 @@ services:
     mem_reservation: 192m
     environment:
       JAVA_OPTS: "-Xms96m -Xmx256m -XX:+UseSerialGC"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9999/actuator/health >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   prometheus:
     profiles: ["infra"]
@@ -138,26 +165,135 @@ services:
   api-gateway:
     <<: *java-template
     profiles: ["core"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     build:
-      context: ./services/api-gateway
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    image: code-spark/api-gateway:local
     ports:
       - "8080:8080"
+    environment:
+      <<: *java-env
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9999/eureka/
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      TOKEN_REWARD_SERVICE_URL: http://host.docker.internal:3001
+      ONLINE_EXAM_SERVICE_URL: http://online-exam-service:9004
+      ORGANIZATION_SERVICE_URL: http://organization-service:8008
+      AI_SERVICE_URL: http://ai-service:3002
+      LEADERBOARD_SERVICE_URL: http://leaderboard-service:9018
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    depends_on:
+      eureka-server: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      identity-service: { condition: service_healthy }
+      analytics-service: { condition: service_healthy }
 
   identity-service:
     <<: *java-template
     profiles: ["core"]
     build:
-      context: ./services/identity-service
+      context: .
+      dockerfile: services/identity-service/Dockerfile
+    image: code-spark/identity-service:local
     ports:
-      - "8081:8081"
+      - "9000:9000"
+    environment:
+      <<: *java-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/identity_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9999/eureka/
+      MANAGEMENT_HEALTH_MAIL_ENABLED: false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/actuator/health/liveness >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    depends_on:
+      postgres-db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
 
   exam-service:
     <<: *java-template
     profiles: ["core"]
     build:
-      context: ./services/exam-service
+      context: .
+      dockerfile: services/exam-service/Dockerfile
+    image: code-spark/exam-service:local
     ports:
-      - "8083:8083"
+      - "9005:9005"
+    environment:
+      <<: *java-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/exam_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9999/eureka/
+      # Demo không có OpenRouter key: tắt hoàn toàn bean AI essay scoring.
+      # Đặt OPENROUTER_API_ENABLED=true khi có key thật để bật lại tính năng.
+      OPENROUTER_API_ENABLED: ${OPENROUTER_API_ENABLED:-false}
+      SPRING_AI_OPENAI_API_KEY: ${OPENROUTER_API_KEY:-dummy}
+      SPRING_AUTOCONFIGURE_EXCLUDE: org.springframework.ai.autoconfigure.openai.OpenAiAutoConfiguration,org.springframework.ai.autoconfigure.chat.client.ChatClientAutoConfiguration
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9005/actuator/health >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 75s
+    depends_on:
+      postgres-db: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+
+  analytics-service:
+    <<: *java-template
+    profiles: ["core"]
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    image: code-spark/analytics-service:local
+    ports:
+      - "9036:9036"
+    environment:
+      <<: *java-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/exam_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ANALYTICS_CACHE_REDIS_ENABLED: "true"
+      ANALYTICS_CACHE_TTL_SECONDS: "60"
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      JWT_SECRET: ${JWT_SECRET}
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:9999/eureka/
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9036/actuator/health >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    depends_on:
+      postgres-db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
 
   online-exam-service:
     profiles: ["core"]
@@ -166,9 +302,27 @@ services:
     working_dir: /app
     volumes:
       - ./services/online_exam_service:/app
-    command: sh -c "npm install --omit=dev --no-audit --no-fund && node server.js"
+      - ./services/common-node:/common-node:ro
+    environment:
+      PORT: 9004
+      HOST: 0.0.0.0
+      DB_HOST: postgres-db
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BROKERS: kafka:29092
+      EUREKA_HOST: eureka-server
+      EUREKA_URL: http://eureka-server:9999/eureka/
+      IDENTITY_SERVICE_URL: http://code-spark-identity-service-1:9000
+      ANALYTICS_SERVICE_URL: http://code-spark-analytics-service-1:9036
+      NOTIFICATION_SERVICE_URL: http://notification-service:9009
+      LEADERBOARD_SERVICE_URL: http://leaderboard-service:9018
+      PROCTORING_SERVICE_URL: http://proctoring-service:8082
+      BLOCKCHAIN_RPC_URL: http://ganache-cli:7545
+      JWT_SECRET: ${JWT_SECRET}
+    command: sh -c "npm install --omit=dev --no-audit --no-fund --install-links && node server.js"
     ports:
-      - "3005:3005"
+      - "9004:9004"
     mem_limit: 384m
     mem_reservation: 192m
     deploy:
@@ -177,6 +331,17 @@ services:
           memory: 384M
         reservations:
           memory: 192M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9004/health >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    depends_on:
+      postgres-db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
 
   # ---------------- ai-cpu ----------------
   proctoring-service-cpu:

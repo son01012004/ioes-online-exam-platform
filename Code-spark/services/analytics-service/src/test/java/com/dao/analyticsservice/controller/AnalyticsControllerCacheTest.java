@@ -1,6 +1,6 @@
 package com.dao.analyticsservice.controller;
 
-import com.dao.analyticsservice.answeroverlap.AnswerOverlapCache;
+import com.dao.analyticsservice.answeroverlap.AnswerOverlapRedisCache;
 import com.dao.analyticsservice.dto.response.AnswerOverlapResponse;
 import com.dao.analyticsservice.service.AnalyticsService;
 import com.dao.common.dto.ApiResponse;
@@ -29,7 +29,7 @@ class AnalyticsControllerCacheTest {
         AnalyticsService service = mock(AnalyticsService.class);
         AnalyticsController controller = new AnalyticsController();
         setField(controller, "analyticsService", service);
-        setField(controller, "answerOverlapCache", new AnswerOverlapCache());
+        setField(controller, "answerOverlapCache", new AnswerOverlapRedisCache(new com.dao.analyticsservice.answeroverlap.AnswerOverlapCache(), null, false, 60, new com.fasterxml.jackson.databind.ObjectMapper()));
 
         UUID examId = UUID.randomUUID();
         AnswerOverlapResponse payload = AnswerOverlapResponse.builder()

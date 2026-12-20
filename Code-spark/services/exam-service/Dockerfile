@@ -1,65 +1,42 @@
-# ==================== JVM Tuned Dockerfile ====================
-# JVM Tuning: -Xms768m -Xmx1536m (exam-service - heaviest: JPA, Kafka, AI, POI)
-# GC: ZGC - tối ưu cho các tác vụ nặng (AI scoring, Excel processing)
-# Total Container: 2GB
-
-# ======================
-# Stage 1: Build
-# ======================
+# syntax=docker/dockerfile:1
+# exam-service — multi-stage, RAM-safe (root Code-spark là build context).
 FROM maven:3.9.9-eclipse-temurin-21 AS builder
-WORKDIR /app
+WORKDIR /build
 
-# Copy source code
-COPY . .
+COPY pom.xml /root/pom-parent.xml
+RUN cd /root && mvn -B -ntp install:install-file -N \
+      -Dfile=/root/pom-parent.xml -DgroupId=com.codespark \
+      -DartifactId=code_spark -Dversion=1.0.0-SNAPSHOT -Dpackaging=pom
 
-# Build project with Maven JVM tuning
-RUN mvn clean install -DskipTests \
-    -Dmaven.jvm.args="-Xmx1024m"
+COPY services/common-library/pom.xml .mvn-parent/common-library/pom.xml
+COPY services/common-library/src .mvn-parent/common-library/src
+RUN mvn -B -ntp -f .mvn-parent/common-library/pom.xml clean install -DskipTests
 
-# Extract layers
-RUN java -Djarmode=layertools -jar services/exam-service/target/*.jar extract || \
-    java -Djarmode=layertools -jar services/exam-service/target/exam-service-*.jar extract
+COPY services/exam-service/pom.xml pom.xml
+COPY services/exam-service/src src
+RUN MAVEN_OPTS="-Xmx512m" mvn -B -ntp clean package -DskipTests
 
-# ======================
-# Stage 2: Runtime
-# ======================
+WORKDIR /build/extracted
+RUN java -Djarmode=layertools -jar /build/target/exam-service-1.0.0-SNAPSHOT.jar extract
+
 FROM eclipse-temurin:21-jre
-
 WORKDIR /app
 
-RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser \
+    && mkdir -p /var/log && chown -R appuser:appgroup /var/log
 
-# Copy layers from builder
-COPY --from=builder /app/dependencies/ ./
-COPY --from=builder /app/spring-boot-loader/ ./
-COPY --from=builder /app/snapshot-dependencies/ ./
-COPY --from=builder /app/application/ ./
+COPY --from=builder /build/extracted/dependencies/ ./
+COPY --from=builder /build/extracted/spring-boot-loader/ ./
+COPY --from=builder /build/extracted/snapshot-dependencies/ ./
+COPY --from=builder /build/extracted/application/ ./
 
-# JVM Tuning for Exam Service (HEAVIEST service)
-# - Apache POI for Excel processing: cần buffer lớn
-# - Spring AI for essay scoring: model inference
-# - Kafka consumers: batch processing
-ENV JAVA_OPTS="\
-  -Xms768m \
-  -Xmx1536m \
-  -XX:+UseZGC \
-  -XX:MaxGCPauseMillis=200 \
-  -XX:+HeapDumpOnOutOfMemoryError \
-  -XX:HeapDumpPath=/var/log/heapdump.hprof \
-  -Djava.security.egd=file:/dev/./urandom \
-  -Dspring.kafka.consumer.max-poll-records=100 \
-  -Dspring.ai.openai.timeout=120s \
-  -Dspring.jpa.open-in-view=false"
-
-ENV CONTAINER_MAX_MEMORY="2048m"
-
-RUN mkdir -p /var/log && chown -R appuser:appgroup /var/log
+ENV JAVA_OPTS="-Xms128m -Xmx384m -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom -Dspring.jpa.open-in-view=false"
+ENV CONTAINER_MAX_MEMORY="512m"
 
 USER appuser
+EXPOSE 9005
 
-EXPOSE 9003
+HEALTHCHECK --interval=15s --timeout=5s --start-period=75s --retries=5 \
+  CMD curl -fsS http://localhost:9005/actuator/health >/dev/null 2>&1 || exit 1
 
-HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
-  CMD curl -f http://localhost:9003/actuator/health || exit 1
-
-ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} org.springframework.boot.loader.launch.JarLauncher"]
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} org.springframework.boot.loader.launch.JarLauncher"]
