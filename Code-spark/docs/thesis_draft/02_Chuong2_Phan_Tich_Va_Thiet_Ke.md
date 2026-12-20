@@ -97,23 +97,31 @@ Thiết kế này tách quyền đọc dữ liệu khỏi quyền thao tác. Gi�
 
 ### 2.3.1. Kiến trúc Microservices và giao tiếp dịch vụ
 
-Hình 2.2 thể hiện bốn lớp của hệ thống: lớp client React/Vite cổng 4173; lớp gateway Spring Boot cổng 8080 thực hiện lọc JWT và rewrite route; lớp dịch vụ nghiệp vụ gồm các dịch vụ Spring Boot và Node.js/Express; lớp hạ tầng gồm PostgreSQL 5433, Redis 6379, Kafka 9092 và Ganache 7545. Dịch vụ AI Python FastAPI nhận frame và yêu cầu suy luận từ proctoring-service.
+Hình 2.2 thể hiện bốn lớp của hệ thống theo mô hình các dịch vụ phân tán [15]: lớp client React/Vite cổng 4173; lớp gateway Spring Boot cổng 8080 thực hiện lọc JWT và rewrite route; lớp dịch vụ nghiệp vụ gồm các dịch vụ Spring Boot và Node.js/Express; lớp hạ tầng gồm PostgreSQL 5433, Redis 6379, Kafka 9092 và Ganache 7545. Dịch vụ AI Python FastAPI nhận frame và yêu cầu suy luận từ proctoring-service.
 
 [CHÈN HÌNH 2.2: Kiến trúc tổng thể microservices IOES — File: images/2_2.png]
 
 Các endpoint trọng tâm được phân chia theo dịch vụ. Identity cung cấp `POST /identity/api/v1/auth/login`. Exam cung cấp `GET /api/exam/quizzes`, `GET /api/exam/quizzes/:id` có lược bỏ đáp án đúng, `POST /api/exam/quizzes/:id/start` và `POST /api/exam/submissions/:id/submit`. Analytics cung cấp `GET /analytics/answer-overlap` với các tham số `examId`, `minShared` và `limit`. Proctoring cung cấp `POST /api/proctoring/sessions/:id/screenshots` và `GET /api/proctoring/sessions/:id/events`; kênh WebSocket `/ws` chuyển sự kiện theo thời gian thực tới giao diện Giám thị.
 
-### 2.3.2. Thiết kế luồng nghiệp vụ trọng tâm
+### 2.3.2. Mô hình mối đe dọa (Threat Model) của Blockchain
+
+Mối đe dọa chính của IOES không phải là việc kẻ tấn công ngoài đọc được cơ sở dữ liệu, mà là thay đổi dữ liệu bởi chủ thể có quyền hợp pháp. Ba nhóm chủ thể được xét đến. Thứ nhất, DBA có thể dùng quyền PostgreSQL để sửa trực tiếp `quiz_submissions.score` hoặc xóa bản ghi liên quan, nhưng không thể tự tạo giao dịch hợp lệ làm hash on-chain khớp với điểm đã sửa [4], [5]. Thứ hai, quản trị ứng dụng có thể sửa `admin_audit_logs` hoặc các bản ghi do dịch vụ ghi vì có quyền ở tầng ứng dụng; nhật ký này vì thế không đủ làm bằng chứng độc lập khi chính người quản lý là đối tượng bị điều tra. Thứ ba, kẻ tấn công bên ngoài không có thông tin đăng nhập hay quyền DB, nên chỉ có thể thử lợi dụng API; lớp JWT/RBAC và việc chỉ công bố hash giúp hạn chế dữ liệu bị lộ.
+
+Câu hỏi đặt ra là vì sao không dùng chỉ audit log có chữ ký số. Chữ ký số chứng minh bản ghi không đổi sau khi ký, nhưng vẫn do một khóa và một bên quản lý; nếu DBA hoặc quản trị hệ thống bị mất niềm tin, trường, khoa, thanh tra và thí sinh vẫn phải cùng tin vào một thực thể ký. Sổ phân tán cho phép các bên đối chiếu độc lập trạng thái giao dịch thông qua TxHash mà không cần tin vào bản sao log của nhà trường [4]. Thiết kế IOES vì thế dùng hai lớp hash: SHA-256 off-chain để phát hiện sửa DB và keccak256 on-chain để đối soát giá trị đã neo. Cách tiếp cận này phù hợp với mục tiêu tạo bằng chứng đa bên, không phải thay thế hoàn toàn kiểm toán nội bộ.
+
+Giới hạn hiện tại cần được nêu rõ: hợp đồng chỉ chạy trên Ganache cục bộ, nơi một thực thể duy nhất vận hành các node và khóa thử nghiệm. Do đó tính độc lập của nhiều bên chưa được thiết lập trong thực nghiệm, không có đối chiếu giữa các node độc lập và không đo chi phí gas trên mạng thật. Kết quả hiện tại chứng minh luồng ghi/đối soát hoạt động, chưa chứng minh mức tin cậy của triển khai liên tổ chức.
+
+### 2.3.3. Thiết kế luồng nghiệp vụ trọng tâm
 
 **Luồng nộp bài và đối soát blockchain.** Sau khi Thí sinh nộp bài, dịch vụ lưu `answers` và cập nhật `quiz_submissions.score`. `BlockchainService` tính SHA-256 ngoài chuỗi từ bảy trường dữ liệu, gọi lần lượt `startExamSession`, `recordCheatingViolation` và `completeExamSession`, rồi lưu TxHash cùng hai giá trị hash vào `exam_blockchain_records`. Khi đối soát, hệ thống kiểm tra giao dịch đã xác nhận, hash on-chain khớp hash tính lại và hash off-chain khớp bản ghi; cả ba lớp đạt thì `verified=true`.
 
 [CHÈN HÌNH 2.3: Luồng nộp bài và đối soát blockchain — File: images/2_3.png]
 
-**Luồng AI proctoring và chụp màn hình 5 giây.** `screenShareManager.start()` gọi `getDisplayMedia({video:{displaySurface:'monitor'}, audio:false})` và từ chối nếu bề mặt không phải toàn màn hình. Khung hình được vẽ lên canvas, nén thành JPEG 1280×720 với chất lượng 0,55, rồi gửi lên API lưu vào `media_captures`. Bộ đếm đặt chụp định kỳ mỗi 5 giây và chụp ngay khi đổi tab, mất focus hoặc track kết thúc. Frame webcam đi qua YOLO, classifier, MediaPipe/`solvePnP` và `TemporalDebouncer`; chỉ sự kiện vượt ngưỡng mới ghi vào `proctoring_events`. Khi track màn hình kết thúc, hệ thống phát `SCREEN_SHARE_STOPPED` để hiển thị banner ở giao diện Thí sinh và báo cho Giám thị.
+**Luồng AI proctoring và chụp màn hình 5 giây.** `screenShareManager.start()` gọi `getDisplayMedia({video:{displaySurface:'monitor'}, audio:false})` và từ chối nếu bề mặt không phải toàn màn hình. Khung hình được vẽ lên canvas, nén thành JPEG 1280×720 với chất lượng 0,55, rồi gửi lên API lưu vào `media_captures`. Bộ đếm đặt chụp định kỳ mỗi 5 giây và chụp ngay khi đổi tab, mất focus hoặc track kết thúc. Frame webcam đi qua YOLO [6], [7], classifier [8], MediaPipe [9]/`solvePnP` [10] và `TemporalDebouncer`; chỉ sự kiện vượt ngưỡng mới ghi vào `proctoring_events`. Khi track màn hình kết thúc, hệ thống phát `SCREEN_SHARE_STOPPED` để hiển thị banner ở giao diện Thí sinh và báo cho Giám thị.
 
 [CHÈN HÌNH 2.4: Luồng AI proctoring và chụp màn hình mỗi 5 giây — File: images/2_4.png]
 
-### 2.3.3. Thiết kế triển khai Docker Profiles và giới hạn tài nguyên
+### 2.3.4. Thiết kế triển khai Docker Profiles và giới hạn tài nguyên
 
 Tệp `Code-spark/docker-compose.profiles.yml` bổ sung bốn profile cho stack gốc. Profile `infra` khởi động PostgreSQL, Redis, Kafka, Ganache, MongoDB, Eureka, Prometheus và Grafana với giới hạn chính là PostgreSQL 1 GB, Kafka 768 MB, MongoDB 640 MB, Ganache 512 MB, Redis 256 MB và Prometheus 384 MB. Profile `core` chứa gateway và các dịch vụ Java/Node chính, mỗi dịch vụ Java giới hạn 512 MB với `-Xmx384m`, dịch vụ Node 384 MB. Profile `ai-cpu` giới hạn dịch vụ AI 512 MB với `PROCTORING_DEVICE=cpu`; profile `ai-gpu` cấp 1 GB và một GPU CUDA 12.4. Hai profile AI không được bật đồng thời. Cấu hình này phù hợp máy 8–16 GB RAM và phản ánh nguyên tắc chạy tuần tự các tác vụ nặng đã áp dụng trong thực nghiệm.
 
@@ -152,7 +160,7 @@ Thiết kế này mang lại hai lợi ích. Thứ nhất, cùng một đề g�
 
 ### 2.4.3. Pipeline Head Pose 3D và Ability-Conditioned Wrong-Answer Z-score
 
-Hình 2.7 tổng hợp hai pipeline. Pipeline đầu tiên bắt đầu từ landmark MediaPipe FaceMesh, đưa sáu điểm vào `solvePnP`, so sánh góc với cấu hình ngưỡng tài liệu là yaw 30°/pitch 25°/roll 25°, lọc bằng `TemporalDebouncer` rồi mới ghi `proctoring_events`; mã nguồn hiện tại đặt giá trị mặc định yaw 25° và pitch 20°, có thể ghi đè bằng biến môi trường. Pipeline thứ hai lấy `quiz_submissions` và `answers`, ước lượng năng lực từ tỷ lệ đúng, tính Z-score trong đánh giá ngoại tuyến và trả API `answer-overlap` với `suspicionScore` được tính từ tỷ lệ phần trăm đáp án sai trùng nhau.
+Hình 2.7 tổng hợp hai pipeline. Pipeline đầu tiên bắt đầu từ landmark MediaPipe FaceMesh [9], đưa sáu điểm vào `solvePnP` [10], so sánh góc với cấu hình ngưỡng tài liệu là yaw 30°/pitch 25°/roll 25°, lọc bằng `TemporalDebouncer` rồi mới ghi `proctoring_events`; mã nguồn hiện tại đặt giá trị mặc định yaw 25° và pitch 20°, có thể ghi đè bằng biến môi trường. Pipeline thứ hai lấy `quiz_submissions` và `answers`, ước lượng năng lực từ tỷ lệ đúng, tính Z-score trong đánh giá ngoại tuyến và trả API `answer-overlap` với `suspicionScore` được tính từ tỷ lệ phần trăm đáp án sai trùng nhau.
 
 [CHÈN HÌNH 2.7: Pipeline Head Pose 3D và phát hiện thông đồng — File: images/2_7.png]
 
@@ -160,4 +168,4 @@ Hai pipeline dùng chung một nguyên tắc: không kết luận gian lận t�
 
 ## 2.5. Kết luận chương 2
 
-Chương 2 đã chuyển các vấn đề ở Chương 1 thành yêu cầu và thiết kế cụ thể. Bốn tác nhân được giữ nguyên trong 13 user stories, 15 yêu cầu chức năng và ma trận RBAC 56 ô. Kiến trúc microservices, luồng nộp bài/blockchain, luồng giám sát 5 giây, bốn Docker profiles, schema 38 bảng cùng các chỉ mục và ba thuật toán lõi được mô tả ở mức đủ để triển khai và kiểm chứng. Chương 3 sẽ kiểm tra các thiết kế này bằng dữ liệu thật, kết quả huấn luyện, kiểm thử phần mềm và đo hiệu năng.
+Chương 2 đã chuyển các vấn đề ở Chương 1 thành yêu cầu và thiết kế cụ thể. Bốn tác nhân được giữ nguyên trong 13 user stories, 15 yêu cầu chức năng và ma trận RBAC 56 ô. Kiến trúc microservices, luồng nộp bài/blockchain, luồng giám sát 5 giây, bốn Docker profiles, schema 38 bảng cùng các chỉ mục và ba thuật toán lõi [1], [2], [9], [10], [16] được mô tả ở mức đủ để triển khai và kiểm chứng. Chương 3 sẽ kiểm tra các thiết kế này bằng dữ liệu thật, kết quả huấn luyện, kiểm thử phần mềm và đo hiệu năng.

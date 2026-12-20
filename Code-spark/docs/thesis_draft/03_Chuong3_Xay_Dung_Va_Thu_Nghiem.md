@@ -4,7 +4,7 @@
 
 ### 3.1.1. Cấu hình phần cứng, phần mềm và khả năng tái tạo
 
-Thực nghiệm chạy trên máy Linux x86_64 với 12 luồng CPU, RAM 14 GB và card NVIDIA GeForce GTX 1650 4 GB. Môi trường Python dùng Python 3.11.16 với torch 2.15.0+cu132, torchvision 0.29.2+cu132, Ultralytics 8.4.218, MediaPipe 0.10.21, OpenCV 4.11.0, scikit-learn 1.9.1 và NumPy 1.26.4. Gói protobuf được cố định ở phiên bản 4.25.8 để MediaPipe vận hành ổn định; LightGBM không được cài, nên thí nghiệm eye tracking dùng `HistGradientBoostingClassifier` như phương án thay thế được phép. Do giới hạn RAM khả dụng khoảng 1,9 GB trong lúc huấn luyện, các tác vụ nặng được chạy tuần tự, không chạy đồng thời với Playwright hay kiểm thử tải.
+Thực nghiệm chạy trên máy Linux x86_64 với 12 luồng CPU, RAM 14 GB và card NVIDIA GeForce GTX 1650 4 GB. Môi trường Python dùng Python 3.11.16 với torch 2.15.0+cu132, torchvision 0.29.2+cu132, Ultralytics 8.4.218 [7], MediaPipe 0.10.21 [9], OpenCV 4.11.0, scikit-learn 1.9.1 và NumPy 1.26.4. Gói protobuf được cố định ở phiên bản 4.25.8 để MediaPipe vận hành ổn định; LightGBM không được cài, nên thí nghiệm eye tracking dùng `HistGradientBoostingClassifier` như phương án thay thế được phép. Do giới hạn RAM khả dụng khoảng 1,9 GB trong lúc huấn luyện, các tác vụ nặng được chạy tuần tự, không chạy đồng thời với Playwright hay kiểm thử tải.
 
 Seed 42 được dùng thống nhất cho chia tập, augmentation, huấn luyện, bootstrap và phân cụm đồ thị. Cấu hình này giúp tái tạo số liệu bằng các script trong `Code-spark/scripts/phase5/`. Trọng số mô hình không được commit; bản thảo chỉ ghi nhận kết quả, đường dẫn tái tạo và checksum trong artifact gốc.
 
@@ -43,7 +43,7 @@ Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp l�
 
 ### 3.2.3. Kết quả huấn luyện và đánh giá
 
-**YOLOv8n.** Mô hình huấn luyện 50 epoch, batch 8, kích thước 640, patience 15 và CUDA. Kết quả cuối đạt mAP@50 = 0,2929, mAP@50-95 = 0,1165, Precision 0,4123 và Recall 0,2040. F1 theo lớp là leaning to copy 0,6509, using mobile 0,4405, còn looking around và sharing answers bằng 0 do gần như không có mẫu dương. Độ trễ đo được là 20,09 ms/frame trên GPU và 55,2 ms/frame trên CPU. Con số mAP thấp phản ánh giới hạn dữ liệu sau khi loại trùng, không phải lỗi runtime.
+**YOLOv8n — tín hiệu phụ trợ.** Mô hình huấn luyện 50 epoch, batch 8, kích thước 640, patience 15 và CUDA. Kết quả cuối đạt mAP@50 = 0,2929, mAP@50-95 = 0,1165, Precision 0,4123 và Recall 0,2040. F1 theo lớp là leaning to copy 0,6509, using mobile 0,4405, còn looking around và sharing answers bằng 0 do gần như không có mẫu dương. Độ trễ đo được là 20,09 ms/frame trên GPU và 55,2 ms/frame trên CPU. Con số mAP thấp phản ánh giới hạn dữ liệu sau khi loại trùng, không phải lỗi runtime; YOLOv8n được dùng như một tín hiệu phụ trợ, không phải căn cứ độc lập để kết luận vi phạm.
 
 [CHÈN HÌNH 3.2: Đường cong loss và mAP của YOLOv8n trong 50 epoch — File: images/3_2.png]
 
@@ -64,7 +64,7 @@ Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp l�
 
 [CHÈN HÌNH 3.5: MAE và tỷ lệ phát hiện mặt theo dải góc trên HPE-360 — File: images/3_5.png]
 
-**Eye tracking theo GroupKFold.** HistGradientBoosting đạt ROC-AUC 0,5811 ± 0,0341, cao hơn baseline đặc trưng đơn giản 0,5182 nhưng vẫn khiêm tốn. Logistic Regression gần như không phân loại được (AUC 0,4989), trong khi Random Forest đạt 0,5672. Điểm số này ủng hộ quyết định dùng gaze như một tín hiệu bổ trợ, không phải căn cứ duy nhất để kết luận gian lận.
+**Eye tracking theo GroupKFold — thực nghiệm đối chứng.** Thuật toán tương đương LightGBM [18] là `HistGradientBoostingClassifier` trong scikit-learn [17], đạt ROC-AUC 0,5811 ± 0,0341, cao hơn baseline đặc trưng đơn giản 0,5182 nhưng vẫn khiêm tốn. Logistic Regression gần như không phân loại được (AUC 0,4989), trong khi Random Forest đạt 0,5672. Dữ liệu gaze được thu với thiết bị Tobii trong phòng lab, khác với webcam phổ thông dùng trong IOES; sự khác biệt thiết bị và điều kiện thu là một giải thích có căn cứ cho kết quả thấp, dù chưa được đo trực tiếp. Vì vậy gaze được định vị là tín hiệu phụ trợ/thực nghiệm đối chứng, không phải căn cứ duy nhất để kết luận gian lận.
 
 [CHÈN HÌNH 3.6: ROC năm fold GroupKFold và độ quan trọng đặc trưng eye tracking — File: images/3_6.png]
 
@@ -72,7 +72,11 @@ Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp l�
 
 [CHÈN HÌNH 3.7: Ablation TemporalDebouncer trước và sau lọc thời gian — File: images/3_7.png]
 
-**Collusion Detection và Cheating Networks.** Trên 600 thí sinh × 60 câu với 12 cặp có nhãn, Ability-Conditioned Wrong-Answer Z-score đạt ROC-AUC 0,9909 với CI 95% [0,9225–1,0000], cao hơn Exact-Match 0,9816, Jaccard 0,9817 và Cosine 0,9791. Trên cùng đánh giá bootstrap đầy đủ, P@12 của Z-score là 0,1667 so với 0,0833 của Exact-Match; riêng benchmark rút gọn ghi nhận P@12 = 0,75 (9/12 cặp) cho Z-score so với 0,083 (1/12 cặp) cho Exact-Match. Hai kết quả thuộc hai cấu hình chấm điểm khác nhau và không được trộn trong cùng một bảng. Các file JSON và báo cáo phân tích mạng lưới đồng thuận ở mức modularity 0,7667 cho 200 node và 102 cạnh; một số bảng tổng hợp ghi 0,7628 theo lượt lấy mẫu bootstrap khác, được giữ lại ở đây như một sai biệt phương pháp đã biết. Cả hai giá trị đều cho thấy cấu trúc cộng đồng rõ rệt.
+**Collusion Detection và Cheating Networks.** Bộ `mcq_collusion` gồm 600 thí sinh × 60 câu hỏi với 12 cặp gian lận được cấy sẵn, tức là dữ liệu mô phỏng có nhãn do thiết kế, không phải mẫu kỳ thi thực tế ngẫu nhiên. Vì vậy ROC-AUC 0,9909 chứng minh thuật toán hoạt động đúng trong điều kiện kiểm soát, chưa đủ để khái quát hóa cho mọi kỳ thi thật.
+
+Cần phân biệt hai bộ số Precision@12. Đánh giá bootstrap đầy đủ chấm 179.700 cặp và lấy 1.000 mẫu bootstrap 2.000 cặp cho kết quả P@12 = 0,1667; benchmark rút gọn dùng tập nhỏ hơn và trả về đúng 12 cặp cho kết quả P@12 = 0,75 (9/12). Hai con số đến từ hai cấu hình lấy mẫu và hai định nghĩa tập truy xuất khác nhau, không được gộp chung. Bản thảo chọn bộ bootstrap đầy đủ làm kết quả chính vì nó dùng toàn ma trận đáp án và có khoảng tin cậy; P@12 = 0,75 chỉ được giữ lại để đối chiếu với artifact benchmark rút gọn.
+
+Trên bộ dữ liệu có nhãn, Ability-Conditioned Wrong-Answer Z-score [16] đạt ROC-AUC 0,9909 với CI 95% [0,9225–1,0000], cao hơn Exact-Match 0,9816, Jaccard 0,9817 và Cosine 0,9791. P@12 của Z-score trong đánh giá bootstrap đầy đủ là 0,1667 so với 0,0833 của Exact-Match. Bổ sung phân tích mạng lưới bằng Louvain [2] và PageRank [3] cho thấy modularity 0,7667 cho 200 node và 102 cạnh; một số bảng tổng hợp ghi 0,7628 theo lượt lấy mẫu bootstrap khác, được giữ lại như một sai biệt phương pháp đã biết. Cả hai giá trị đều cho thấy cấu trúc cộng đồng rõ rệt.
 
 [CHÈN HÌNH 3.8: So sánh bốn phương pháp collusion và khoảng tin cậy bootstrap — File: images/3_8.png]
 
@@ -114,15 +118,26 @@ Spike tăng đột ngột từ 5 lên 80 VU rồi trở lại 5 VU. P95 trước
 
 [CHÈN HÌNH 3.11: Hành vi hồi phục sau spike 5→80→5 VU — File: images/3_11.png]
 
-Soak chạy 30 VU trong 300 giây. `exams` và `login` giữ 0% lỗi với P95 lần lượt 77,42 ms và 323,15 ms, RPS ổn định ở 30. Ngược lại, `answer_overlap` có P95 khoảng 15.030 ms và toàn bộ 600 mẫu bị timeout, không phải chỉ các mẫu cuối. Đây là dấu hiệu latency drift hoặc căng thẳng connection-pool trong analytics-service khi chịu tải liên tục, không phải bằng chứng rò rỉ bộ nhớ ở gateway hay identity. RAM host giảm còn khoảng 1,0–1,4 GB available ở 100 VU nhưng hồi phục sau mỗi phase và không xảy ra OOM. Hướng xử lý đã xác định là cache kết quả `answer-overlap`, chuyển sang tác vụ bất đồng bộ và chạy lại soak để chứng minh drift biến mất. Phase 9 đã cài cache in-memory TTL 60 giây với tối đa 64 key cho endpoint này; Soak sau tối ưu ghi nhận `answer_overlap` 0% timeout, P50 21,34 ms, P95 48,19 ms, P99 69,29 ms và 30 RPS. Logic `suspicionScore` và phân quyền không thay đổi.
+Soak chạy 30 VU trong 300 giây. Ở lần đo trước tối ưu, `exams` và `login` giữ 0% lỗi với P95 lần lượt 77,42 ms và 323,15 ms, RPS ổn định ở 30. Ngược lại, `answer_overlap` có P95 15.030,11 ms và toàn bộ 600 mẫu bị timeout, không phải chỉ các mẫu cuối. Đây là dấu hiệu latency drift hoặc căng thẳng connection-pool trong analytics-service khi chịu tải liên tục, không phải bằng chứng rò rỉ bộ nhớ ở gateway hay identity. RAM host giảm còn khoảng 1,0–1,4 GB available ở 100 VU nhưng hồi phục sau mỗi phase và không xảy ra OOM.
+
+Phase 9 cài bộ nhớ đệm trong bộ nhớ với TTL 60 giây và tối đa 64 khóa cho `GET /analytics/answer-overlap`; khóa gồm `examId`, `minShared` và `limit`, header `X-Cache` xác nhận MISS ở lần đầu và HIT ở các lần sau. Soak 30 VU × 300 giây được chạy lại và kết quả được tóm tắt trong bảng 3.5.
+
+**Bảng 3.5. Soak 30 VU × 5 phút trước và sau tối ưu cache `answer-overlap`**
+
+| Trạng thái | Error rate | P50 | P95 | P99 | RPS |
+|---|---:|---:|---:|---:|---:|
+| Trước cache (Phase 7) | 100% | 15.020,16 ms | 15.030,11 ms | 15.037,60 ms | 30 |
+| Sau cache TTL 60s (Phase 9) | 0% | 21,34 ms | 48,19 ms | 69,29 ms | 30 |
+
+Sau tối ưu, `answer_overlap` không còn mẫu timeout; P95 giảm từ 15.030,11 ms xuống 48,19 ms và thông lượng vẫn giữ 30 RPS. Logic `suspicionScore`, RBAC và định dạng phản hồi không thay đổi. Giới hạn của cache là phạm vi một node: hành vi của bộ nhớ đệm phân tán khi nhiều node analytics chạy phía sau cân bằng tải chưa được thử nghiệm.
 
 [CHÈN HÌNH 3.12: Soak 30 VU trong 5 phút và tài nguyên Docker — File: images/3_12.png]
 
 ### 3.3.4. Tổng hợp sáu lỗi tiêu biểu đã phát hiện và khắc phục
 
-Bảng 3.4 tổng hợp sáu lỗi có ID rõ ràng trong nhật ký Phase 6. Tất cả đã chuyển sang trạng thái Fixed và được xác minh bằng ca hồi quy tương ứng; log trước/sau được lưu trong `09_Bug_Log_and_Improvements/`.
+Bảng 3.6 tổng hợp sáu lỗi có ID rõ ràng trong nhật ký Phase 6. Tất cả đã chuyển sang trạng thái Fixed và được xác minh bằng ca hồi quy tương ứng; log trước/sau được lưu trong `09_Bug_Log_and_Improvements/`.
 
-**Bảng 3.4. Sáu lỗi tiêu biểu và hướng khắc phục**
+**Bảng 3.6. Sáu lỗi tiêu biểu và hướng khắc phục**
 
 | ID | Mức | Module | Nguyên nhân gốc | Khắc phục và kiểm chứng |
 |---|---|---|---|---|
@@ -136,6 +151,8 @@ Bảng 3.4 tổng hợp sáu lỗi có ID rõ ràng trong nhật ký Phase 6. T�
 Sáu lỗi cho thấy hai lớp sự cố thường gặp: phân loại lỗi không đúng và quản lý vòng đời tiến trình trong môi trường thử nghiệm. Cả hai đều ảnh hưởng trực tiếp đến độ tin cậy của API, vì đề tài dành một mục riêng để báo cáo thay vì chỉ nêu số ca PASS.
 
 ## 3.4. Giao diện minh họa các chức năng chính
+
+### 3.4.1. Minh họa giao diện theo luồng nghiệp vụ
 
 Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và luồng blockchain thay vì đưa toàn bộ 65 ảnh trong `07_Screenshots/`. Thứ tự hình đi theo chuỗi nghiệp vụ: quản trị, soạn đề, làm bài, giám sát, đối soát.
 
@@ -159,6 +176,22 @@ Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và l
 
 [CHÈN HÌNH 3.22: Bảng điều khiển đối soát blockchain và tamper-proof — File: images/3_22.png]
 
+### 3.4.2. Khung đánh giá thử nghiệm người dùng (Mini Pilot 3–5 thí sinh)
+
+Khung dưới đây dùng để ghi nhận thực nghiệm người dùng thật, sẽ điền sau khi hoàn tất buổi thi thử 10 phút/người với 3–5 thí sinh. Đây là mẫu thu thập, không phải kết quả đã đo; các ô giá trị được để trống có chủ đích.
+
+**Bảng 3.7. Mẫu ghi nhận Mini Pilot 3–5 thí sinh**
+
+| Thí sinh | Cảnh báo thật | Cảnh báo giả | Thời gian hoàn thành | SUS ngắn (1–5) | Nhận xét giao diện |
+|---|---:|---:|---:|---:|---|
+| P1 | | | | | |
+| P2 | | | | | |
+| P3 | | | | | |
+| P4 | | | | | |
+| P5 | | | | | |
+
+Cách ghi: “cảnh báo thật” và “cảnh báo giả” được đối chiếu với video phiên thi sau khi có xác nhận của Giám thị; thời gian hoàn thành tính từ lúc bắt đầu làm bài đến lúc nộp; SUS ngắn là điểm hài lòng trung bình trên thang 1–5 cho các phát biểu về độ dễ sử dụng và độ rõ của banner cảnh báo. Nhận xét giao diện ghi lại khó khăn khi pre-check camera/chia sẻ màn hình, khả năng đọc banner và ý kiến về luồng đối soát kết quả. Khung này bổ sung cho các chỉ số kỹ thuật ở Chương 3, không thay thế kiểm thử 474 ca.
+
 ## 3.5. Kết luận chương 3
 
-Chương 3 đã kiểm chứng các thiết kế ở Chương 2 bằng thực nghiệm. Việc tích hợp backend, frontend, AI và blockchain chạy được trên môi trường đã nêu; quy trình dữ liệu có loại trùng và chống rò rỉ; 474/474 ca kiểm thử đạt; JWT, RBAC và tamper-proof hoạt động đúng; Step và Spike cho thấy khả năng chịu tải và hồi phục, trong khi Soak chỉ ra điểm nghẽn cụ thể của analytics-service. Bên cạnh kết quả mạnh ở ResNet18, debounce và collusion, chương đã ghi nhận trung thực bốn giới hạn đo được. Chương 4 sẽ tổng hợp những kết quả này thành đóng góp của đề tài, đồng thời biến các hạn chế thành hướng phát triển có căn cứ.
+Chương 3 đã kiểm chứng các thiết kế ở Chương 2 bằng thực nghiệm. Bên cạnh các chỉ số tích cực, kết quả Soak trước/sau cache cho thấy việc đo lại sau tối ưu là cần thiết: P95 của `answer_overlap` giảm từ 15.030,11 ms xuống 48,19 ms và error rate từ 100% xuống 0% mà thông lượng vẫn giữ 30 RPS. Việc tích hợp backend, frontend, AI và blockchain chạy được trên môi trường đã nêu; quy trình dữ liệu có loại trùng và chống rò rỉ; 474/474 ca kiểm thử đạt; JWT, RBAC và tamper-proof hoạt động đúng; Step và Spike cho thấy khả năng chịu tải và hồi phục, trong khi Soak xác định điểm nghẽn cụ thể của analytics-service đã được khắc phục bằng cache TTL 60 giây ở Phase 9. Bên cạnh kết quả mạnh ở ResNet18, debounce và collusion, chương đã ghi nhận trung thực bốn giới hạn đo được. Chương 4 sẽ tổng hợp những kết quả này thành đóng góp của đề tài, đồng thời biến các hạn chế thành hướng phát triển có căn cứ.
