@@ -1,6 +1,6 @@
 # README — Bản thảo Đồ án Tốt nghiệp IOES
 
-Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `ioes-online-exam-platform` tại baseline `6b7aa2c` (tag `v1.0-freeze`). Bản thảo gồm đúng bốn chương, một phần mở đầu và một tệp đối chiếu. Nội dung được chọn lọc từ `Code-spark/docs/report_pack/`; log thô, 474 dòng case-level và lịch sử debug không sao chép vào thân bản thảo.
+Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `ioes-online-exam-platform` tại baseline `07522b9` (tag `v1.1-final`). Bản thảo gồm đúng bốn chương, một phần mở đầu và một tệp đối chiếu. Nội dung được chọn lọc từ `Code-spark/docs/report_pack/`; log thô, 474 dòng case-level và lịch sử debug không sao chép vào thân bản thảo.
 
 ## 1. Danh sách tệp
 

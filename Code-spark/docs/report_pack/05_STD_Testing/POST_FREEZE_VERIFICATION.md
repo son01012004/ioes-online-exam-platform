@@ -1,7 +1,7 @@
 # Post-Freeze Verification — baseline `v1.1-final` (sau `v1.0-freeze` `6b7aa2c`)
 
 - Thời điểm kiểm chứng v1.0-freeze: `2026-12-20 16:52–17:03 UTC+7`; thời điểm kiểm chứng bản Docker v1.1-docker: `2026-12-21 00:37–01:11 UTC+7`; thời điểm kiểm chứng baseline `v1.1-final`: `2026-12-21 06:16 UTC+7`.
-- Tag `v1.0-freeze` vẫn trỏ tới `6b7aa2c4feec099fac1db3e034c2e704eb448ef7` và không bị ghi đè. Baseline cuối là commit hiện tại `75500ff` với tag `v1.1-final`; commit `32b8f4e` trước đó mang tag `v1.1-docker`.
+- Tag `v1.0-freeze` vẫn trỏ tới `6b7aa2c4feec099fac1db3e034c2e704eb448ef7` và không bị ghi đè. Baseline cuối là commit `07522b9` với tag `v1.1-final`; commit `32b8f4e` trước đó mang tag `v1.1-docker`. Các commit tài liệu sau `07522b9` chỉ đồng bộ số liệu/hash, không thay đổi code hay Dockerfile.
 - Phạm vi code: `v1.1-final` dùng lại trạng thái mã nguồn đã commit/tag `v1.1-docker` (`32b8f4e`), gồm Redis cache cho `answer-overlap` và các Dockerfile/image đã cập nhật. Không sửa thêm code ứng dụng hay Dockerfile trong bước đồng bộ tài liệu cuối.
 
 ## Kết quả kiểm thử (chạy tuần tự, không song song)
@@ -27,7 +27,7 @@ Chạy tuần tự trên trạng thái commit hiện tại, không build song so
 | E2E smoke regression | `bash scripts/smoke-regression.sh` | `2026-12-21T06:16~06:17+07:00` | **26 PASS / 0 FAIL**, exit 0 |
 | E2E verify-fixes | `bash scripts/verify-fixes.sh` | `2026-12-21T06:16~06:17+07:00` | **18 PASS / 0 FAIL**, exit 0 |
 
-Bộ **244 ca tự động** (`148 pytest` + `96 vitest`) và tổng **288 ca** (`244` cộng `18 verify-fixes` + `26 smoke`) trong bảng trên là kết quả chạy từ lần `v1.0-freeze` (`6b7aa2c`) ngày 20/12/2026; không chạy lại trong đợt `v1.1-final` này. Ba suite nêu ở bảng ngay trên được chạy lại thật trên commit `32b8f4e`; commit `75500ff` sau đó chỉ ghi nhận kết quả và tài liệu, không thay đổi code/Dockerfile.
+Bộ **244 ca tự động** (`148 pytest` + `96 vitest`) và tổng **288 ca** (`244` cộng `18 verify-fixes` + `26 smoke`) trong bảng trên là kết quả chạy từ lần `v1.0-freeze` (`6b7aa2c`) ngày 20/12/2026; không chạy lại trong đợt `v1.1-final` này. Ba suite nêu ở bảng ngay trên được chạy lại thật trên commit `32b8f4e`; các commit tài liệu sau đó chỉ ghi nhận kết quả và đồng bộ baseline, không thay đổi code/Dockerfile.
 
 ## Bản kiểm chứng Docker `v1.1-docker` (đã commit và gắn tag)
 

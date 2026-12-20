@@ -129,9 +129,9 @@ Phase 9 cài bộ nhớ đệm trong bộ nhớ với TTL 60 giây và tối đa
 | Trạng thái | Error rate | P50 | P95 | P99 | RPS |
 |---|---:|---:|---:|---:|---:|
 | Trước cache (Phase 7) | 100% | 15.020,16 ms | 15.030,11 ms | 15.037,60 ms | 30 |
-| Sau cache TTL 60s (Phase 9) | 0% | 21,34 ms | 48,19 ms | 69,29 ms | 30 |
+| Sau cache TTL 60s (Phase 9, trước khi bổ sung tầng Redis) | 0% | 21,34 ms | 48,19 ms | 69,29 ms | 30 |
 
-Sau tối ưu, `answer_overlap` không còn mẫu timeout; P95 giảm từ 15.030,11 ms xuống 48,19 ms và thông lượng vẫn giữ 30 RPS. Logic `suspicionScore`, RBAC và định dạng phản hồi không thay đổi. Redis tầng trước đã giúp dùng chung cache trong một node Redis cục bộ và có fallback an toàn khi Redis tắt, nhưng hành vi của bộ nhớ đệm phân tán khi nhiều node analytics chạy phía sau cân bằng tải, cũng như chiến lược invalidation tập trung, vẫn chưa được thử nghiệm.
+Sau tối ưu, `answer_overlap` không còn mẫu timeout; P95 giảm từ 15.030,11 ms xuống 48,19 ms (trước khi bổ sung tầng Redis) và thông lượng vẫn giữ 30 RPS. Logic `suspicionScore`, RBAC và định dạng phản hồi không thay đổi. Redis tầng trước đã giúp dùng chung cache trong một node Redis cục bộ và có fallback an toàn khi Redis tắt, nhưng hành vi của bộ nhớ đệm phân tán khi nhiều node analytics chạy phía sau cân bằng tải, cũng như chiến lược invalidation tập trung, vẫn chưa được thử nghiệm.
 
 [CHÈN HÌNH 3.12: Soak 30 VU trong 5 phút và tài nguyên Docker — File: images/3_12.png]
 
