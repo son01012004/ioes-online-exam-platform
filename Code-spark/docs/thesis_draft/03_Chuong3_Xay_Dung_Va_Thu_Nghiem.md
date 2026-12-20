@@ -28,7 +28,7 @@ Sáu bộ dữ liệu có tổng quy mô 143.691 tệp và 2.461,18 MB (~2,46 GB
 | `eye_tracking_exam` | 150 CSV / 430,66 MB | Phân loại cheating/non-cheating từ 18 đặc trưng gaze; 145 tệp hợp lệ |
 | `exam_cheating_dataset` | 2.058 tệp / 57,83 MB | Huấn luyện bộ phân loại hành vi năm lớp |
 | `yolo_exam_cheating` | 1.314 tệp / 26,55 MB | Huấn luyện YOLOv8n bốn lớp hành vi thi |
-| `mcq_collusion` | 3 CSV / 0,07 MB | 600 thí sinh × 60 câu, 12 cặp gian lận có nhãn |
+| `mcq_collusion` | 3 CSV / 0,07 MB | 600 Thí sinh × 60 câu, 12 cặp gian lận có nhãn |
 | `cheating_networks` | 10 tệp / 1,38 MB | 200 node và các cạnh quan hệ gian lận cho phân tích mạng lưới |
 
 [CHÈN HÌNH 3.1: Phân bố số tệp và dung lượng của sáu bộ dataset — File: images/3_1.png]
@@ -39,7 +39,7 @@ Sáu bộ dữ liệu có tổng quy mô 143.691 tệp và 2.461,18 MB (~2,46 GB
 
 Quy trình dùng chung gồm nguồn dữ liệu, chuẩn hóa cấu trúc, làm sạch và loại trùng MD5, chia tập có kiểm soát, augmentation có điều kiện, huấn luyện rồi nạp trọng số vào IOES. Với YOLO, 656 ảnh thô còn 69 ảnh duy nhất sau khi loại 586 ảnh trùng MD5, một ảnh thiếu nhãn và hai nhãn mồ côi; tập cuối gồm 56 ảnh huấn luyện và 13 ảnh kiểm tra theo stratified 80/20. Với bộ phân loại hành vi, 1.562 ảnh có nhãn bị loại 11 ảnh trùng, sau đó chia stratified 80/10/10 thành 1.239/154/158 ảnh; 496 ảnh test không nhãn chỉ được báo cáo số lượng và không dùng để tính metric.
 
-Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp lệ, tạo 14.349 cửa sổ 45 dòng với 18 đặc trưng. Dữ liệu được chia bằng `GroupKFold(5)` theo tên tệp/thí sinh, không chia ngẫu nhiên theo dòng; nhờ đó cùng một thí sinh không xuất hiện đồng thời ở tập huấn luyện và kiểm tra. Đối với collusion, 179.700 cặp được chấm điểm và khoảng tin cậy 95% được ước lượng bằng 1.000 lần bootstrap, mỗi lần 2.000 cặp. Augmentation bị tắt cho YOLO vì tập sau dedup quá nhỏ; bộ phân loại dùng resize 224×224, chuẩn hóa ImageNet và biến đổi nhẹ.
+Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp lệ, tạo 14.349 cửa sổ 45 dòng với 18 đặc trưng. Dữ liệu được chia bằng `GroupKFold(5)` theo tên tệp/Thí sinh, không chia ngẫu nhiên theo dòng; nhờ đó cùng một Thí sinh không xuất hiện đồng thời ở tập huấn luyện và kiểm tra. Đối với collusion, 179.700 cặp được chấm điểm và khoảng tin cậy 95% được ước lượng bằng 1.000 lần bootstrap, mỗi lần 2.000 cặp. Augmentation bị tắt cho YOLO vì tập sau dedup quá nhỏ; bộ phân loại dùng resize 224×224, chuẩn hóa ImageNet và biến đổi nhẹ.
 
 ### 3.2.3. Kết quả huấn luyện và đánh giá
 
@@ -49,7 +49,7 @@ Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp l�
 
 [CHÈN HÌNH 3.3: Ma trận nhầm lẫn và đường cong Precision–Recall của YOLOv8n — File: images/3_3.png]
 
-**ResNet18 và MobileNetV3-Small.** Bảng 3.2 so sánh hai backbone trên cùng tập kiểm tra 158 ảnh. ResNet18 đạt macro-F1 0,8818 và accuracy 0,9747, cao hơn MobileNetV3-Small nhưng độ trễ CPU lớn hơn đáng kể. Đây là đánh đổi giữa chất lượng và tốc độ trong pipeline realtime.
+**ResNet18 và MobileNetV3-Small.** Bảng 3.2 so sánh hai backbone trên cùng tập kiểm tra 158 ảnh. MobileNetV3-Small [20] được chọn làm phương án nhẹ nhờ kiến trúc tìm kiếm theo phần cứng di động, còn ResNet18 [8] đạt macro-F1 0,8818 và accuracy 0,9747, cao hơn MobileNetV3-Small nhưng độ trễ CPU lớn hơn đáng kể. Đây là đánh đổi giữa chất lượng và tốc độ trong pipeline realtime.
 
 **Bảng 3.2. So sánh bộ phân loại hành vi**
 
@@ -72,9 +72,9 @@ Eye tracking gồm 150 CSV nhưng chỉ 145 tệp có dữ liệu gaze hợp l�
 
 [CHÈN HÌNH 3.7: Ablation TemporalDebouncer trước và sau lọc thời gian — File: images/3_7.png]
 
-**Collusion Detection và Cheating Networks.** Bộ `mcq_collusion` gồm 600 thí sinh × 60 câu hỏi với 12 cặp gian lận được cấy sẵn, tức là dữ liệu mô phỏng có nhãn do thiết kế, không phải mẫu kỳ thi thực tế ngẫu nhiên. Vì vậy ROC-AUC 0,9909 chứng minh thuật toán hoạt động đúng trong điều kiện kiểm soát, chưa đủ để khái quát hóa cho mọi kỳ thi thật.
+**Collusion Detection và Cheating Networks.** Bộ `mcq_collusion` gồm 600 Thí sinh × 60 câu hỏi với 12 cặp gian lận được cấy sẵn, tức là dữ liệu mô phỏng có nhãn do thiết kế, không phải mẫu kỳ thi thực tế ngẫu nhiên. Vì vậy ROC-AUC 0,9909 chứng minh thuật toán hoạt động đúng trong điều kiện kiểm soát, chưa đủ để khái quát hóa cho mọi kỳ thi thật.
 
-Cần phân biệt hai bộ số Precision@12. Đánh giá bootstrap đầy đủ chấm 179.700 cặp và lấy 1.000 mẫu bootstrap 2.000 cặp cho kết quả P@12 = 0,1667; benchmark rút gọn dùng tập nhỏ hơn và trả về đúng 12 cặp cho kết quả P@12 = 0,75 (9/12). Hai con số đến từ hai cấu hình lấy mẫu và hai định nghĩa tập truy xuất khác nhau, không được gộp chung. Bản thảo chọn bộ bootstrap đầy đủ làm kết quả chính vì nó dùng toàn ma trận đáp án và có khoảng tin cậy; P@12 = 0,75 chỉ được giữ lại để đối chiếu với artifact benchmark rút gọn.
+Cần phân biệt hai bộ số Precision@12. Đánh giá bootstrap đầy đủ chấm 179.700 cặp và lấy 1.000 mẫu bootstrap 2.000 cặp cho kết quả P@12 = 0,1667; benchmark rút gọn dùng tập nhỏ hơn và trả về đúng 12 cặp cho kết quả P@12 = 0,75 (9/12). Hai con số đến từ hai cấu hình lấy mẫu và hai định nghĩa tập truy xuất khác nhau, không được gộp chung. Bản thảo chọn bộ bootstrap đầy đủ làm kết quả chính vì nó dùng toàn ma trận đáp án và có khoảng tin cậy; P@12 = 0,75 chỉ được giữ lại để đối chiếu với artifact benchmark rút gọn. Trên 179.700 cặp chỉ có 12 cặp gian lận thật, tương đương khoảng 0,0067%, nên ngưỡng top-12 là một phép truy xuất cực hẹp. Dù ROC-AUC đạt 0,9909, P@12 = 0,1667 vẫn cao hơn chọn ngẫu nhiên hàng nghìn lần và gấp đôi Exact-Match (0,0833), phản ánh đúng độ khó của bài toán trong bộ dữ liệu có nhãn rất hiếm này.
 
 Trên bộ dữ liệu có nhãn, Ability-Conditioned Wrong-Answer Z-score [16] đạt ROC-AUC 0,9909 với CI 95% [0,9225–1,0000], cao hơn Exact-Match 0,9816, Jaccard 0,9817 và Cosine 0,9791. P@12 của Z-score trong đánh giá bootstrap đầy đủ là 0,1667 so với 0,0833 của Exact-Match. Bổ sung phân tích mạng lưới bằng Louvain [2] và PageRank [3] cho thấy modularity 0,7667 cho 200 node và 102 cạnh; một số bảng tổng hợp ghi 0,7628 theo lượt lấy mẫu bootstrap khác, được giữ lại như một sai biệt phương pháp đã biết. Cả hai giá trị đều cho thấy cấu trúc cộng đồng rõ rệt.
 
@@ -102,7 +102,7 @@ Ngoài ra, smoke regression giữ 26/26 và verify-fixes giữ 18/18 sau các l�
 
 ### 3.3.2. Kiểm thử bảo mật JWT/OWASP và tamper-proof blockchain
 
-Bộ tám ca JWT gốc đều PASS. Các ca J1–J4 chứng minh hệ thống trả 401 cho token thiếu header, sai chữ ký, payload đổi vai trò nhưng không ký lại và thuật toán `alg=none`. J5a và J5b xác nhận Thí sinh không gọi được API analytics và API users, trả 403; J7 là ca đối chứng với token ADMIN hợp lệ trả 200. Bộ mở rộng 43 ca bổ sung SQLi trên login và tìm kiếm, XSS reflected, path traversal qua tham số tệp, IDOR giữa các thí sinh và sáu biến thể JWT, tất cả đều PASS.
+Bộ tám ca JWT gốc đều PASS. Các ca J1–J4 chứng minh hệ thống trả 401 cho token thiếu header, sai chữ ký, payload đổi vai trò nhưng không ký lại và thuật toán `alg=none`. J5a và J5b xác nhận Thí sinh không gọi được API analytics và API users, trả 403; J7 là ca đối chứng với token ADMIN hợp lệ trả 200. Bộ mở rộng 43 ca bổ sung SQLi trên login và tìm kiếm, XSS reflected, path traversal qua tham số tệp, IDOR giữa các Thí sinh và sáu biến thể JWT, tất cả đều PASS. Việc lựa chọn các nhóm ca này bám theo phân loại rủi ro OWASP Top 10 [21] và quy trình kiểm thử web của OWASP Web Security Testing Guide [22].
 
 Kịch bản tamper-proof chuẩn dùng điểm gốc 60, sửa thành 100 rồi khôi phục 60. Ở ba trạng thái, API đối soát trả `verified=true → false → true`: trạng thái giả mạo làm lệch hash keccak on-chain và SHA-256 off-chain. Artifact J6 thực thi chiều ngược 100 → 60 → 100 do submission có sẵn điểm 100; cơ chế phát hiện là như nhau. Thiết kế này bảo đảm thay đổi trực tiếp vào `quiz_submissions.score` không làm bằng chứng blockchain trở nên hợp lệ.
 
@@ -110,7 +110,7 @@ Kịch bản tamper-proof chuẩn dùng điểm gốc 60, sửa thành 100 rồi
 
 Ba kịch bản chạy tuần tự Step → nghỉ 15 giây → Spike → nghỉ 15 giây → Soak 5 phút, không chạy đồng thời cùng Playwright hoặc huấn luyện. Tổng mẫu ghi nhận là 73.188 cho Step, 3.490 cho Spike và 1.770 cho Soak.
 
-Step tăng từ 10 lên 100 VU trên sáu API. P95 tổng tăng từ 83,3 ms ở 10 VU lên 1.170,4 ms ở 100 VU. Ở 10 VU, `answer_overlap` trả 200 với P95 318,92 ms; từ 30 VU trở lên API này bị timeout 15 giây. `login` và `exams` vẫn giữ 0% lỗi. Một số phản hồi 409 của `exam_start` là chặn nghiệp vụ đúng khi thí sinh đã có submission hoạt động; các ca 500 của `submission` trong harness là do seed thiếu trạng thái hợp lệ, đã được xác nhận trả 200 khi seed đúng qua `POST /quizzes/:id/start`, nên không được tính là regression API.
+Step tăng từ 10 lên 100 VU trên sáu API. P95 tổng tăng từ 83,3 ms ở 10 VU lên 1.170,4 ms ở 100 VU. Ở 10 VU, `answer_overlap` trả 200 với P95 318,92 ms; từ 30 VU trở lên API này bị timeout 15 giây. `login` và `exams` vẫn giữ 0% lỗi. Một số phản hồi 409 của `exam_start` là chặn nghiệp vụ đúng khi Thí sinh đã có submission hoạt động; các ca 500 của `submission` trong harness là do seed thiếu trạng thái hợp lệ, đã được xác nhận trả 200 khi seed đúng qua `POST /quizzes/:id/start`, nên không được tính là regression API.
 
 [CHÈN HÌNH 3.10: Step load sáu API theo P95 và RPS — File: images/3_10.png]
 
@@ -176,11 +176,11 @@ Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và l
 
 [CHÈN HÌNH 3.22: Bảng điều khiển đối soát blockchain và tamper-proof — File: images/3_22.png]
 
-### 3.4.2. Khung đánh giá thử nghiệm người dùng (Mini Pilot 3–5 thí sinh)
+### 3.4.2. Khung đánh giá thử nghiệm người dùng (Mini Pilot 3–5 Thí sinh)
 
-Khung dưới đây dùng để ghi nhận thực nghiệm người dùng thật, sẽ điền sau khi hoàn tất buổi thi thử 10 phút/người với 3–5 thí sinh. Đây là mẫu thu thập, không phải kết quả đã đo; các ô giá trị được để trống có chủ đích.
+Khung dưới đây dùng để ghi nhận thực nghiệm người dùng thật, sẽ điền sau khi hoàn tất buổi thi thử 10 phút/người với 3–5 Thí sinh. Đây là mẫu thu thập, không phải kết quả đã đo; các ô giá trị được để trống có chủ đích.
 
-**Bảng 3.7. Mẫu ghi nhận Mini Pilot 3–5 thí sinh**
+**Bảng 3.7. Mẫu ghi nhận Mini Pilot 3–5 Thí sinh**
 
 | Thí sinh | Cảnh báo thật | Cảnh báo giả | Thời gian hoàn thành | SUS ngắn (1–5) | Nhận xét giao diện |
 |---|---:|---:|---:|---:|---|

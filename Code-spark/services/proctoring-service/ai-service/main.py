@@ -69,8 +69,9 @@ _GAZE = THRESHOLDS.get("gaze", {})
 _SEV = THRESHOLDS.get("severity", {})
 _EVENT_TYPES = THRESHOLDS.get("eventTypes", {})
 
-PITCH_DOWN = float(os.getenv("AI_PITCH_DOWN", _DETECT.get("pitchDown", 20.0)))
-YAW_SIDE = float(os.getenv("AI_YAW_SIDE", _DETECT.get("yawSide", 25.0)))
+PITCH_DOWN = float(os.getenv("AI_PITCH_DOWN", _DETECT.get("pitchDown", 25.0)))
+YAW_SIDE = float(os.getenv("AI_YAW_SIDE", _DETECT.get("yawSide", 30.0)))
+ROLL_SIDE = float(os.getenv("AI_ROLL_SIDE", _DETECT.get("rollSide", 25.0)))
 OCCLUSION_DARK = int(os.getenv("AI_OCCLUSION_DARK", _DETECT.get("occlusionDark", 40)))
 OCCLUSION_UNIFORM = int(os.getenv("AI_OCCLUSION_UNIFORM", _DETECT.get("occlusionUniform", 10)))
 YOLO_CONFIDENCE = float(os.getenv("AI_YOLO_CONFIDENCE", _DETECT.get("yoloConfidence", 0.4)))
@@ -336,6 +337,11 @@ def detect_rule(feats, head_angles, gaze=None):
                            "metadata": {"direction": "side",
                                         "yaw": round(float(head_angles["yaw"]), 2),
                                         "threshold": YAW_SIDE}})
+        if abs(head_angles.get("roll", 0.0)) > ROLL_SIDE:
+            events.append({"event_type": "LOOKING_AWAY", "severity": _severity_for("LOOKING_AWAY"),
+                           "metadata": {"direction": "tilt",
+                                        "roll": round(float(head_angles["roll"]), 2),
+                                        "threshold": ROLL_SIDE}})
 
     # Gaze tracking: phat hien liiec mat khoi man hinh chinh
     if ENABLE_GAZE and gaze:
@@ -766,6 +772,7 @@ async def health():
             "detection": {
                 "pitch_down": PITCH_DOWN,
                 "yaw_side": YAW_SIDE,
+                "roll_side": ROLL_SIDE,
                 "yolo_confidence": YOLO_CONFIDENCE,
             },
             "thresholds_source": str(CONFIG_PATH),

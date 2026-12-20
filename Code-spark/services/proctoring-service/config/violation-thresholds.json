@@ -75,8 +75,9 @@
 
   "detection": {
     "$comment": "Nguong phat hien trong AI service (Python).",
-    "pitchDown": 20.0,
-    "yawSide": 25.0,
+    "pitchDown": 25.0,
+    "yawSide": 30.0,
+    "rollSide": 25.0,
     "occlusionDark": 40,
     "occlusionUniform": 10,
     "yoloConfidence": 0.4,

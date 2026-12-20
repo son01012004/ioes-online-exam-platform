@@ -1,6 +1,6 @@
 # README — Bản thảo Đồ án Tốt nghiệp IOES
 
-Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `ioes-online-exam-platform` tại baseline `da4251c`. Bản thảo gồm đúng bốn chương, một phần mở đầu và một tệp đối chiếu. Nội dung được chọn lọc từ `Code-spark/docs/report_pack/`; log thô, 474 dòng case-level và lịch sử debug không sao chép vào thân bản thảo.
+Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `ioes-online-exam-platform` tại baseline `c1d7cd7`, với Phase 12 code freeze tại tag `v1.0-freeze`. Bản thảo gồm đúng bốn chương, một phần mở đầu và một tệp đối chiếu. Nội dung được chọn lọc từ `Code-spark/docs/report_pack/`; log thô, 474 dòng case-level và lịch sử debug không sao chép vào thân bản thảo.
 
 ## 1. Danh sách tệp
 
@@ -15,16 +15,16 @@ Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `
 
 ## 2. Thống kê nội dung
 
-Số từ được đếm bằng biểu thức chính quy trên các dòng có nội dung; số bảng được đếm theo dòng phân cách của bảng Markdown. Số liệu dưới đây được tính lại sau Phase 10.
+Số từ được đếm bằng biểu thức chính quy trên các dòng có nội dung; số bảng được đếm theo dòng phân cách của bảng Markdown. Số liệu dưới đây được tính lại sau Phase 12.
 
 | File | Lines | Words | Số hình | Số bảng |
 |---|---:|---:|---:|---:|
 | `00_Mo_Dau.md` | 85 | 1.733 | 0 | 1 |
-| `01_Chuong1_Tong_Quan.md` | 89 | 2.375 | 0 | 1 |
-| `02_Chuong2_Phan_Tich_Va_Thiet_Ke.md` | 171 | 3.443 | 7 | 5 |
-| `03_Chuong3_Xay_Dung_Va_Thu_Nghiem.md` | 197 | 3.791 | 22 | 6 |
-| `04_Chuong4_Ket_Luan_Va_Huong_Phat_Trien.md` | 92 | 2.357 | 0 | 0 |
-| **Tổng 4 chương + mở đầu** | **634** | **13.699** | **29** | **13** |
+| `01_Chuong1_Tong_Quan.md` | 89 | 2.435 | 0 | 1 |
+| `02_Chuong2_Phan_Tich_Va_Thiet_Ke.md` | 171 | 3.495 | 7 | 5 |
+| `03_Chuong3_Xay_Dung_Va_Thu_Nghiem.md` | 197 | 3.903 | 22 | 6 |
+| `04_Chuong4_Ket_Luan_Va_Huong_Phat_Trien.md` | 104 | 2.589 | 0 | 0 |
+| **Tổng 4 chương + mở đầu** | **646** | **14.155** | **29** | **13** |
 
 Chỉ có Chương 2 và Chương 3 chèn hình; Chương 1 và Chương 4 là chương lý luận và tổng kết nên không dùng placeholder.
 
@@ -69,6 +69,8 @@ Tất cả 29 placeholder `[CHÈN HÌNH ...]` dùng đường dẫn tương đ�
 Phase 9 đã cập nhật kết quả Soak sau cache trong Chương 3 và đồng bộ `images/3_12.png` với biểu đồ 300 DPI mới từ `report_pack`; dữ liệu thô nằm tại `phase9_soak_results.json`, `phase9_soak_samples.csv` và `phase9_docker_stats.csv`.
 
 Bổ sung đối chiếu sau Phase 10: số FK trong `exam_db` là 18 trên 15 bảng; collusion được tách thành bộ bootstrap đầy đủ (`ROC-AUC 0,9909`, `P@12 0,1667`, dùng làm kết quả chính) và benchmark rút gọn (`P@12 0,75`); `mcq_collusion` là dữ liệu mô phỏng với 12 cặp gian lận được cấy sẵn; modularity là 0,7667 với sai biệt 0,7628 ở một số bảng tổng hợp; Soak trước cache có 600/600 mẫu `answer_overlap` timeout, còn sau cache TTL 60 giây có 0% lỗi, P95 48,19 ms và 30 RPS. Các điểm này đã được phản ánh trong Chương 2, Chương 3 và Chương 4.
+
+Phase 12 bổ sung bốn nhóm cập nhật vào bản thảo: (1) bảng NFR-04 nêu rõ bốn API ổn định và ghi chú `answer-overlap` được tối ưu riêng ở mục 3.3.3; (2) threat model blockchain làm rõ giả định tách khóa ví của DBA; (3) Chương 4 ghi nhận checkbox consent ở `/take`, `RETENTION_DAYS=30` và script dọn ảnh; (4) ngưỡng head pose mặc định được đồng bộ thành yaw 30°/pitch 25°/roll 25° kèm biến môi trường ghi đè. Chương 1 và Chương 3 bổ sung trích dẫn `[19]`–`[24]`; thuật ngữ người dự thi được thống nhất là “Thí sinh”, còn “sinh viên” chỉ dùng cho người thực hiện đồ án ở phần mở đầu.
 
 ## 4. Kiểm tra tính nhất quán
 

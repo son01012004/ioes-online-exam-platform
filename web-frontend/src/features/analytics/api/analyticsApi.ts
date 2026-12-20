@@ -314,6 +314,47 @@ export async function getExamReport(examId: string): Promise<ApiResponse<ExamRep
   }
 }
 
+export interface AnswerOverlapPair {
+  submissionIdA: string
+  submissionIdB: string
+  studentIdA: string
+  studentIdB: string
+  sharedQuestions: number
+  matchingAnswers: number
+  wrongMatchingAnswers: number
+  overlapRate: number
+  suspicionScore: number
+}
+
+export interface AnswerOverlapResponse {
+  examId: string
+  totalSubmissions: number
+  pairs: AnswerOverlapPair[]
+}
+
+export interface AnswerOverlapResult {
+  payload: ApiResponse<AnswerOverlapResponse>
+  cache: 'HIT' | 'MISS' | 'UNKNOWN'
+}
+
+/** Trạng thái cache đọc từ header X-Cache; fallback UNKNOWN nếu header bị chặn. */
+export async function getAnswerOverlap(
+  examId: string,
+  options: { minShared?: number; limit?: number } = {}
+): Promise<AnswerOverlapResult> {
+  try {
+    const response = await analyticsClient.get<ApiResponse<AnswerOverlapResponse>>('/answer-overlap', {
+      params: { examId, minShared: options.minShared ?? 3, limit: options.limit ?? 20 }
+    })
+    const raw = String(response.headers?.['x-cache'] ?? response.headers?.['X-Cache'] ?? '').toUpperCase()
+    const cache = raw === 'HIT' || raw === 'MISS' ? raw : 'UNKNOWN'
+    return { payload: response.data, cache }
+  } catch (error) {
+    console.error('Error fetching answer overlap:', error)
+    throw new Error(extractError(error) || 'Failed to fetch answer overlap')
+  }
+}
+
 /** So sánh kết quả của một thí sinh với mức trung bình của hệ thống. */
 export async function getPerformanceComparison(userId: string): Promise<ApiResponse<PerformanceComparisonResponse>> {
   try {
@@ -412,6 +453,7 @@ const adminAnalyticsApi = {
   getStudentSegments,
   getLearningGoals,
   getBenchmark,
+  getAnswerOverlap,
   getExamResults,
   getCheatingStats,
   getDashboardData,

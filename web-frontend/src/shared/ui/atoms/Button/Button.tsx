@@ -10,6 +10,7 @@ interface ButtonProps {
 	size?: 'sm' | 'md' | 'lg'
 	className?: string
 	style?: React.CSSProperties
+	'data-testid'?: string
 }
 
 const ButtonComponent = ({
@@ -21,7 +22,8 @@ const ButtonComponent = ({
 	variant = 'primary',
 	size = 'md',
 	className,
-	style = {}
+	style = {},
+	'data-testid': testId
 }: ButtonProps): JSX.Element => {
 	const sizeStyles = useMemo(() => {
 		return size === 'sm' ? {
@@ -78,6 +80,7 @@ const ButtonComponent = ({
 			disabled={disabled || loading}
 			className={className}
 			style={combinedStyles}
+			data-testid={testId}
 		>
 			{loading && <span>⏳</span>}
 			{children}

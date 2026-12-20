@@ -35,6 +35,7 @@ const config = {
     url: process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000',
     timeout: toNumber(process.env.AI_SERVICE_TIMEOUT, 120000)
   },
+  retentionDays: toNumber(process.env.RETENTION_DAYS, 30),
   security: {
     jwt: {
       secret: process.env.JWT_SECRET || 'change-me-in-production',

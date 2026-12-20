@@ -29,7 +29,7 @@ Bảng 2.1 gom 13 user stories thành bốn nhóm theo tác nhân. Các tiêu ch
 | US-TCH-01 | Giảng viên | Tạo đề, ma trận Bloom và xuất bản | Bản ghi lưu vào `exams`, `exam_questions`, `exam_blueprints`, `exam_blueprint_items` |
 | US-TCH-02 | Giảng viên | Xem kết quả và xuất Excel/CSV/PDF | Dữ liệu báo cáo hiển thị và tệp xuất được tạo |
 | US-TCH-03 | Giảng viên | Gọi phân tích trùng đáp án | API trả `pairs[].suspicionScore`; STUDENT bị từ chối 403 |
-| US-PRC-01 | Giám thị | Xem phiên thi đang hoạt động | Camera wall và danh sách thí sinh hiển thị từ API giám thị |
+| US-PRC-01 | Giám thị | Xem phiên thi đang hoạt động | Camera wall và danh sách Thí sinh hiển thị từ API giám thị |
 | US-PRC-02 | Giám thị | Mở chi tiết phiên: webcam, snapshot, log | Modal hiển thị ảnh màn hình mới nhất và danh sách vi phạm |
 | US-PRC-03 | Giám thị | Gửi cảnh báo hoặc dừng phiên | Sự kiện ghi vào `proctoring_events`; trạng thái phiên được cập nhật |
 | US-STU-01 | Thí sinh | Đăng nhập và xem bài thi đã xuất bản | JWT được lưu; danh sách PUBLISHED/OPEN hiển thị |
@@ -52,7 +52,7 @@ Chuỗi giá trị giữa các story là: Giảng viên chuẩn bị đề → Q
 | NFR-01 | JWT từ chối token thiếu, sai chữ ký, sửa payload và `alg=none` | Bốn ca JWT trả 401 |
 | NFR-02 | RBAC từ chối STUDENT gọi API quản trị | J5a và J5b trả 403 |
 | NFR-03 | Phát hiện sửa điểm, khôi phục thì đối soát lại thành công | J6 trả `true → false → true` |
-| NFR-04 | Bốn API nóng ở 10/30/50 VU có error rate 0% | 155.522 mẫu ở Phase 6 |
+| NFR-04 | Bốn API `login`, `exams`, `answer-overlap` và `screenshot` ở 10/30/50 VU có error rate 0%; riêng `answer-overlap` được đánh giá và tối ưu riêng ở mục 3.3.3 | 155.522 mẫu ở Phase 6 |
 | NFR-05 | Giao diện 1440×900 cho bốn tác nhân, chụp tự động | 65 ảnh trong `07_Screenshots/` |
 | NFR-06 | Giảm cảnh báo giả bằng debounce 2,5/3,0 giây | FP 87 → 0 |
 | NFR-07 | Tài liệu và sơ đồ tiếng Việt, PNG 300 DPI | Bảy sơ đồ và 15 biểu đồ |
@@ -105,9 +105,9 @@ Các endpoint trọng tâm được phân chia theo dịch vụ. Identity cung c
 
 ### 2.3.2. Mô hình mối đe dọa (Threat Model) của Blockchain
 
-Mối đe dọa chính của IOES không phải là việc kẻ tấn công ngoài đọc được cơ sở dữ liệu, mà là thay đổi dữ liệu bởi chủ thể có quyền hợp pháp. Ba nhóm chủ thể được xét đến. Thứ nhất, DBA có thể dùng quyền PostgreSQL để sửa trực tiếp `quiz_submissions.score` hoặc xóa bản ghi liên quan, nhưng không thể tự tạo giao dịch hợp lệ làm hash on-chain khớp với điểm đã sửa [4], [5]. Thứ hai, quản trị ứng dụng có thể sửa `admin_audit_logs` hoặc các bản ghi do dịch vụ ghi vì có quyền ở tầng ứng dụng; nhật ký này vì thế không đủ làm bằng chứng độc lập khi chính người quản lý là đối tượng bị điều tra. Thứ ba, kẻ tấn công bên ngoài không có thông tin đăng nhập hay quyền DB, nên chỉ có thể thử lợi dụng API; lớp JWT/RBAC và việc chỉ công bố hash giúp hạn chế dữ liệu bị lộ.
+Mối đe dọa chính của IOES không phải là việc kẻ tấn công ngoài đọc được cơ sở dữ liệu, mà là thay đổi dữ liệu bởi chủ thể có quyền hợp pháp. Ba nhóm chủ thể được xét đến. Thứ nhất, DBA có thể dùng quyền PostgreSQL để sửa trực tiếp `quiz_submissions.score` hoặc xóa bản ghi liên quan; khi đó hash tính lại từ dữ liệu đã sửa không còn khớp với hash đã neo trên chuỗi, nên việc sửa bị phát hiện khi đối soát. Kịch bản này giả định DBA không đồng thời kiểm soát khóa ví dùng để ghi lên chuỗi; nếu khóa do một bên duy nhất nắm giữ thì cần phân quyền khóa nhiều bên như đã nêu ở hướng phát triển. Thứ hai, quản trị ứng dụng có thể sửa `admin_audit_logs` hoặc các bản ghi do dịch vụ ghi vì có quyền ở tầng ứng dụng; nhật ký này vì thế không đủ làm bằng chứng độc lập khi chính người quản lý là đối tượng bị điều tra. Thứ ba, kẻ tấn công bên ngoài không có thông tin đăng nhập hay quyền DB, nên chỉ có thể thử lợi dụng API; lớp JWT/RBAC và việc chỉ công bố hash giúp hạn chế dữ liệu bị lộ.
 
-Câu hỏi đặt ra là vì sao không dùng chỉ audit log có chữ ký số. Chữ ký số chứng minh bản ghi không đổi sau khi ký, nhưng vẫn do một khóa và một bên quản lý; nếu DBA hoặc quản trị hệ thống bị mất niềm tin, trường, khoa, thanh tra và thí sinh vẫn phải cùng tin vào một thực thể ký. Sổ phân tán cho phép các bên đối chiếu độc lập trạng thái giao dịch thông qua TxHash mà không cần tin vào bản sao log của nhà trường [4]. Thiết kế IOES vì thế dùng hai lớp hash: SHA-256 off-chain để phát hiện sửa DB và keccak256 on-chain để đối soát giá trị đã neo. Cách tiếp cận này phù hợp với mục tiêu tạo bằng chứng đa bên, không phải thay thế hoàn toàn kiểm toán nội bộ.
+Câu hỏi đặt ra là vì sao không dùng chỉ audit log có chữ ký số. Chữ ký số chứng minh bản ghi không đổi sau khi ký, nhưng vẫn do một khóa và một bên quản lý; nếu DBA hoặc quản trị hệ thống bị mất niềm tin, trường, khoa, thanh tra và Thí sinh vẫn phải cùng tin vào một thực thể ký. Sổ phân tán cho phép các bên đối chiếu độc lập trạng thái giao dịch thông qua TxHash mà không cần tin vào bản sao log của nhà trường [4]. Thiết kế IOES vì thế dùng hai lớp hash: SHA-256 off-chain để phát hiện sửa DB và keccak256 on-chain để đối soát giá trị đã neo. Cách tiếp cận này phù hợp với mục tiêu tạo bằng chứng đa bên, không phải thay thế hoàn toàn kiểm toán nội bộ.
 
 Giới hạn hiện tại cần được nêu rõ: hợp đồng chỉ chạy trên Ganache cục bộ, nơi một thực thể duy nhất vận hành các node và khóa thử nghiệm. Do đó tính độc lập của nhiều bên chưa được thiết lập trong thực nghiệm, không có đối chiếu giữa các node độc lập và không đo chi phí gas trên mạng thật. Kết quả hiện tại chứng minh luồng ghi/đối soát hoạt động, chưa chứng minh mức tin cậy của triển khai liên tổ chức.
 
@@ -156,11 +156,11 @@ Hình 2.6 mô tả thuật toán trộn đề. Đầu vào gồm `exam_blueprint
 
 [CHÈN HÌNH 2.6: Thuật toán trộn đề theo ma trận Bloom — File: images/2_6.png]
 
-Thiết kế này mang lại hai lợi ích. Thứ nhất, cùng một đề gốc nhưng mỗi thí sinh nhận một thứ tự khác nhau, làm giảm cơ hội sao chép trực tiếp. Thứ hai, seed và thứ tự được lưu lại nên có thể tái tạo chính xác bài của một thí sinh khi đối soát, thay vì chỉ lưu kết quả cuối cùng.
+Thiết kế này mang lại hai lợi ích. Thứ nhất, cùng một đề gốc nhưng mỗi Thí sinh nhận một thứ tự khác nhau, làm giảm cơ hội sao chép trực tiếp. Thứ hai, seed và thứ tự được lưu lại nên có thể tái tạo chính xác bài của một Thí sinh khi đối soát, thay vì chỉ lưu kết quả cuối cùng.
 
 ### 2.4.3. Pipeline Head Pose 3D và Ability-Conditioned Wrong-Answer Z-score
 
-Hình 2.7 tổng hợp hai pipeline. Pipeline đầu tiên bắt đầu từ landmark MediaPipe FaceMesh [9], đưa sáu điểm vào `solvePnP` [10], so sánh góc với cấu hình ngưỡng tài liệu là yaw 30°/pitch 25°/roll 25°, lọc bằng `TemporalDebouncer` rồi mới ghi `proctoring_events`; mã nguồn hiện tại đặt giá trị mặc định yaw 25° và pitch 20°, có thể ghi đè bằng biến môi trường. Pipeline thứ hai lấy `quiz_submissions` và `answers`, ước lượng năng lực từ tỷ lệ đúng, tính Z-score trong đánh giá ngoại tuyến và trả API `answer-overlap` với `suspicionScore` được tính từ tỷ lệ phần trăm đáp án sai trùng nhau.
+Hình 2.7 tổng hợp hai pipeline. Pipeline đầu tiên bắt đầu từ landmark MediaPipe FaceMesh [9], đưa sáu điểm vào `solvePnP` [10], so sánh góc với ngưỡng mặc định yaw 30°/pitch 25°/roll 25° — có thể ghi đè bằng `AI_YAW_SIDE`, `AI_PITCH_DOWN` và `AI_ROLL_SIDE` — lọc bằng `TemporalDebouncer` rồi mới ghi `proctoring_events`. Pipeline thứ hai lấy `quiz_submissions` và `answers`, ước lượng năng lực từ tỷ lệ đúng, tính Z-score trong đánh giá ngoại tuyến và trả API `answer-overlap` với `suspicionScore` được tính từ tỷ lệ phần trăm đáp án sai trùng nhau.
 
 [CHÈN HÌNH 2.7: Pipeline Head Pose 3D và phát hiện thông đồng — File: images/2_7.png]
 

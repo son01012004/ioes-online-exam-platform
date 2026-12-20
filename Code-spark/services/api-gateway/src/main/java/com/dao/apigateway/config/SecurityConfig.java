@@ -22,6 +22,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of("http://localhost:4173", "http://localhost:3000","https://g88rhtxj-4173.asse.devtunnels.ms","http://localhost:8008"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
+        configuration.setExposedHeaders(List.of("X-Cache", "Cache-Control"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

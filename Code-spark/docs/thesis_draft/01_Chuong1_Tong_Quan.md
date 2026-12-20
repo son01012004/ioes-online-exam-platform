@@ -4,7 +4,7 @@
 
 ### 1.1.1. Bối cảnh thi trực tuyến và thách thức gian lận
 
-Chuyển đổi số trong giáo dục làm cho thi trực tuyến trở thành một thành phần phổ biến của quy trình đánh giá. Mô hình này giảm chi phí tổ chức và cho phép thí sinh tham gia từ nhiều địa điểm, nhưng đồng thời mở rộng bề mặt tấn công: thí sinh có thể liếc sang người khác, dùng thiết bị ngoài, chia sẻ màn hình sai phạm hoặc rời khỏi khung hình; sau khi nộp bài, điểm số trong cơ sở dữ liệu cũng có thể bị chỉnh sửa. Do đó, một nền tảng thi trực tuyến đáng tin cậy cần giải quyết đồng thời ba lớp vấn đề: kiểm soát hành vi trong lúc thi, phân tích mối quan hệ giữa các bài làm và bảo đảm bằng chứng toàn vẹn của kết quả.
+Chuyển đổi số trong giáo dục làm cho thi trực tuyến trở thành một thành phần phổ biến của quy trình đánh giá. Mô hình này giảm chi phí tổ chức và cho phép Thí sinh tham gia từ nhiều địa điểm, nhưng đồng thời mở rộng bề mặt tấn công: Thí sinh có thể liếc sang người khác, dùng thiết bị ngoài, chia sẻ màn hình sai phạm hoặc rời khỏi khung hình; sau khi nộp bài, điểm số trong cơ sở dữ liệu cũng có thể bị chỉnh sửa. Do đó, một nền tảng thi trực tuyến đáng tin cậy cần giải quyết đồng thời ba lớp vấn đề: kiểm soát hành vi trong lúc thi, phân tích mối quan hệ giữa các bài làm và bảo đảm bằng chứng toàn vẹn của kết quả.
 
 Các công cụ thương mại như Proctorio và Examity cung cấp giám sát tự động [12], [13], trong khi Safe Exam Browser tập trung khóa môi trường thi [14]. Theo mô tả công khai của nhà cung cấp, các giải pháp này chủ yếu là sản phẩm hoặc cấu hình đóng, còn IOES được xây dựng như một hệ thống thử nghiệm mã nguồn mở, đo lường được hiệu năng thực tế và trình bày trung thực cả kết quả yếu. Đây không phải là kết luận so sánh từ benchmark độc lập giữa các sản phẩm; bản thảo chỉ tham chiếu tài liệu công khai và đo lường nội bộ của đề tài.
 
@@ -15,9 +15,9 @@ Mục tiêu tổng quát của đề tài là xây dựng và đánh giá một 
 1. Phân tích yêu cầu nghiệp vụ và thiết kế hệ thống theo kiến trúc microservices [15], bảo đảm phân quyền RBAC và mô hình dữ liệu `exam_db` gồm 38 bảng thật.
 2. Xây dựng luồng thi hoàn chỉnh từ tạo đề theo ma trận Bloom [1], trộn đề, pre-check camera và toàn màn hình, làm bài, nộp bài đến đối soát kết quả.
 3. Thiết kế pipeline giám sát đa tín hiệu gồm phát hiện hành vi, phân loại hành vi, ước lượng tư thế đầu 3D và lọc cảnh báo theo thời gian nhằm giảm cảnh báo giả.
-4. Đề xuất phương pháp phát hiện thông đồng dựa trên sai đáp án đã điều kiện hóa theo năng lực thí sinh [16], kết hợp phân tích mạng lưới gian lận [2].
+4. Đề xuất phương pháp phát hiện thông đồng dựa trên sai đáp án đã điều kiện hóa theo năng lực Thí sinh [16], kết hợp phân tích mạng lưới gian lận [2].
 5. Ứng dụng SHA-256 và hợp đồng `ExamRecord.sol` [4], [5] để tạo bằng chứng toàn vẹn và đối soát điểm sau khi nộp bài.
-6. Thực nghiệm trên dữ liệu thật, đánh giá bảo mật, kiểm thử 474 ca và đo hiệu năng theo kịch bản Step, Spike và Soak, đồng thời ghi nhận các giới hạn có số liệu.
+6. Thực nghiệm trên dữ liệu thật, đánh giá bảo mật theo OWASP Top 10 và Web Security Testing Guide [21], [22], kiểm thử 474 ca và đo hiệu năng theo kịch bản Step, Spike và Soak, đồng thời ghi nhận các giới hạn có số liệu.
 
 ### 1.1.3. Đối tượng và phạm vi nghiên cứu
 
@@ -47,11 +47,11 @@ Safe Exam Browser bổ sung cho IOES thay vì cạnh tranh trực tiếp: SEB ki
 
 ### 1.2.2. Tổng quan các hướng tiếp cận AI Proctoring, Collusion Detection và Blockchain
 
-**AI proctoring.** Hướng này cân bằng ba mục tiêu thường xung đột: phát hiện vi phạm thật, hạn chế cảnh báo giả và duy trì độ trễ thấp. Cách tiếp cận phổ biến là dùng mạng phát hiện đối tượng [6], [7] hoặc mạng phân loại hành vi dựa trên ResNet [8] trên ảnh webcam, sau đó bổ sung thông tin tư thế đầu và hướng nhìn. IoU của phát hiện đối tượng và xác suất của bộ phân loại chỉ phản ánh một khoảnh khắc; vì vậy cần một lớp lọc theo thời gian. IOES dùng `TemporalDebouncer` với ngưỡng 2,5 giây cho liếc mắt/quay đầu và 3,0 giây cho mất mặt.
+**AI proctoring.** Hướng này cân bằng ba mục tiêu thường xung đột: phát hiện vi phạm thật, hạn chế cảnh báo giả và duy trì độ trễ thấp. Các tổng quan hệ thống gần đây [23], [24] và nền tảng học sâu [19] cho thấy xu hướng kết hợp phát hiện đối tượng, phân loại hành vi, ước lượng tư thế đầu/hướng nhìn và lọc theo thời gian thay vì dùng một bộ phân loại đơn lẻ. Cách tiếp cận phổ biến là dùng mạng phát hiện đối tượng [6], [7] hoặc mạng phân loại hành vi dựa trên ResNet [8] trên ảnh webcam, sau đó bổ sung thông tin tư thế đầu và hướng nhìn. IoU của phát hiện đối tượng và xác suất của bộ phân loại chỉ phản ánh một khoảnh khắc; vì vậy cần một lớp lọc theo thời gian. IOES dùng `TemporalDebouncer` với ngưỡng 2,5 giây cho liếc mắt/quay đầu và 3,0 giây cho mất mặt.
 
-**Head pose, eye tracking và chống rò rỉ dữ liệu.** Ước lượng tư thế đầu 3D thường dùng các landmark MediaPipe FaceMesh [9] và thuật toán EPnP/`solvePnP` [10] để ánh xạ điểm 2D sang mô hình 3D. Độ chính xác phụ thuộc mạnh vào góc quay, ánh sáng và thiết bị [11]. Eye tracking cung cấp tín hiệu bổ sung nhưng dễ bị rò rỉ nếu chia dữ liệu theo dòng thay vì theo thí sinh. IOES dùng `GroupKFold(5)` trong scikit-learn [17] với group là thí sinh để bảo đảm giá trị không lặp người giữa tập huấn luyện và kiểm tra.
+**Head pose, eye tracking và chống rò rỉ dữ liệu.** Ước lượng tư thế đầu 3D thường dùng các landmark MediaPipe FaceMesh [9] và thuật toán EPnP/`solvePnP` [10] để ánh xạ điểm 2D sang mô hình 3D. Độ chính xác phụ thuộc mạnh vào góc quay, ánh sáng và thiết bị [11]. Eye tracking cung cấp tín hiệu bổ sung nhưng dễ bị rò rỉ nếu chia dữ liệu theo dòng thay vì theo Thí sinh. IOES dùng `GroupKFold(5)` trong scikit-learn [17] với group là Thí sinh để bảo đảm giá trị không lặp người giữa tập huấn luyện và kiểm tra.
 
-**Phát hiện thông đồng.** Phát hiện sao chép đáp án đã được nghiên cứu từ sớm dưới dạng các chỉ số tương đồng như K-index [16]; so sánh trực tiếp chuỗi đáp án không phân biệt được hai thí sinh cùng giỏi với hai thí sinh gian lận. Hướng tiếp cận trong IOES ước lượng năng lực từ tỷ lệ trả lời đúng, rồi chuẩn hóa số câu cùng sai bằng Z-score. Xác suất cùng sai kỳ vọng được tính từ năng lực của hai thí sinh; vì vậy việc cùng sai một câu khó mang ý nghĩa bất thường hơn cùng sai câu dễ. Bổ sung phân tích cạnh và cộng đồng bằng Louvain [2], PageRank [3] cho phép chuyển từ xét từng cặp sang điều tra theo cụm.
+**Phát hiện thông đồng.** Phát hiện sao chép đáp án đã được nghiên cứu từ sớm dưới dạng các chỉ số tương đồng như K-index [16]; so sánh trực tiếp chuỗi đáp án không phân biệt được hai Thí sinh cùng giỏi với hai Thí sinh gian lận. Hướng tiếp cận trong IOES ước lượng năng lực từ tỷ lệ trả lời đúng, rồi chuẩn hóa số câu cùng sai bằng Z-score. Xác suất cùng sai kỳ vọng được tính từ năng lực của hai Thí sinh; vì vậy việc cùng sai một câu khó mang ý nghĩa bất thường hơn cùng sai câu dễ. Bổ sung phân tích cạnh và cộng đồng bằng Louvain [2], PageRank [3] cho phép chuyển từ xét từng cặp sang điều tra theo cụm.
 
 **Blockchain cho toàn vẹn kết quả.** Ethereum định nghĩa sổ phân tán có khả năng thực thi hợp đồng thông minh [4], trong khi Solidity là ngôn ngữ hiện thực hợp đồng [5]. Cơ sở dữ liệu quan hệ cho phép cập nhật điểm, kể cả bởi người có quyền cao; một hash được ghi vào sổ phân tán tạo ra bằng chứng độc lập để đối soát. IOES tính SHA-256 ngoài chuỗi trên các trường điểm, thời gian và vi phạm, rồi lưu hash keccak256 trên chuỗi qua `ExamRecord.sol`. Thiết kế này đối soát được sửa điểm mà không đưa ảnh hoặc dữ liệu cá nhân thô lên chuỗi.
 
@@ -69,7 +69,7 @@ YOLOv8n [6], [7] được dùng để phát hiện bốn lớp hành vi `leaning
 
 ### 1.3.3. Phát hiện thông đồng và phân tích đồ thị mạng lưới gian lận
 
-Dựa trên ý tưởng K-index [16], với ma trận đáp án của \(N\) thí sinh và \(Q\) câu hỏi, năng lực \(a_i\) của thí sinh \(i\) được ước lượng bằng tỷ lệ trả lời đúng. Số câu cùng sai giữa hai thí sinh \(i,j\) được chuẩn hóa bằng
+Dựa trên ý tưởng K-index [16], với ma trận đáp án của \(N\) Thí sinh và \(Q\) câu hỏi, năng lực \(a_i\) của Thí sinh \(i\) được ước lượng bằng tỷ lệ trả lời đúng. Số câu cùng sai giữa hai Thí sinh \(i,j\) được chuẩn hóa bằng
 
 \[
 z_{ij}=\frac{C^{wrong}_{ij}-(1-a_i)(1-a_j)Q}
@@ -78,7 +78,7 @@ z_{ij}=\frac{C^{wrong}_{ij}-(1-a_i)(1-a_j)Q}
 
 trong đó tử số là phần vượt kỳ vọng thống kê. Giá trị lớn hơn cho thấy mức độ trùng sai bất thường. Các cặp có điểm cao nhất được xếp hạng và trả về qua API `answer-overlap`.
 
-Ở cấp mạng lưới, mỗi thí sinh là một đỉnh và mối quan hệ đáng ngờ là một cạnh. Degree đo mức độ tham gia, betweenness đo vai trò cầu nối và PageRank đo tầm ảnh hưởng. Thuật toán Louvain [2] tìm cộng đồng có modularity cao; PageRank [3] bổ sung thứ hạng ảnh hưởng của từng đỉnh. kết quả giúp Giảng viên điều tra theo cụm thay vì kiểm tra từng cặp một.
+Ở cấp mạng lưới, mỗi Thí sinh là một đỉnh và mối quan hệ đáng ngờ là một cạnh. Degree đo mức độ tham gia, betweenness đo vai trò cầu nối và PageRank đo tầm ảnh hưởng. Thuật toán Louvain [2] tìm cộng đồng có modularity cao; PageRank [3] bổ sung thứ hạng ảnh hưởng của từng đỉnh. kết quả giúp Giảng viên điều tra theo cụm thay vì kiểm tra từng cặp một.
 
 ### 1.3.4. Blockchain và Smart Contract
 

@@ -20,6 +20,7 @@ spring:
             allowedOrigins: "*"
             allowedMethods: "*"
             allowedHeaders: "*"
+            exposedHeaders: "X-Cache,Cache-Control"
       routes:
         # ==========================================================
         # Nhóm 1 — Service đã đăng ký Eureka, resolve bằng lb://<service-id>

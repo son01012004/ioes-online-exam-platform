@@ -94,6 +94,28 @@
   box-sizing: border-box;
 }
 
+.consentLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(640px, 100%);
+  margin: 0 auto clamp(12px, 2vw, 16px);
+  padding: 12px 14px;
+  text-align: left;
+  line-height: 1.5;
+  font-size: 0.9rem;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.consentLabel input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+
 .finalActionButton {
   padding: clamp(12px, 2vw, 16px) clamp(24px, 4vw, 32px);
   font-size: clamp(16px, 3vw, 18px);

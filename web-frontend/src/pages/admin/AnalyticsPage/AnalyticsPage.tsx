@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Card from '@/shared/ui/atoms/Card/Card'
 import Badge from '@/shared/ui/atoms/Badge/Badge'
-import { KpiGrid, AnalyticsChartComponent, TopListsWidgetComponent, DateRangePicker, ExamReportPanel } from '@/features/admin/ui/analytics'
+import { KpiGrid, AnalyticsChartComponent, TopListsWidgetComponent, DateRangePicker, ExamReportPanel, AnswerOverlapPanel } from '@/features/admin/ui/analytics'
 import {
 	KpiDetailModal,
 	ChartFullscreenModal,
@@ -714,11 +714,14 @@ export const AnalyticsPage: React.FC = () => {
 				return renderOverviewTab()
 			case 'report':
 				return (
-					<ExamReportPanel
-						exams={reportExams}
-						loadReport={loadExamReport}
-						loadBenchmark={getBenchmarkDetails}
-					/>
+					<>
+						<ExamReportPanel
+							exams={reportExams}
+							loadReport={loadExamReport}
+							loadBenchmark={getBenchmarkDetails}
+						/>
+						<AnswerOverlapPanel exams={reportExams} />
+					</>
 				)
 			case 'revenue':
 				return renderRevenueTab()

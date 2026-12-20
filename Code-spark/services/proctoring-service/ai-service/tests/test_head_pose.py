@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from main import get_head_pose
+from main import get_head_pose, PITCH_DOWN, YAW_SIDE, ROLL_SIDE
 
 
 class _Point:
@@ -36,6 +36,10 @@ def _landmarks_for_angles(yaw=0.0, pitch=0.0, roll=0.0):
         z += 500.0
         points[idx] = _Point((focal * x / z + w / 2) / w, (focal * y / z + h / 2) / h)
     return points
+
+
+def test_default_head_pose_thresholds_match_thesis():
+    assert (PITCH_DOWN, YAW_SIDE, ROLL_SIDE) == (25.0, 30.0, 25.0)
 
 
 def test_get_head_pose_returns_pitch_yaw_roll():

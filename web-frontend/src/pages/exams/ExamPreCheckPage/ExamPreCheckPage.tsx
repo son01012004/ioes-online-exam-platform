@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Camera, ArrowLeft, ArrowRight, AlertCircle, MonitorUp } from 'lucide-react';
+import { Camera, ArrowLeft, AlertCircle, MonitorUp } from 'lucide-react';
 import { ExamProgressIndicator } from '@/shared/ui/molecules/ExamProgressIndicator/ExamProgressIndicator';
 import { ExamInstructionsSection } from '@/shared/ui/sections/ExamInstructionsSection';
 import { CameraCheckSection } from '@/shared/ui/sections/CameraCheckSection';
 import { ExamReadySection } from '@/shared/ui/sections/ExamReadySection';
 import Button from '@/shared/ui/atoms/Button/Button';
 import { fetchExamDetails, startExamSession, setCameraReady, setCameraError } from '@/foundation/store/slices/examSlice';
+import { ExamStartConsent } from './ExamStartConsent'
 import { screenShareManager, ScreenShareRejectedError } from '@/features/proctoring/api/screenShareManager';
 import { RootState, AppDispatch } from '@/foundation/store';
 import styles from './ExamPreCheckPage.module.css';
@@ -21,6 +22,7 @@ export default function ExamPreCheckPage(): JSX.Element {
   const [isCameraWorking, setIsCameraWorking] = useState(false);
   const [screenShareError, setScreenShareError] = useState<string | null>(null);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(false);
 
   const {
     currentExam,
@@ -225,15 +227,11 @@ export default function ExamPreCheckPage(): JSX.Element {
 
         {/* Final Action Button */}
         {currentStep === 'ready' && (
-          <div className={styles.finalActionContainer}>
-            <Button
-              onClick={handleProceedToExam}
-              className={styles.finalActionButton}
-            >
-              Bắt đầu làm bài
-              <ArrowRight />
-            </Button>
-          </div>
+          <ExamStartConsent
+            checked={privacyConsent}
+            onCheckedChange={setPrivacyConsent}
+            onStart={handleProceedToExam}
+          />
         )}
       </div>
     </div>

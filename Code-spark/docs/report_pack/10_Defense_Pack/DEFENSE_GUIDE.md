@@ -1,6 +1,6 @@
 # Bộ tài liệu bảo vệ đồ án (Defense Pack)
 
-Baseline `b048074`. Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 20 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
+Baseline khởi động `c1d7cd7` (Phase 11). Baseline chốt Phase 12: **code freeze `v1.0-freeze`**. Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 22 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
 
 Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**; thuật ngữ kỹ thuật giữ nguyên tiếng Anh.
 
@@ -21,7 +21,7 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 | 9 | Phát hiện thông đồng | Ability-conditioned Z-score **AUC 0,9909** trên dữ liệu mô phỏng có 12 cặp cấy sẵn; **P@12 = 0,1667** (bootstrap 179.700 cặp, kết quả chính), benchmark rút gọn **P@12 = 0,75**; modularity **0,7667** | [12_collusion_4methods_bootstrap.png](../06_Datasets_and_Benchmarks/charts/12_collusion_4methods_bootstrap.png) |
 | 10 | Toàn vẹn Blockchain | Hash 2 lớp SHA-256/keccak256, đối soát 3 lớp; **60 → 100 → 60** cho `true → false → true` | [04_seq_exam_blockchain.png](../03_SDD_Design/diagrams/04_seq_exam_blockchain.png) |
 | 11 | Trộn đề theo Bloom | Ma trận Bloom chọn câu, seed theo submission, lưu `exam_session_shuffles` | [06_algo_bloom_shuffle.png](../03_SDD_Design/diagrams/06_algo_bloom_shuffle.png) |
-| 12 | Kiểm thử | **474 case PASS / 0 FAIL / 0 SKIP**, 44 screenshot; smoke **26/26**, verify-fixes **18/18** | [07_Screenshots/](../07_Screenshots/) (text link) |
+| 12 | Kiểm thử | **474 case PASS / 0 FAIL / 0 SKIP**, **65 ảnh** trong `07_Screenshots/` (21 Phase 3 + 44 Phase 6); smoke **26/26**, verify-fixes **18/18** | [07_Screenshots/](../07_Screenshots/) (text link) |
 | 13 | Hiệu năng | Step P95 **83,3 → 1.170,4 ms** (10→100 VU); Spike hồi phục P95 **~76 ms**; Soak 30 VU × 5 phút: `answer_overlap` **error 100% → 0%**, **P95 15.030,11 ms → 48,19 ms**, RPS giữ **30** sau cache TTL 60s | [13_step_load_6apis_p95_rps.png](../06_Datasets_and_Benchmarks/charts/13_step_load_6apis_p95_rps.png) · [14_spike_test_recovery.png](../06_Datasets_and_Benchmarks/charts/14_spike_test_recovery.png) |
 | 14 | Giới hạn trung thực | YOLO mAP **0,2929** trên **69 ảnh** sau dedup và gaze **AUC 0,5811** chỉ là tín hiệu phụ trợ; ganache chưa đo gas; cache đã hết drift một node, multi-node chưa kiểm chứng | [07_yolo_training_curves.png](../06_Datasets_and_Benchmarks/charts/07_yolo_training_curves.png) |
 | 15 | Kết luận & hướng phát triển | Hệ thống chạy E2E cho 4 Actor; cache TTL 60s đã áp dụng; tiếp theo: distributed cache, dữ liệu YOLO/collusion thực, chain nhiều bên và gaze hiệu chuẩn | [15_soak_test_docker_cpu_ram.png](../06_Datasets_and_Benchmarks/charts/15_soak_test_docker_cpu_ram.png) |
@@ -34,14 +34,14 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 
 1. Chạy `bash scripts/demo_ready.sh` từ repo root: kiểm tra RAM available ≥ 1,5 GiB, disk ≥ 5 GiB, Docker daemon, health gateway/online exam/proctoring/Postgres và đăng nhập 4 tài khoản mẫu.
 2. Kỳ vọng cuối script: `Cả 4 tài khoản đăng nhập thành công` và `Môi trường sẵn sàng cho demo.`
-3. Mở sẵn 2 tab: tab thí sinh `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/take`, tab quản trị `/admin/security`.
+3. Mở sẵn 2 tab: tab Thí sinh `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/take`, tab quản trị `/admin/security`.
 
 ### B.1. Dòng thời gian
 
 | Thời điểm | Ai | Thao tác | Điều cần nói / cần thấy |
 |---|---|---|---|
 | 0:00–0:30 | Người trình bày | Giới thiệu IOES cho 4 Actor, nêu mục tiêu demo 3 luồng ăn điểm | Không mở nhiều tab lạ; stack đã healthy |
-| 0:30–1:30 | Thí sinh | Vào `/pre-check`, xác nhận **camera** và **chia sẻ toàn màn hình** | Nhấn mạnh `getDisplayMedia` chỉ nhận `displaySurface:'monitor'` |
+| 0:30–1:30 | Thí sinh | Vào `/pre-check`, xác nhận **camera** và **chia sẻ toàn màn hình**, tick **checkbox đồng ý quyền riêng tư** trước khi bấm bắt đầu | Nhấn mạnh `getDisplayMedia` chỉ nhận `displaySurface:'monitor'`; nút bắt đầu bị khóa nếu chưa consent |
 | 1:30–2:30 | Thí sinh | Vào `/take`, bấm **F5 liên tục** vài lần | Trang phải giữ phiên thi, không lặp fetch vô hạn; hành vi tải lại bị ghi nhận |
 | 2:30–3:00 | Thí sinh | **Tắt chia sẻ màn hình** (stop share) | Banner giám thị hiện cảnh báo **SCREEN_SHARE_STOPPED** |
 | 3:00–4:00 | Quản trị viên | `/admin/security` → Đối soát Blockchain: sửa điểm **60 → 100** → bấm verify | `verified = false`, hash keccak/SHA-256 lệch; giải thích đây là bằng chứng chống sửa điểm |
@@ -52,9 +52,9 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 ### B.2. Câu chốt sau mỗi thao tác
 
 - F5: "Phiên thi được giữ, không mất bài, và mỗi lần tải lại là một tín hiệu được ghi nhận."
-- Tắt share: "Hệ thống không im lặng: track màn hình kết thúc thì sự kiện `SCREEN_SHARE_STOPPED` bắn thẳng về giao diện thí sinh và giám thị."
+- Tắt share: "Hệ thống không im lặng: track màn hình kết thúc thì sự kiện `SCREEN_SHARE_STOPPED` bắn thẳng về giao diện Thí sinh và giám thị."
 - Tamper 60→100→60: "Điểm trong DB có thể bị sửa, nhưng hash on-chain thì không; đối soát chỉ trả `true` khi cả 3 lớp khớp."
-- Answer-overlap: "Đây là bất thường theo năng lực thí sinh, không phải đếm trùng thô. Cache TTL 60 giây giữ logic tính điểm và RBAC nguyên vẹn nhưng đưa P95 từ 15.030,11 ms xuống 48,19 ms và error rate về 0% trong Soak 30 VU."
+- Answer-overlap: "Đây là bất thường theo năng lực Thí sinh, không phải đếm trùng thô. Cache TTL 60 giây giữ logic tính điểm và RBAC nguyên vẹn nhưng đưa P95 từ 15.030,11 ms xuống 48,19 ms và error rate về 0% trong Soak 30 VU."
 
 ### B.3. Phương án dự phòng
 
@@ -74,7 +74,7 @@ Vì định vị của hai thành phần này là tín hiệu phụ trợ và th
 
 **C2. Vì sao dùng Blockchain (`ExamRecord.sol` trên Ganache) thay vì bảng Audit Log có chữ ký số cho đơn giản?**
 
-Chữ ký số chứng minh log không bị sửa sau khi ký, nhưng vẫn do một bên ký và một hệ thống lưu; khi DBA sửa điểm trong PostgreSQL hoặc admin sửa log ứng dụng, trường, khoa, thanh tra và thí sinh vẫn phải cùng tin một thực thể. Blockchain tạo TxHash để các bên đối chiếu độc lập, kết hợp SHA-256 off-chain và keccak256 on-chain; thử nghiệm sửa điểm `60 → 100 → 60` cho `verified=true → false → true`. Đề tài thành thật giới hạn: Ganache là chuỗi cục bộ, chưa có node độc lập về vận hành và chưa đo gas thật.
+Chữ ký số chứng minh log không bị sửa sau khi ký, nhưng vẫn do một bên ký và một hệ thống lưu; khi DBA sửa điểm trong PostgreSQL hoặc admin sửa log ứng dụng, trường, khoa, thanh tra và Thí sinh vẫn phải cùng tin một thực thể. Blockchain tạo TxHash để các bên đối chiếu độc lập, kết hợp SHA-256 off-chain và keccak256 on-chain; thử nghiệm sửa điểm `60 → 100 → 60` cho `verified=true → false → true`. Đề tài thành thật giới hạn: Ganache là chuỗi cục bộ, chưa có node độc lập về vận hành và chưa đo gas thật.
 
 **C3. Trong dự án lớn như vậy, phần nào do chính em làm?**
 
@@ -131,13 +131,19 @@ RAM host còn **~1,0–1,4 GB available**, hồi phục sau phase, **không OOM*
 `smoke-regression.sh` 26 endpoint/health check qua gateway và `verify-fixes.sh` 18 kiểm tra hồi quy DevSecOps/API; cả hai PASS và vẫn giữ sau các sửa Phase 6.
 
 **17. Làm sao đảm bảo RBAC đúng cho 4 Actor?**
-Ma trận 56 ô trong SRS, kiểm bằng JWT case J5a/J5b (thí sinh gọi API quản trị → 403) và J7 (admin hợp lệ → 200), cộng 134 case API/RBAC Phase 6.
+Ma trận 56 ô trong SRS, kiểm bằng JWT case J5a/J5b (Thí sinh gọi API quản trị → 403) và J7 (admin hợp lệ → 200), cộng 134 case API/RBAC Phase 6.
 
 **18. Dữ liệu có bị rò rỉ giữa train/test không?**
-Có xử lý: dedup MD5 trước chia, stratified 80/10/10 seed 42, GroupKFold theo thí sinh cho eye tracking. Đây là lý do AUC thật thấp hơn vẻ ngoài.
+Có xử lý: dedup MD5 trước chia, stratified 80/10/10 seed 42, GroupKFold theo Thí sinh cho eye tracking. Đây là lý do AUC thật thấp hơn vẻ ngoài.
 
 **19. Quyền riêng tư và đạo đức giám sát được xử lý thế nào?**
-Chưa đủ sâu. Hiện hệ thống lưu snapshot màn hình và sự kiện giám sát có thời hạn; trước khi triển khai thật cần chính sách đồng ý, thời hạn lưu, phân quyền truy cập và tuân thủ quy định bảo vệ dữ liệu cá nhân.
+Phase 12 đã bịt hai điểm hở trực tiếp: bước pre-check `/take` có checkbox đồng ý bắt buộc trước khi bắt đầu thi, và cấu hình `RETENTION_DAYS=30` đi kèm script `cleanup_expired_media.py` (mặc định `--dry-run`) để xóa bản ghi/tệp ảnh quá hạn. Hệ thống chỉ neo hash lên chuỗi, không lưu ảnh gốc trên blockchain. Tuy nhiên, đây mới là kiểm soát kỹ thuật; trước khi triển khai thực tế vẫn cần hoàn thiện quy trình pháp lý về dữ liệu cá nhân.
 
 **20. Nếu có thêm 3 tháng, làm gì trước?**
-Theo thứ tự ưu tiên có bằng chứng: (1) distributed cache và invalidation giữa nhiều node analytics, đo lại với hàng nghìn thí sinh; (2) bổ sung ảnh YOLO thật và dữ liệu collusion ngoài bộ cấy sẵn; (3) gaze 3D có hiệu chuẩn đa thiết bị; (4) neo hash lên mạng có nhiều bên đối soát và đo gas.
+Theo thứ tự ưu tiên có bằng chứng: (1) distributed cache và invalidation giữa nhiều node analytics, đo lại với hàng nghìn Thí sinh; (2) bổ sung ảnh YOLO thật và dữ liệu collusion ngoài bộ cấy sẵn; (3) gaze 3D có hiệu chuẩn đa thiết bị; (4) neo hash lên mạng có nhiều bên đối soát và đo gas.
+
+**21. Điểm yếu của cache TTL 60 giây là gì? (30–45 giây)**
+Cache chỉ tăng tốc khi truy vấn lặp lại và trả `X-Cache: HIT`; lần đầu tiên hoặc sau khi TTL hết hạn vẫn là `MISS` và phải tính lại — ở 10 VU, Phase 7 đo `answer-overlap` MISS ~318 ms. Vì vậy cache không sửa được thuật toán chậm, chỉ che độ trễ cho truy vấn lặp. Hướng giải quyết lâu dài là tính toán bất đồng bộ qua Kafka và dùng distributed cache có invalidation giữa các node, rồi đo lại Step/Spike/Soak. Trên UI giảng viên hiện có badge `X-Cache` và nút “Làm mới” để bấm liên tiếp cho Hội đồng thấy `MISS → HIT`.
+
+**22. Dữ liệu giám sát có bị giữ mãi không? (30–45 giây)**
+Không. Ở `/take`, Thí sinh phải tick checkbox đồng ý thì nút bắt đầu mới mở; nội dung checkbox nói rõ thu thập ảnh webcam, ảnh chụp màn hình và sự kiện giám sát, lưu tối đa 30 ngày. Phía server, `RETENTION_DAYS=30` được đưa vào env và config proctoring-service; script `Code-spark/scripts/cleanup_expired_media.py` quét `media_captures`, mặc định chỉ chạy `--dry-run`, còn `--apply` mới xóa bản ghi và tệp. Blockchain chỉ nhận hash, không nhận ảnh gốc.
