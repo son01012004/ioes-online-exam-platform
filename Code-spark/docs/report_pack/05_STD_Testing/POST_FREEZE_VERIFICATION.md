@@ -1,8 +1,8 @@
-# Post-Freeze Verification — `v1.0-freeze` (`6b7aa2c`) + bản kiểm chứng Docker `v1.1-docker` (chưa gắn tag)
+# Post-Freeze Verification — baseline `v1.1-final` (sau `v1.0-freeze` `6b7aa2c`)
 
-- Thời điểm kiểm chứng v1.0-freeze: `2026-12-20 16:52–17:03 UTC+7`; thời điểm kiểm chứng bản Docker hiện tại: `2026-12-21 00:37–01:11 UTC+7`.
-- Tag `v1.0-freeze` vẫn trỏ tới `6b7aa2c4feec099fac1db3e034c2e704eb448ef7` và không bị ghi đè. Bản Docker hiện tại là các thay đổi chưa commit trong working tree; chưa tạo tag `v1.1-docker`.
-- Phạm vi code: bản đóng băng `v1.0-freeze` (`6b7aa2c`) vẫn dùng làm baseline. Bản Docker `v1.1-docker` có thêm các thay đổi mã nguồn/Compose đang nằm trong working tree (xem `git status --short`), đã được kiểm thử như một tập thống nhất trước khi đề xuất gắn tag; tag mới chưa được tạo vì chờ phê duyệt.
+- Thời điểm kiểm chứng v1.0-freeze: `2026-12-20 16:52–17:03 UTC+7`; thời điểm kiểm chứng bản Docker v1.1-docker: `2026-12-21 00:37–01:11 UTC+7`; thời điểm kiểm chứng baseline `v1.1-final`: `2026-12-21 06:16 UTC+7`.
+- Tag `v1.0-freeze` vẫn trỏ tới `6b7aa2c4feec099fac1db3e034c2e704eb448ef7` và không bị ghi đè. Baseline cuối là commit hiện tại `75500ff` với tag `v1.1-final`; commit `32b8f4e` trước đó mang tag `v1.1-docker`.
+- Phạm vi code: `v1.1-final` dùng lại trạng thái mã nguồn đã commit/tag `v1.1-docker` (`32b8f4e`), gồm Redis cache cho `answer-overlap` và các Dockerfile/image đã cập nhật. Không sửa thêm code ứng dụng hay Dockerfile trong bước đồng bộ tài liệu cuối.
 
 ## Kết quả kiểm thử (chạy tuần tự, không song song)
 
@@ -17,7 +17,19 @@
 
 Tổng số ca tự động chạy lại trực tiếp: **288 PASS / 0 FAIL / 0 SKIP** (148 pytest + 96 vitest + 18 verify-fixes + 26 smoke), cộng unit test Java analytics và kiểm tra toàn vẹn tài liệu đều PASS.
 
-## Bản kiểm chứng Docker `v1.1-docker` (chưa gắn tag)
+## Kiểm thử lại trước khi gắn baseline `v1.1-final` (trên commit `32b8f4e`, 21/12/2026)
+
+Chạy tuần tự trên trạng thái commit hiện tại, không build song song. RAM available sau ba lượt: **5,4 GiB**.
+
+| Suite | Lệnh | Thời điểm kết thúc | Kết quả thực tế |
+|---|---|---|---|
+| Unit test Java analytics | `MAVEN_OPTS="-Xmx512m" mvn test` tại `Code-spark/services/analytics-service` | `2026-12-21T06:16:46+07:00` | **4 PASS / 0 FAIL / 0 SKIP**, `BUILD SUCCESS`, exit 0 (AnalyticsControllerCacheTest 1, AnswerOverlapCacheTest 3) |
+| E2E smoke regression | `bash scripts/smoke-regression.sh` | `2026-12-21T06:16~06:17+07:00` | **26 PASS / 0 FAIL**, exit 0 |
+| E2E verify-fixes | `bash scripts/verify-fixes.sh` | `2026-12-21T06:16~06:17+07:00` | **18 PASS / 0 FAIL**, exit 0 |
+
+Bộ **244 ca tự động** (`148 pytest` + `96 vitest`) và tổng **288 ca** (`244` cộng `18 verify-fixes` + `26 smoke`) trong bảng trên là kết quả chạy từ lần `v1.0-freeze` (`6b7aa2c`) ngày 20/12/2026; không chạy lại trong đợt `v1.1-final` này. Ba suite nêu ở bảng ngay trên được chạy lại thật trên commit `32b8f4e`; commit `75500ff` sau đó chỉ ghi nhận kết quả và tài liệu, không thay đổi code/Dockerfile.
+
+## Bản kiểm chứng Docker `v1.1-docker` (đã commit và gắn tag)
 
 Từ 00:37 đến 01:11 UTC+7 ngày 21/12/2026, toàn bộ hạ tầng (`postgres-db`, `redis`, `kafka`, `ganache`, `eureka-server`) và profile `core` (`identity-service`, `exam-service`, `analytics-service`, `online-exam-service`, `api-gateway`) được dựng lại bằng `docker compose -f docker-compose.yml -f docker-compose.profiles.yml --profile infra --profile core`. Kết quả cuối: tất cả service thuộc compose project `code-spark` đều `Up (healthy)`; `demo_ready.sh` báo bốn health OK và 4/4 tài khoản đăng nhập thành công.
 
