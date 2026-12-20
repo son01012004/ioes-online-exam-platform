@@ -152,7 +152,7 @@ Sáu lỗi cho thấy hai lớp sự cố thường gặp: phân loại lỗi kh
 
 ## 3.4. Giao diện minh họa các chức năng chính
 
-### 3.4.1. Minh họa giao diện theo luồng nghiệp vụ
+### 3.4. Minh họa giao diện theo luồng nghiệp vụ
 
 Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và luồng blockchain thay vì đưa toàn bộ 65 ảnh trong `07_Screenshots/`. Thứ tự hình đi theo chuỗi nghiệp vụ: quản trị, soạn đề, làm bài, giám sát, đối soát.
 
@@ -175,22 +175,6 @@ Phần này chọn lọc 10 ảnh đại diện cho đủ bốn tác nhân và l
 [CHÈN HÌNH 3.21: Chi tiết phiên với webcam, snapshot và log vi phạm — File: images/3_21.png]
 
 [CHÈN HÌNH 3.22: Bảng điều khiển đối soát blockchain và tamper-proof — File: images/3_22.png]
-
-### 3.4.2. Khung đánh giá thử nghiệm người dùng (Mini Pilot 3–5 Thí sinh)
-
-Khung dưới đây dùng để ghi nhận thực nghiệm người dùng thật, sẽ điền sau khi hoàn tất buổi thi thử 10 phút/người với 3–5 Thí sinh. Đây là mẫu thu thập, không phải kết quả đã đo; các ô giá trị được để trống có chủ đích.
-
-**Bảng 3.7. Mẫu ghi nhận Mini Pilot 3–5 Thí sinh**
-
-| Thí sinh | Cảnh báo thật | Cảnh báo giả | Thời gian hoàn thành | SUS ngắn (1–5) | Nhận xét giao diện |
-|---|---:|---:|---:|---:|---|
-| P1 | | | | | |
-| P2 | | | | | |
-| P3 | | | | | |
-| P4 | | | | | |
-| P5 | | | | | |
-
-Cách ghi: “cảnh báo thật” và “cảnh báo giả” được đối chiếu với video phiên thi sau khi có xác nhận của Giám thị; thời gian hoàn thành tính từ lúc bắt đầu làm bài đến lúc nộp; SUS ngắn là điểm hài lòng trung bình trên thang 1–5 cho các phát biểu về độ dễ sử dụng và độ rõ của banner cảnh báo. Nhận xét giao diện ghi lại khó khăn khi pre-check camera/chia sẻ màn hình, khả năng đọc banner và ý kiến về luồng đối soát kết quả. Khung này bổ sung cho các chỉ số kỹ thuật ở Chương 3, không thay thế kiểm thử 474 ca.
 
 ## 3.5. Kết luận chương 3
 

@@ -2,7 +2,7 @@
 
 ## 4.1. Các kết quả đạt được
 
-Đề tài đã xây dựng IOES thành một nền tảng thi trực tuyến hoàn chỉnh cho bốn tác nhân người dùng trên baseline `6b7aa2c` (tag `v1.0-freeze`) [15]. Hệ thống gồm frontend React/Vite, gateway và các dịch vụ Spring Boot, các dịch vụ Node.js/Express, dịch vụ AI Python FastAPI, PostgreSQL, Redis, Apache Kafka và Ganache, với schema `exam_db` gồm 38 bảng thật. Luồng nghiệp vụ được thông suốt từ tạo đề theo ma trận Bloom, trộn đề và lưu seed, pre-check camera/toàn màn hình, làm bài và chụp ảnh màn hình mỗi 5 giây, giám thị vi phạm, nộp bài, chấm điểm đến đối soát blockchain.
+Đề tài đã xây dựng IOES thành một nền tảng thi trực tuyến hoàn chỉnh cho bốn tác nhân người dùng trên baseline `6b7aa2c` (tag `v1.0-freeze`). Hệ thống gồm frontend React/Vite, gateway và các dịch vụ Spring Boot, các dịch vụ Node.js/Express, dịch vụ AI Python FastAPI, PostgreSQL, Redis, Apache Kafka và Ganache, với schema `exam_db` gồm 38 bảng thật. Luồng nghiệp vụ được thông suốt từ tạo đề theo ma trận Bloom, trộn đề và lưu seed, pre-check camera/toàn màn hình, làm bài và chụp ảnh màn hình mỗi 5 giây, giám sát vi phạm, nộp bài, chấm điểm đến đối soát blockchain.
 
 Về dữ liệu và AI, sáu bộ dữ liệu tổng cộng 143.691 tệp và 2.461,18 MB đã được kiểm kê, làm sạch và chia theo phương pháp phù hợp từng bài toán; bộ HPE-360 [11] được dùng để đánh giá tư thế đầu theo ba dải góc. ResNet18 [8] đạt test macro-F1 = 0,8818; `TemporalDebouncer` giảm cảnh báo giả từ 87 xuống 0 mà vẫn giữ 12 sự kiện thật; Ability-Conditioned Wrong-Answer Z-score [16] đạt ROC-AUC = 0,9909 với CI 95% [0,9225–1,0000] trên dữ liệu mô phỏng có 12 cặp gian lận được cấy sẵn. Trong đánh giá bootstrap đầy đủ 179.700 cặp, P@12 = 0,1667 được dùng làm kết quả chính; P@12 = 0,75 (9/12) của benchmark rút gọn chỉ là đối chiếu. Các chỉ số này chứng minh thành phần được thiết kế có thể huấn luyện, đánh giá và tích hợp, nhưng chưa khái quát hóa cho mọi kỳ thi thực tế.
 
@@ -34,7 +34,7 @@ Về tính trung thực khoa học, đề tài công bố cả kết quả mạn
 
 Ngoài các hạn chế nêu trên, đề tài cũng chưa đo gas khi triển khai `ExamRecord.sol` lên Polygon hoặc Mainnet. Toàn bộ thử nghiệm blockchain chạy trên Ganache cục bộ [4], nơi chi phí giao dịch không có ý nghĩa kinh tế và các node không độc lập về mặt vận hành; bản thảo vì thế không nêu con số chi phí thực tế cũng như không khẳng định tính đối chứng đa bên đã được thiết lập.
 
-Về quyền riêng tư, hệ thống đã bổ sung checkbox đồng ý bắt buộc tại bước pre-check `/take` trước khi Thí sinh bấm bắt đầu thi, kèm cấu hình `RETENTION_DAYS=30` và script dọn dẹp `cleanup_expired_media.py` để xóa bản ghi cùng tệp ảnh trong `media_captures` quá 30 ngày (mặc định chạy `--dry-run`). Thiết kế này cũng chỉ neo hash lên chuỗi, không lưu ảnh gốc trên blockchain. Tuy nhiên, trước khi triển khai thực tế quy mô lớn vẫn cần hoàn thiện quy trình pháp lý bảo vệ dữ liệu cá nhân hiện hành, bao gồm căn cứ xử lý, thông báo cho Thí sinh, quyền truy cập/chỉnh sửa/xóa và lưu trữ nhật ký đồng ý.
+Về quyền riêng tư, hệ thống đã bổ sung checkbox đồng ý bắt buộc tại bước pre-check `/exam/:examId/pre-check` (giao diện `/pre-check`) trước khi Thí sinh chuyển sang `/exam/:examId/take` để bắt đầu thi, kèm cấu hình `RETENTION_DAYS=30` và script dọn dẹp `cleanup_expired_media.py` để xóa bản ghi cùng tệp ảnh trong `media_captures` quá 30 ngày (mặc định chạy `--dry-run`). Thiết kế này cũng chỉ neo hash lên chuỗi, không lưu ảnh gốc trên blockchain. Tuy nhiên, trước khi triển khai thực tế quy mô lớn vẫn cần hoàn thiện quy trình pháp lý bảo vệ dữ liệu cá nhân hiện hành, bao gồm căn cứ xử lý, thông báo cho Thí sinh, quyền truy cập/chỉnh sửa/xóa và lưu trữ nhật ký đồng ý.
 
 ## 4.4. Hướng phát triển trong tương lai
 
@@ -72,7 +72,7 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [10] V. Lepetit, F. Moreno-Noguer, and P. Fua, “EPnP: An accurate O(n) solution to the PnP problem,” *International Journal of Computer Vision*, vol. 81, no. 2, pp. 155–166, 2009, doi: 10.1007/s11263-008-0152-6.
 
-[11] S. Li, C. Zhang, X. Huang, W. Xian, M. Li, and C. Lee, “HPE-360: A large-scale dataset for 360-degree head pose estimation,” *arXiv:2402.18320*, 2024.
+[11] HPE-360: bộ ảnh gốc đã được chuyển thành phiên bản méo fisheye từ ba bộ công khai BIWI, 300W-LP và AFLW2000 (v1.0), kèm nhãn yaw/roll/pitch/rho/theta. Tập thô tại máy được dùng để đánh giá MediaPipe FaceMesh và `solvePnP` [CẦN XÁC MINH NGUỒN DATASET HPE-360].
 
 [12] Proctorio, “Proctorio: Online exam proctoring,” 2026. [Online]. Available: https://proctorio.com/
 
@@ -82,7 +82,7 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [15] M. Fowler, *Microservices: A Definition of This New Architectural Term*, 2014. [Online]. Available: https://martinfowler.com/articles/microservices.html
 
-[16] K. Wesolowsky, “Detecting collusion on multiple choice tests: The K-index method,” *Journal of Educational Measurement*, vol. 41, no. 3, pp. 271–285, 2004.
+[16] P. W. Holland, “Assessing unusual agreement between the incorrect answers of two examinees using the K-index: Statistical theory and empirical support,” Educational Testing Service, Princeton, NJ, USA, Research Report RR-96-07, 1996.
 
 [17] F. Pedregosa *et al.*, “Scikit-learn: Machine learning in Python,” *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.
 

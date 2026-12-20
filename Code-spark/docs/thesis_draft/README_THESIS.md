@@ -1,6 +1,6 @@
 # README — Bản thảo Đồ án Tốt nghiệp IOES
 
-Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `ioes-online-exam-platform` tại baseline `c1d7cd7`, với Phase 12 code freeze tại tag `v1.0-freeze`. Bản thảo gồm đúng bốn chương, một phần mở đầu và một tệp đối chiếu. Nội dung được chọn lọc từ `Code-spark/docs/report_pack/`; log thô, 474 dòng case-level và lịch sử debug không sao chép vào thân bản thảo.
+Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `ioes-online-exam-platform` tại baseline `6b7aa2c` (tag `v1.0-freeze`). Bản thảo gồm đúng bốn chương, một phần mở đầu và một tệp đối chiếu. Nội dung được chọn lọc từ `Code-spark/docs/report_pack/`; log thô, 474 dòng case-level và lịch sử debug không sao chép vào thân bản thảo.
 
 ## 1. Danh sách tệp
 
@@ -9,7 +9,7 @@ Thư mục này chứa toàn bộ nội dung bản thảo ĐATN của dự án `
 | `00_Mo_Dau.md` | Thông tin đề tài, lời cảm ơn, tóm tắt, abstract, đóng góp cá nhân, từ viết tắt và dàn ý bốn chương |
 | `01_Chuong1_Tong_Quan.md` | Tổng quan đề tài, so sánh giải pháp và cơ sở lý thuyết |
 | `02_Chuong2_Phan_Tich_Va_Thiet_Ke.md` | Yêu cầu, RBAC, kiến trúc, threat model blockchain, cơ sở dữ liệu và thuật toán lõi |
-| `03_Chuong3_Xay_Dung_Va_Thu_Nghiem.md` | Cài đặt, dữ liệu, huấn luyện, kiểm thử, cache Phase 9, Mini Pilot và giao diện |
+| `03_Chuong3_Xay_Dung_Va_Thu_Nghiem.md` | Cài đặt, dữ liệu, huấn luyện, kiểm thử, cache Phase 9 và giao diện |
 | `04_Chuong4_Ket_Luan_Va_Huong_Phat_Trien.md` | Kết quả, đóng góp, bốn hạn chế, hướng phát triển và tài liệu tham khảo IEEE |
 | `images/` | 29 PNG đã được kiểm tra, dùng trực tiếp cho 29 placeholder trong Chương 2 và Chương 3 |
 
@@ -19,12 +19,12 @@ Số từ được đếm bằng biểu thức chính quy trên các dòng có n
 
 | File | Lines | Words | Số hình | Số bảng |
 |---|---:|---:|---:|---:|
-| `00_Mo_Dau.md` | 85 | 1.733 | 0 | 1 |
+| `00_Mo_Dau.md` | 84 | 1.719 | 0 | 1 |
 | `01_Chuong1_Tong_Quan.md` | 89 | 2.435 | 0 | 1 |
-| `02_Chuong2_Phan_Tich_Va_Thiet_Ke.md` | 171 | 3.495 | 7 | 5 |
-| `03_Chuong3_Xay_Dung_Va_Thu_Nghiem.md` | 197 | 3.903 | 22 | 6 |
-| `04_Chuong4_Ket_Luan_Va_Huong_Phat_Trien.md` | 104 | 2.589 | 0 | 0 |
-| **Tổng 4 chương + mở đầu** | **646** | **14.155** | **29** | **13** |
+| `02_Chuong2_Phan_Tich_Va_Thiet_Ke.md` | 171 | 3.505 | 7 | 5 |
+| `03_Chuong3_Xay_Dung_Va_Thu_Nghiem.md` | 181 | 3.652 | 22 | 5 |
+| `04_Chuong4_Ket_Luan_Va_Huong_Phat_Trien.md` | 104 | 2.625 | 0 | 0 |
+| **Tổng 4 chương + mở đầu** | **629** | **13.936** | **29** | **12** |
 
 Chỉ có Chương 2 và Chương 3 chèn hình; Chương 1 và Chương 4 là chương lý luận và tổng kết nên không dùng placeholder.
 
@@ -70,7 +70,7 @@ Phase 9 đã cập nhật kết quả Soak sau cache trong Chương 3 và đồn
 
 Bổ sung đối chiếu sau Phase 10: số FK trong `exam_db` là 18 trên 15 bảng; collusion được tách thành bộ bootstrap đầy đủ (`ROC-AUC 0,9909`, `P@12 0,1667`, dùng làm kết quả chính) và benchmark rút gọn (`P@12 0,75`); `mcq_collusion` là dữ liệu mô phỏng với 12 cặp gian lận được cấy sẵn; modularity là 0,7667 với sai biệt 0,7628 ở một số bảng tổng hợp; Soak trước cache có 600/600 mẫu `answer_overlap` timeout, còn sau cache TTL 60 giây có 0% lỗi, P95 48,19 ms và 30 RPS. Các điểm này đã được phản ánh trong Chương 2, Chương 3 và Chương 4.
 
-Phase 12 bổ sung bốn nhóm cập nhật vào bản thảo: (1) bảng NFR-04 nêu rõ bốn API ổn định và ghi chú `answer-overlap` được tối ưu riêng ở mục 3.3.3; (2) threat model blockchain làm rõ giả định tách khóa ví của DBA; (3) Chương 4 ghi nhận checkbox consent ở `/take`, `RETENTION_DAYS=30` và script dọn ảnh; (4) ngưỡng head pose mặc định được đồng bộ thành yaw 30°/pitch 25°/roll 25° kèm biến môi trường ghi đè. Chương 1 và Chương 3 bổ sung trích dẫn `[19]`–`[24]`; thuật ngữ người dự thi được thống nhất là “Thí sinh”, còn “sinh viên” chỉ dùng cho người thực hiện đồ án ở phần mở đầu.
+Phase 12 bổ sung bốn nhóm cập nhật vào bản thảo: (1) bảng NFR-04 đối chiếu Phase 6 (0% lỗi ở 10/30/50 VU) và Step Test (timeout `answer-overlap` từ 30 VU trong Phase 7, tối ưu riêng ở mục 3.3.3); (2) threat model blockchain làm rõ giả định tách khóa ví của DBA; (3) Chương 4 ghi nhận checkbox consent ở `/exam/:examId/pre-check`, `RETENTION_DAYS=30` và script dọn ảnh; (4) ngưỡng head pose mặc định được đồng bộ thành yaw 30°/pitch 25°/roll 25° kèm biến môi trường ghi đè. Chương 1 và Chương 3 bổ sung trích dẫn `[19]`–`[24]`; thuật ngữ người dự thi được thống nhất là “Thí sinh”, còn “sinh viên” chỉ dùng cho người thực hiện đồ án ở phần mở đầu.
 
 ## 4. Kiểm tra tính nhất quán
 
@@ -78,4 +78,4 @@ Phase 12 bổ sung bốn nhóm cập nhật vào bản thảo: (1) bảng NFR-04
 - Stack khớp thực tế: Java Spring Boot, Node.js/Express, Python FastAPI, React/Vite, PostgreSQL, Redis, Apache Kafka và Ganache `ExamRecord.sol`.
 - Schema được trình bày theo nhóm bảng lõi, có ghi nhận 38 bảng, 383 cột và các FK/PK chính; không đổ danh sách thô 38 bảng.
 - Các giới hạn được nêu rõ ở Chương 3 và Chương 4: YOLOv8n mAP@50 = 0,2929 chỉ là tín hiệu phụ trợ do 69 ảnh duy nhất sau MD5; MediaPipe >30° còn 65,07%; Eye Tracking `GroupKFold` AUC = 0,5811 do domain gap Tobii/webcam; điểm nghẽn analytics-service đã được khắc phục bằng cache TTL 60 giây, còn giới hạn multi-node/distributed cache chưa được kiểm chứng.
-- Mỗi chương từ 1 đến 4 có mục kết luận riêng, lần lượt là 1.4, 2.5, 3.5 và 4.6. Cấu trúc `1.1`/`1.1.1` được giữ nguyên; Chương 2 bổ sung mục 2.3.2 về threat model blockchain, Chương 3 bổ sung mục 3.4.2 về khung Mini Pilot.
+- Mỗi chương từ 1 đến 4 có mục kết luận riêng, lần lượt là 1.4, 2.5, 3.5 và 4.6. Cấu trúc `1.1`/`1.1.1` được giữ nguyên; Chương 2 bổ sung mục 2.3.2 về threat model blockchain.

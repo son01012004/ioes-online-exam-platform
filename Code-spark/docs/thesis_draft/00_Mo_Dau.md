@@ -68,7 +68,6 @@ Về kiểm thử và thực nghiệm, sinh viên chuẩn bị sáu bộ dữ li
 | SRS/SDD/STD | Software Requirements / Design / Test Document |
 | Spike Test | Kiểm thử tăng tải đột ngột |
 | Step Test | Kiểm thử tăng tải theo bậc |
-| SUS | System Usability Scale — thang đo mức sử dụng được |
 | VU | Virtual User — người dùng ảo |
 | WS | WebSocket |
 
@@ -78,7 +77,7 @@ Về kiểm thử và thực nghiệm, sinh viên chuẩn bị sáu bộ dữ li
 
 **Chương 2 — Phân tích yêu cầu và thiết kế hệ thống IOES.** Xác định bốn tác nhân, 13 user stories trọng tâm, 15 yêu cầu chức năng và 8 yêu cầu phi chức năng; mô hình hóa use case và ma trận RBAC 56 ô; thiết kế kiến trúc microservices, luồng nghiệp vụ, mô hình mối đe dọa của blockchain, triển khai Docker profiles, schema `exam_db` và ba thuật toán lõi.
 
-**Chương 3 — Xây dựng hệ thống, thực nghiệm dữ liệu và đánh giá.** Mô tả môi trường thực nghiệm, tích hợp các phân hệ, quy trình dữ liệu và kết quả huấn luyện; báo cáo kiểm thử chức năng, bảo mật và hiệu năng bao gồm kết quả Soak sau cache TTL 60 giây; trình bày khung Mini Pilot và có chọn lọc giao diện của bốn tác nhân cùng luồng blockchain.
+**Chương 3 — Xây dựng hệ thống, thực nghiệm dữ liệu và đánh giá.** Mô tả môi trường thực nghiệm, tích hợp các phân hệ, quy trình dữ liệu và kết quả huấn luyện; báo cáo kiểm thử chức năng, bảo mật và hiệu năng bao gồm kết quả Soak sau cache TTL 60 giây; trình bày có chọn lọc giao diện của bốn tác nhân cùng luồng blockchain.
 
 **Chương 4 — Kết luận và hướng phát triển.** Tổng hợp kết quả đạt được và đóng góp, nêu các hạn chế đã kiểm chứng bằng số liệu, đề xuất hướng phát triển, liệt kê tài liệu tham khảo theo định dạng IEEE và kết luận chung của toàn bản thảo.
 

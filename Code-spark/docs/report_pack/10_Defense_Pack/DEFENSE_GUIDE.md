@@ -1,6 +1,6 @@
 # Bộ tài liệu bảo vệ đồ án (Defense Pack)
 
-Baseline khởi động `c1d7cd7` (Phase 11). Baseline chốt Phase 12: **code freeze `v1.0-freeze`**. Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 22 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
+Baseline chốt Phase 12: `6b7aa2c` (tag `v1.0-freeze`). Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 22 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
 
 Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**; thuật ngữ kỹ thuật giữ nguyên tiếng Anh.
 
@@ -34,15 +34,15 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 
 1. Chạy `bash scripts/demo_ready.sh` từ repo root: kiểm tra RAM available ≥ 1,5 GiB, disk ≥ 5 GiB, Docker daemon, health gateway/online exam/proctoring/Postgres và đăng nhập 4 tài khoản mẫu.
 2. Kỳ vọng cuối script: `Cả 4 tài khoản đăng nhập thành công` và `Môi trường sẵn sàng cho demo.`
-3. Mở sẵn 2 tab: tab Thí sinh `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/take`, tab quản trị `/admin/security`.
+3. Mở sẵn 2 tab: tab Thí sinh `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/pre-check`, tab quản trị `/admin/security`.
 
 ### B.1. Dòng thời gian
 
 | Thời điểm | Ai | Thao tác | Điều cần nói / cần thấy |
 |---|---|---|---|
 | 0:00–0:30 | Người trình bày | Giới thiệu IOES cho 4 Actor, nêu mục tiêu demo 3 luồng ăn điểm | Không mở nhiều tab lạ; stack đã healthy |
-| 0:30–1:30 | Thí sinh | Vào `/pre-check`, xác nhận **camera** và **chia sẻ toàn màn hình**, tick **checkbox đồng ý quyền riêng tư** trước khi bấm bắt đầu | Nhấn mạnh `getDisplayMedia` chỉ nhận `displaySurface:'monitor'`; nút bắt đầu bị khóa nếu chưa consent |
-| 1:30–2:30 | Thí sinh | Vào `/take`, bấm **F5 liên tục** vài lần | Trang phải giữ phiên thi, không lặp fetch vô hạn; hành vi tải lại bị ghi nhận |
+| 0:30–1:30 | Thí sinh | Vào `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/pre-check`, xác nhận **camera** và **chia sẻ toàn màn hình**, tick **checkbox đồng ý quyền riêng tư** trước khi bấm bắt đầu | Nhấn mạnh `getDisplayMedia` chỉ nhận `displaySurface:'monitor'`; nút bắt đầu bị khóa nếu chưa consent |
+| 1:30–2:30 | Thí sinh | Vào `/exam/f7e08502-7be2-4d48-b8dd-348b8ecf685d/take`, bấm **F5 liên tục** vài lần | Trang phải giữ phiên thi, không lặp fetch vô hạn; hành vi tải lại bị ghi nhận |
 | 2:30–3:00 | Thí sinh | **Tắt chia sẻ màn hình** (stop share) | Banner giám thị hiện cảnh báo **SCREEN_SHARE_STOPPED** |
 | 3:00–4:00 | Quản trị viên | `/admin/security` → Đối soát Blockchain: sửa điểm **60 → 100** → bấm verify | `verified = false`, hash keccak/SHA-256 lệch; giải thích đây là bằng chứng chống sửa điểm |
 | 4:00–4:30 | Quản trị viên | Khôi phục điểm **100 → 60** → verify lại | `verified = true`, 3/3 check khớp |
@@ -58,7 +58,7 @@ Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Gi�
 
 ### B.3. Phương án dự phòng
 
-- Nếu `/take` lỗi mạng: dùng ảnh chụp sẵn [06_student_warning_banner.png](../07_Screenshots/04_student/06_student_warning_banner.png) và giải thích luồng.
+- Nếu `/exam/:examId/take` lỗi mạng: dùng ảnh chụp sẵn [06_student_warning_banner.png](../07_Screenshots/04_student/06_student_warning_banner.png) và giải thích luồng.
 - Nếu blockchain chậm: dùng panel [02_blockchain_verification_panel.png](../07_Screenshots/05_blockchain_devsecops/02_blockchain_verification_panel.png).
 - Nếu answer-overlap timeout: nói đây là điểm nghẽn trước cache đã ghi nhận tại [PHASE7_LOAD_SPIKE_SOAK_REPORT.md](../05_STD_Testing/performance_load/PHASE7_LOAD_SPIKE_SOAK_REPORT.md); Phase 9 đã dùng cache TTL 60s, đo lại 0% lỗi và P95 48,19 ms. Giới hạn còn lại là multi-node/distributed cache chưa thử nghiệm.
 
@@ -101,7 +101,7 @@ Ablation trên 36 episode có nhãn: sau debounce còn **12 episode sự kiện 
 Có nguy cơ đó, nên báo cáo kèm **bootstrap 95% CI [0,9225–1,0000]** và so 4 phương pháp; exact-match cũng 0,9816 nhưng P@12 chỉ 0,083. CI rộng ở cận trên phản ánh đúng số cặp ít.
 
 **7. Hai bộ số P@12 được hiểu thế nào?**
-Bộ chính lấy từ đánh giá bootstrap 179.700 cặp cho `P@12 = 0,1667`; benchmark rút gọn trả 12 cặp nên ghi `P@12 = 0,75` (9/12). Không trộn hai bộ này: bộ bootstrap dùng toàn ma trận và có CI 95%, còn bộ rút gọn chỉ đối chiếu artifact. `ROC-AUC = 0,9909` chứng minh thuật toán đúng trên dữ liệu có cặp gian lận cấy sẵn, chưa khái quát cho mọi kỳ thi thật.
+Bộ chính chấm toàn bộ ma trận 179.700 cặp, trong đó tỷ lệ nền chỉ là 12/179.700 ≈ 0,0067%; con số này không đổi trong từng mẫu bootstrap 2.000 cặp. `P@12 = 0,1667` được ước lượng bằng 1.000 lần bootstrap; benchmark rút gọn trả 12 cặp nên ghi `P@12 = 0,75` (9/12). Không trộn hai bộ này: bộ bootstrap dùng toàn ma trận và có CI 95%, còn bộ rút gọn chỉ đối chiếu artifact. `ROC-AUC = 0,9909` chứng minh thuật toán đúng trên dữ liệu có cặp gian lận cấy sẵn, chưa khái quát cho mọi kỳ thi thật.
 
 **8. Blockchain có thực sự chống sửa điểm không, hay chỉ là hash khác?**
 Có: `verified` chỉ `true` khi tx confirmed, keccak on-chain khớp hash tính lại, và SHA-256 off-chain khớp bản ghi. Kịch bản 60→100→60 cho `true→false→true` (case J6).
@@ -137,7 +137,7 @@ Ma trận 56 ô trong SRS, kiểm bằng JWT case J5a/J5b (Thí sinh gọi API q
 Có xử lý: dedup MD5 trước chia, stratified 80/10/10 seed 42, GroupKFold theo Thí sinh cho eye tracking. Đây là lý do AUC thật thấp hơn vẻ ngoài.
 
 **19. Quyền riêng tư và đạo đức giám sát được xử lý thế nào?**
-Phase 12 đã bịt hai điểm hở trực tiếp: bước pre-check `/take` có checkbox đồng ý bắt buộc trước khi bắt đầu thi, và cấu hình `RETENTION_DAYS=30` đi kèm script `cleanup_expired_media.py` (mặc định `--dry-run`) để xóa bản ghi/tệp ảnh quá hạn. Hệ thống chỉ neo hash lên chuỗi, không lưu ảnh gốc trên blockchain. Tuy nhiên, đây mới là kiểm soát kỹ thuật; trước khi triển khai thực tế vẫn cần hoàn thiện quy trình pháp lý về dữ liệu cá nhân.
+Phase 12 đã bịt hai điểm hở trực tiếp: bước pre-check `/exam/:examId/pre-check` có checkbox đồng ý bắt buộc trước khi bắt đầu thi, và cấu hình `RETENTION_DAYS=30` đi kèm script `cleanup_expired_media.py` (mặc định `--dry-run`) để xóa bản ghi/tệp ảnh quá hạn. Hệ thống chỉ neo hash lên chuỗi, không lưu ảnh gốc trên blockchain. Tuy nhiên, đây mới là kiểm soát kỹ thuật; trước khi triển khai thực tế vẫn cần hoàn thiện quy trình pháp lý về dữ liệu cá nhân.
 
 **20. Nếu có thêm 3 tháng, làm gì trước?**
 Theo thứ tự ưu tiên có bằng chứng: (1) distributed cache và invalidation giữa nhiều node analytics, đo lại với hàng nghìn Thí sinh; (2) bổ sung ảnh YOLO thật và dữ liệu collusion ngoài bộ cấy sẵn; (3) gaze 3D có hiệu chuẩn đa thiết bị; (4) neo hash lên mạng có nhiều bên đối soát và đo gas.
@@ -146,4 +146,4 @@ Theo thứ tự ưu tiên có bằng chứng: (1) distributed cache và invalida
 Cache chỉ tăng tốc khi truy vấn lặp lại và trả `X-Cache: HIT`; lần đầu tiên hoặc sau khi TTL hết hạn vẫn là `MISS` và phải tính lại — ở 10 VU, Phase 7 đo `answer-overlap` MISS ~318 ms. Vì vậy cache không sửa được thuật toán chậm, chỉ che độ trễ cho truy vấn lặp. Hướng giải quyết lâu dài là tính toán bất đồng bộ qua Kafka và dùng distributed cache có invalidation giữa các node, rồi đo lại Step/Spike/Soak. Trên UI giảng viên hiện có badge `X-Cache` và nút “Làm mới” để bấm liên tiếp cho Hội đồng thấy `MISS → HIT`.
 
 **22. Dữ liệu giám sát có bị giữ mãi không? (30–45 giây)**
-Không. Ở `/take`, Thí sinh phải tick checkbox đồng ý thì nút bắt đầu mới mở; nội dung checkbox nói rõ thu thập ảnh webcam, ảnh chụp màn hình và sự kiện giám sát, lưu tối đa 30 ngày. Phía server, `RETENTION_DAYS=30` được đưa vào env và config proctoring-service; script `Code-spark/scripts/cleanup_expired_media.py` quét `media_captures`, mặc định chỉ chạy `--dry-run`, còn `--apply` mới xóa bản ghi và tệp. Blockchain chỉ nhận hash, không nhận ảnh gốc.
+Không. Ở `/exam/:examId/pre-check`, Thí sinh phải tick checkbox đồng ý thì nút bắt đầu mới mở; nội dung checkbox nói rõ thu thập ảnh webcam, ảnh chụp màn hình và sự kiện giám sát, lưu tối đa 30 ngày. Phía server, `RETENTION_DAYS=30` được đưa vào env và config proctoring-service; script `Code-spark/scripts/cleanup_expired_media.py` quét `media_captures`, mặc định chỉ chạy `--dry-run`, còn `--apply` mới xóa bản ghi và tệp. Hiện chưa có cron job tự động; quản trị viên sẽ chạy `--apply` thủ công định kỳ sau mỗi đợt thi kết thúc, còn tự động hóa bằng cron/scheduler là hướng khi đưa vào vận hành thật. Blockchain chỉ nhận hash, không nhận ảnh gốc.
