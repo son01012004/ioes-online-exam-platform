@@ -1,6 +1,6 @@
 # STD — Software Test Document
 
-Baseline `4aeafc7`. Kế hoạch kiểm thử tổng thể và ma trận truy vết yêu cầu (RTM) nối US/FR → test case → kết quả thật Phase 6/7.
+Artifact gốc sinh tại commit `4aeafc7` (mã commit tại thời điểm sinh artifact, không phải lệch phiên bản). Kế hoạch kiểm thử tổng thể và ma trận truy vết yêu cầu (RTM) nối US/FR → test case → kết quả thật Phase 6/7.
 
 ## 1. Chiến lược kiểm thử
 
@@ -51,7 +51,7 @@ Phân rã API/RBAC 134 case: 4 case đăng nhập (`API-AUTH-001..004`, mỗi ac
 
 | Kịch bản | Mẫu | Quan sát chính |
 |---|---:|---|
-| Step 10→100 VU, 6 API | 73.188 | P95 toàn cụm tăng 83,3 → 1170,4 ms; qua 50 VU `answer_overlap` vượt 15 s (read timeout) |
+| Step 10→100 VU, 6 API | 73.188 | P95 toàn cụm tăng 83,3 → 1170,4 ms; từ 30 VU `answer_overlap` bắt đầu vượt 15 s (29/30 mẫu timeout ở 30 VU) |
 | Spike 5 → 80 VU | 3.490 | P95 lúc spike 752,73 ms; pha sau hồi phục P95 76,36 ms (≈76 ms, thấp hơn 79,45 ms trước spike) |
 | Soak 30 VU / 300 s | 1.770 | `login`/`exams` 0% lỗi, RPS ổn định; `answer_overlap` drift latency (P95 ≈15 s) |
 

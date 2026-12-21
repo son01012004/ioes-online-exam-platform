@@ -82,7 +82,7 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [14] Safe Exam Browser, “Official documentation,” 2026. [Online]. Available: https://safeexambrowser.org/. Accessed: Dec. 20, 2026.
 
-[15] M. Fowler, *Microservices: A Definition of This New Architectural Term*, 2014. [Online]. Available: https://martinfowler.com/articles/microservices.html. Accessed: Dec. 20, 2026.
+[15] J. Lewis and M. Fowler, *Microservices: A Definition of This New Architectural Term*, 2014. [Online]. Available: https://martinfowler.com/articles/microservices.html. Accessed: Dec. 20, 2026.
 
 [16] P. W. Holland, “Assessing unusual agreement between the incorrect answers of two examinees using the K-index: Statistical theory and empirical support,” Educational Testing Service, Princeton, NJ, USA, Research Report RR-96-07, 1996.
 

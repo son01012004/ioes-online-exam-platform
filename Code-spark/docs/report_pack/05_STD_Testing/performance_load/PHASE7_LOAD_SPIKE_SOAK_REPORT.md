@@ -104,7 +104,7 @@ Phase 9 lưu 43613 mẫu thô tại `phase9_soak_samples.csv` / `phase9_soak_res
 
 - `submission` trong Step trả 500 cho mọi mẫu: submission được tạo sẵn bằng SQL chỉ với các cột tối thiểu; API submit kỳ vọng thêm trạng thái hợp lệ (đã được xác nhận 200 khi seed đúng qua `POST /quizzes/:id/start`). Đây là lỗi harness Phase 7, không phải regression của API.
 - `exam_start` có 409 ở một số mẫu: `startQuiz` chặn đúng nghiệp vụ khi user đã có submission hoạt động; `psql UPDATE` dọn trạng thái chạy trong transaction nên đôi khi chưa kịp thấy. Không phải lỗi server.
-- `answer_overlap` trong Soak trước cache bị ReadTimeout ở toàn bộ 600 mẫu (P95 ~15s) dù tại Step 10–100 VU vẫn có phản hồi 200. Đây là tín hiệu latency drift/căng thẳng connection-pool của analytics-service dưới tải liên tục năm phút.
+- `answer_overlap` trong Soak trước cache bị ReadTimeout ở toàn bộ 600 mẫu (P95 ~15s) dù Step 10 VU vẫn có 445/445 phản hồi 200 (P95 318,92 ms); raw `phase7_step_samples.csv` cho thấy timeout 15 s bắt đầu ở 30 VU với 29/30 mẫu status `0`, rồi 100% timeout ở 50/75/100 VU. Đây là tín hiệu latency drift/căng thẳng connection-pool của analytics-service dưới tải liên tục năm phút.
 
 - Phase 9 cài cache in-memory TTL 60 giây, tối đa 64 key, key `answer_overlap:{examId}:{minShared}:{limit}`. Soak sau tối ưu giữ `answer_overlap` ở 0.0% lỗi, P95 48.19 ms và 30.0 RPS trong 300 giây; đây là kết quả kiểm chứng của RCA trên, không phải thay đổi logic tính điểm hay phân quyền.
 

@@ -52,7 +52,7 @@ Chuỗi giá trị giữa các story là: Giảng viên chuẩn bị đề → Q
 | NFR-01 | JWT từ chối token thiếu, sai chữ ký, sửa payload và `alg=none` | Bốn ca JWT trả 401 |
 | NFR-02 | RBAC từ chối STUDENT gọi API quản trị | J5a và J5b trả 403 |
 | NFR-03 | Phát hiện sửa điểm, khôi phục thì đối soát lại thành công | J6 trả `true → false → true` |
-| NFR-04 | Bốn API `login`, `exams`, `answer-overlap` và `screenshot` có error rate 0% ở 10/30/50 VU trong Phase 6; ở Step Test (Phase 7) riêng `answer-overlap` bị timeout từ 30 VU trở lên và được đánh giá, tối ưu riêng ở mục 3.3.3 | 155.522 mẫu ở Phase 6 |
+| NFR-04 | Bốn API `login`, `exams`, `answer-overlap` và `screenshot` có error rate 0% ở 10/30/50 VU trong Phase 6; ở Step Test (Phase 7) riêng `answer-overlap` bắt đầu timeout từ 30 VU (29/30 mẫu theo raw Phase 7) và được đánh giá, tối ưu riêng ở mục 3.3.3 | 155.522 mẫu ở Phase 6 |
 | NFR-05 | Giao diện 1440×900 cho bốn tác nhân, chụp tự động | 65 ảnh trong `07_Screenshots/` |
 | NFR-06 | Giảm cảnh báo giả bằng debounce 2,5/3,0 giây | FP 87 → 0 |
 | NFR-07 | Tài liệu và sơ đồ tiếng Việt, PNG 300 DPI | Bảy sơ đồ và 15 biểu đồ |

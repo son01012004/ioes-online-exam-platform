@@ -81,7 +81,7 @@ Sơ đồ chung: **nguồn → cấu trúc → làm sạch/MD5 dedup → chống
 | `10_hpe360_real_mae_by_angle.png` | MAE và face-detection rate theo 3 dải góc | Face detection rơi 92,20% → 65,07% khi góc >30° → cần ngưỡng 30/25/25° + debounce |
 | `11_eye_tracking_groupkfold_roc_fi.png` | ROC 5-fold GroupKFold + feature importance | HistGradientBoosting đạt AUC 0,5811 ± 0,0341, hơn baseline 0,5182 nhưng vẫn khiêm tốn |
 | `12_collusion_4methods_bootstrap.png` | 4 phương pháp + CI bootstrap 95% | Ability-Conditioned Z-score có AUC cao nhất (0,9909 [0,9225–1,0000]); PR-AUC cao nhất thuộc cosine (0,7209) |
-| `13_step_load_6apis_p95_rps.png` | Step 10→100 VU trên 6 API | P95 tăng 83,3 → 1170,4 ms; qua 50 VU `answer_overlap` vượt 15 s, là điểm nghẽn chính |
+| `13_step_load_6apis_p95_rps.png` | Step 10→100 VU trên 6 API | P95 tăng 83,3 → 1170,4 ms; từ 30 VU `answer_overlap` bắt đầu vượt 15 s (29/30 mẫu timeout), là điểm nghẽn chính |
 | `14_spike_test_recovery.png` | Spike 5 → 80 VU → 5 VU | P95 lúc spike 752,73 ms; sau spike P95 76,36 ms ≈ 76 ms, hồi phục nhanh hơn cả mức trước spike (79,45 ms) |
 | `15_soak_test_docker_cpu_ram.png` | Soak 30 VU / 300 s + docker stats | `login`/`exams` 0% lỗi ổn định; `answer_overlap` drift latency; RAM/CPU infra không có dấu hiệu rò rỉ hay OOM |
 
