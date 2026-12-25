@@ -1,6 +1,6 @@
 # Bộ tài liệu bảo vệ đồ án (Defense Pack)
 
-Baseline cuối: `07522b9` (tag `v1.1-final`). Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 24 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
+Baseline cuối: `bb045c2` (tag `v1.2-secfix`). Tài liệu gồm 3 phần: dàn ý 15 slide, kịch bản demo sống 5 phút bám theo [`scripts/demo_ready.sh`](../../../../scripts/demo_ready.sh), và 24 câu hỏi phản biện kèm trả lời ngắn có số liệu thật. Kết quả Phase 9–10 đã được đồng bộ, đặc biệt là tối ưu cache `answer-overlap`.
 
 Quy ước: 4 Actor chuẩn là **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**; thuật ngữ kỹ thuật giữ nguyên tiếng Anh.
 

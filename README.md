@@ -2,7 +2,7 @@
 
 IOES là nền tảng thi trực tuyến phục vụ đồ án tốt nghiệp, tập trung vào 4 actor chuẩn: **Quản trị viên**, **Giảng viên**, **Giám thị**, **Thí sinh**. Hệ thống ghép luồng thi thật với giám sát AI, phân tích gian lận theo cặp và đối soát kết quả trên blockchain local.
 
-README này là bản đồ trung tâm cho lập trình viên và Hội đồng chấm: kiến trúc, số liệu chốt, Quick Start, kiểm thử và điều hướng toàn bộ tài liệu trong [`Code-spark/docs/report_pack/`](Code-spark/docs/report_pack/README.md). Baseline hiện tại: `41ffa32` (Phase 8). Mọi con số trong README bám theo artifact thật trong repository; không dùng metric suy diễn.
+README này là bản đồ trung tâm cho lập trình viên và Hội đồng chấm: kiến trúc, số liệu chốt, Quick Start, kiểm thử và điều hướng toàn bộ tài liệu trong [`Code-spark/docs/report_pack/`](Code-spark/docs/report_pack/README.md). Baseline hiện tại: `bb045c2` (tag `v1.2-secfix`). Mọi con số trong README bám theo artifact thật trong repository; không dùng metric suy diễn.
 
 ## 1. Tổng quan dự án
 

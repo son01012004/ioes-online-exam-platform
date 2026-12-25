@@ -4,7 +4,7 @@
 **Khoa:** Điện toán và Công nghệ số năng lượng
 **Chuyên ngành:** Công nghệ phần mềm
 **Mã đề tài:** IOES-2026
-**Baseline mã nguồn và tài liệu:** `07522b9` (tag `v1.1-final`)
+**Baseline mã nguồn và tài liệu:** `bb045c2` (tag `v1.2-secfix`)
 **Sinh viên:** Nguyễn Hoàng Sơn
 **Mã sinh viên:** 22810310281
 **Giảng viên hướng dẫn:** [Họ tên GVHD]
@@ -81,4 +81,4 @@ Về kiểm thử và thực nghiệm, sinh viên chuẩn bị sáu bộ dữ li
 
 **Chương 4 — Kết luận và hướng phát triển.** Tổng hợp kết quả đạt được và đóng góp, nêu các hạn chế đã kiểm chứng bằng số liệu, đề xuất hướng phát triển, liệt kê tài liệu tham khảo theo định dạng IEEE và kết luận chung của toàn bản thảo.
 
-Toàn bộ số liệu trong bản thảo được đối chiếu với artifact gốc trong `Code-spark/docs/report_pack/` tại baseline `07522b9` (tag `v1.1-final`); chi tiết vận hành, log thô và danh sách ca kiểm thử đầy đủ được dẫn chiếu về kho tài liệu gốc thay vì sao chép vào thân bản thảo. Mã nguồn và phụ lục thực nghiệm lưu tại repository nội bộ dự án.
+Toàn bộ số liệu trong bản thảo được đối chiếu với artifact gốc trong `Code-spark/docs/report_pack/` tại baseline `bb045c2` (tag `v1.2-secfix`); chi tiết vận hành, log thô và danh sách ca kiểm thử đầy đủ được dẫn chiếu về kho tài liệu gốc thay vì sao chép vào thân bản thảo. Mã nguồn và phụ lục thực nghiệm lưu tại repository nội bộ dự án.
