@@ -24,19 +24,31 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "axios": "^1.12.2",
+    "axios": "^1.22.0",
     "common-node-library": "file:../common-node",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "ethers": "^6.15.0",
     "express": "^5.1.0",
-    "joi": "^18.0.1",
+    "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.2",
     "kafkajs": "^2.2.4",
     "pg": "^8.16.3",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.7",
     "socket.io": "^4.7.5"
+  },
+  "overrides": {
+    "brace-expansion": "1.1.20",
+    "cross-spawn": "7.1.2",
+    "proxy-addr": "2.0.8",
+    "body-parser": "2.4.0",
+    "path-to-regexp": "8.4.0",
+    "ws": "8.23.4",
+    "lodash": "4.18.0",
+    "engine.io": "6.6.13",
+    "socket.io-parser": "4.2.8",
+    "form-data": "4.0.7"
   },
   "devDependencies": {
     "nodemon": "^3.1.10",

@@ -297,12 +297,12 @@ services:
 
   online-exam-service:
     profiles: ["core"]
-    image: node:22-alpine
+    build:
+      context: ./services
+      dockerfile: online_exam_service/Dockerfile
+    image: code-spark/online-exam-service:local
     container_name: online-exam-service
     working_dir: /app
-    volumes:
-      - ./services/online_exam_service:/app
-      - ./services/common-node:/common-node:ro
     environment:
       PORT: 9004
       HOST: 0.0.0.0
@@ -320,7 +320,7 @@ services:
       PROCTORING_SERVICE_URL: http://proctoring-service:8082
       BLOCKCHAIN_RPC_URL: http://ganache-cli:7545
       JWT_SECRET: ${JWT_SECRET}
-    command: sh -c "npm install --omit=dev --no-audit --no-fund --install-links && node server.js"
+    command: ["node", "server.js"]
     ports:
       - "9004:9004"
     mem_limit: 384m

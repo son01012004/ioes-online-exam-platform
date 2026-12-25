@@ -113,8 +113,8 @@ Kịch bản tamper-proof chuẩn dùng điểm gốc 60, sửa thành 100 rồi
 | Công cụ/phạm vi | CRITICAL | HIGH | Ghi chú |
 |---|---|---|---|
 | Gitleaks trên `Code-spark/` (~61 MB) | — | 30 finding/16 file (`generic-api-key` 28, `gcp-api-key` 2) | 29/30 ở file `.env` cục bộ (không được Git theo dõi, đã chặn `.gitignore`) — key thử nghiệm cục bộ; 1 finding còn lại là ví dụ placeholder trong `online_exam_service/README.md`. **0 secret thật trong mã nguồn đã commit.** |
-| Trivy `code-spark/eureka-server:local` | 16 | 56 | OS 6 HIGH; Java jar 16 CRITICAL + 45 HIGH (đều có bản vá); pebble 5 HIGH |
-| Trivy `node:22-alpine` | 1 | 39 | 3 HIGH OS (`busybox`→r12); `brace-expansion`/`cross-spawn` có bản vá |
+| Trivy `code-spark/eureka-server:local` | 16 → **4** | 56 → **12** | Trước vá (`45acc57`): OS 6 HIGH; Java jar 16 CRITICAL + 45 HIGH; pebble 5 HIGH. Sau vá `v1.2-secfix` (Spring Boot 3.3.0→3.3.11, jackson 2.18.11, tomcat 10.1.62, bcprov 1.85, freemarker 2.3.35, guava 33.7.2-jre, xstream 1.4.21, micrometer 1.15.12, `apt-get upgrade`): OS 0; Java jar 4 CRITICAL + 7 HIGH; pebble 5 HIGH. Phần còn lại chỉ có bản vá ở Spring Boot 3.5/4.0 hoặc Spring Framework 7 (ngoài phạm vi không đổi major), `CVE-2026-59414` chưa có `FixedVersion`, pebble thuộc toolchain base image |
+| Trivy `node:22-alpine` / `code-spark/online-exam-service:local` | 1 → **0** | 39 → **0** | Trước vá: stock `node:22-alpine` 3 HIGH OS (`busybox` r9) + bundled npm 36 HIGH/1 CRITICAL. Sau vá: tag stock vẫn 1/39 (upstream chưa có tag mới hơn), nhưng image `online-exam-service:local` build multi-stage từ `node:22-alpine` + `apk upgrade` (BusyBox r13) + `overrides` (`brace-expansion` 1.1.20, `cross-spawn` 7.1.2…), gỡ bundled npm ở runtime đạt **0 CRITICAL/0 HIGH** |
 
 Quét `trivy fs` trên POM Java chưa hoàn tất do Maven Central trả 429 khi suy luận dependency, nên số liệu trên lấy từ image đã build — là ảnh chụp tại thời điểm chạy DB Trivy 25/12/2026. Đây là bước quét bảo mật chuỗi cung ứng và cấu hình ở mức cục bộ; việc tích hợp DevSecOps CI/CD tự động đầy đủ (SAST/DAST trên pipeline và quản lý khóa ví bằng KMS/HSM) nằm trong Hướng phát triển.
 

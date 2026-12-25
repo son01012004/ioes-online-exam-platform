@@ -30,3 +30,20 @@ Kết luận Gitleaks: **0 secret thật bị đưa vào mã nguồn đã commit
 ## 3. Giới hạn trung thực
 
 Đây là bước quét bảo mật chuỗi cung ứng và cấu hình ở mức cục bộ; việc tích hợp DevSecOps CI/CD tự động đầy đủ (SAST/DAST trên pipeline và quản lý khóa ví bằng KMS/HSM) nằm trong Hướng phát triển. Quét `trivy fs` trên POM Java còn bị chặn bởi giới hạn tải Maven (429) nên chưa có số liệu filesystem-dependency hoàn chỉnh — cần cache `~/.m2` trong CI hoặc quét bằng image đã build như trên.
+
+## 4. Đợt vá `v1.2-secfix` (25/12/2026) — trước → sau
+
+Mã trước vá: `45acc57`. Vá có kiểm soát, không nâng major Spring Boot/React/torch, không sửa logic nghiệp vụ:
+- **Java (`discovery-service`/`eureka-server`):** Dockerfile thêm `apt-get update && apt-get upgrade -y`; `Code-spark/pom.xml` nâng `spring-boot-starter-parent` 3.3.0 → 3.3.11 (bản patch cuối của dòng 3.3); `discovery-service/pom.xml` khóa bản đã vá jackson 2.18.11, tomcat-embed 10.1.62, bcprov-jdk18on 1.85, freemarker 2.3.35, guava 33.7.2-jre, xstream 1.4.21, httpcore5 5.4.3, micrometer 1.15.12. Rebuild `code-spark/eureka-server:local` với `--no-cache`.
+- **Node (`online-exam-service`):** tạo `services/online_exam_service/Dockerfile` multi-stage — builder nâng npm 12.2.3, cài đặt bằng `overrides` (`brace-expansion` 1.1.20, `cross-spawn` 7.1.2, `proxy-addr` 2.0.8, `body-parser` 2.4.0, `path-to-regexp` 8.4.0, `ws` 8.23.4, `lodash` 4.18.0, `engine.io` 6.6.13, `socket.io-parser` 4.2.8, `form-data` 4.0.7) và nâng trực tiếp `axios` ^1.22.0, `joi` ^18.3.2 (kèm `common-node`); stage runtime chạy `apk upgrade --no-cache` (BusyBox r9 → r13) rồi gỡ bundled npm khỏi image chạy thật, `command` trong compose đổi thành `node server.js` trực tiếp. Rebuild `code-spark/online-exam-service:local` với `--no-cache`.
+
+| Đối tượng | Trước vá `45acc57` | Sau vá `v1.2-secfix` |
+|---|---|---|
+| `code-spark/eureka-server:local` | **16 CRITICAL / 56 HIGH** (OS 6 HIGH; Java jar 16 CRITICAL + 45 HIGH; pebble 5 HIGH) | **4 CRITICAL / 12 HIGH** (OS 0; Java jar 4 CRITICAL + 7 HIGH; pebble 5 HIGH) |
+| `node:22-alpine` gốc / `online-exam-service` | Stock `node:22-alpine`: **1 CRITICAL / 39 HIGH** (BusyBox r9; bundled npm `brace-expansion`/`cross-spawn`/`tar`…) | Stock tag không đổi (vẫn 1/39 vì upstream chưa phát hành tag mới hơn lúc quét); image **`code-spark/online-exam-service:local` sau vá: 0 CRITICAL / 0 HIGH** |
+
+Gitleaks chạy lại sau vá: vẫn **30 finding** (`generic-api-key` 28, `gcp-api-key` 2) — 29 ở `.env` cục bộ không được Git theo dõi, 1 placeholder tại `services/online_exam_service/README.md:813`. **0 secret thật** trong mã đã commit, không đổi so với trước vá.
+
+**Lý do còn cảnh báo phía Java (chưa vá trong đợt này):** (1) `CVE-2026-59414` trên `spring-boot-autoconfigure`/`spring-boot-actuator-autoconfigure` 3.3.11 — Trivy không có `FixedVersion`; (2) các CRITICAL/HIGH còn lại trên `spring-webmvc`/`spring-beans`/`spring-expression` (Spring Framework 6.1.19), `spring-cloud-context` 4.1.4, `spring-boot` 3.3.11 đều chỉ có bản vá ở dòng 6.2/7.0 (Spring Framework 7) hoặc Spring Boot 3.5/4.0 — thuộc nâng minor/major, ngoài phạm vi “không đổi major” của đợt này; (3) 5 HIGH của binary `pebble` (Go stdlib v1.27.3) thuộc toolchain trong base image — tag `eclipse-temurin:21-jre` đã ở bản mới nhất lúc pull, không vá được bằng dependency ứng dụng. Hướng tiếp theo: nâng Spring Boot 3.3 → 3.5 trong đợt nâng cấp có kiểm thử riêng, và đưa Trivy/Gitleaks vào CI như cổng chặn CRITICAL mới.
+
+**Thời gian quét lại:** Trivy Eureka sau vá 2026-12-25T04:02Z (11:02+07:00), Trivy online-exam 2026-12-25T04:00Z, Gitleaks 2026-12-25T03:44–04:00Z; cùng vulnerability DB với lần quét trước.

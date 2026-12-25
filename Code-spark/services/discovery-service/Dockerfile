@@ -1,5 +1,10 @@
 FROM eclipse-temurin:21-jre
 
+# v1.2-secfix: vá gói OS của base image (libc/libc-bin/login.defs/passwd)
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 ARG JAR_FILE=target/*.jar
 WORKDIR /app
 

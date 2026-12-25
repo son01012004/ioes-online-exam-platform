@@ -81,3 +81,21 @@ Bộ `474 case ID` là tập hợp tổng hợp từ Phase 6 trong `STD.md`, kh�
 Lưu ý: `/api/exam/quizzes` và `/exam/api/v1/exams` là endpoint `exams`, **không phải** dòng gọi `answer-overlap`. Hai script cùng gọi một endpoint analytics `/analytics/answer-overlap`; khác biệt nằm ở query (`limit=20` ở Phase 7), giá trị `examId`/dữ liệu seed, thời gian đo và bối cảnh chạy, không phải ở endpoint `exams`.
 
 Kết luận đã hiệu chỉnh: Phase 6 đo 30 giây/API ở 10/30/50 VU với `examId=59c3703a-...`, không `limit`, đều 0% lỗi (P95 29,0/97,16/140,27 ms); Phase 7 thêm `limit=20`, đổi `examId` sang `bbbbbbbb-...`, đo 10 giây/API sau bước seed 30.000 submission và chịu thêm tải mixed 30 VU/5 phút, nên từ 30 VU xuất hiện timeout 15 giây: 29/30 mẫu status `0` (P95 15.036,33 ms); 50/75/100 VU timeout 100% (theo `phase7_step_samples.csv`). Nguyên nhân **nhiều khả năng là latency drift hoặc căng connection-pool (giả thuyết chưa được đo trực tiếp qua DB connection/thread pool)**; cache TTL 60 giây ở Phase 9 làm Soak sau đó về 0% lỗi/P95 48,19 ms nhưng tự nó không chứng minh cơ chế gốc. Không có bằng chứng cho thấy khác biệt `minShared` — tham số này không xuất hiện ở cả hai dòng gọi.
+
+## Đợt Security Patch & Full Verification `v1.2-secfix` (25/12/2026)
+
+Mở đóng băng có kiểm soát từ baseline quét trước vá `45acc57` để vá CRITICAL/HIGH của Trivy (chi tiết trước→sau trong `DEVSECOPS_SCAN_SUMMARY.md` mục 4), rồi chạy lại toàn bộ kiểm thử **tuần tự** (không song song). RAM available trước lượt pytest: **7,9 GiB** (`free -h`, Mem 14Gi); sau E2E (stack + service host vẫn chạy): **4,6 GiB**. Swap 4,0 GiB đã dùng gần hết trong suốt lượt chạy của máy dev.
+
+| Suite | Lệnh | Kết quả thực tế |
+|---|---|---|
+| pytest (AI + Phase 6) | `Code-spark/services/proctoring-service/ai-service/.venv/bin/python -m pytest -q` | **148 PASS / 0 FAIL**, 21,29 s, 11:02:40–11:03:04+07:00 |
+| vitest (frontend) | `NODE_OPTIONS=--max-old-space-size=1024 npx vitest run --config vitest.config.unit.ts` (`web-frontend/`) | **96 PASS / 0 FAIL** (9 file), 11:03:07–11:03:13+07:00 |
+| mvn test analytics | `mvn test` tại `services/analytics-service` (qua container `maven:3.9.9-eclipse-temurin-21`) | **4 PASS / 0 FAIL**, `BUILD SUCCESS` |
+| mvn test discovery-service | `mvn test` tại `services/discovery-service` | **1 PASS / 0 FAIL**, `BUILD SUCCESS` (Eureka khởi động thật trong test) |
+| Stack E2E | `docker compose -f Code-spark/docker-compose.yml -f Code-spark/docker-compose.profiles.yml --profile infra --profile core up -d`, chờ healthy | `eureka-server`, `postgres-db`, `redis`, `kafka`, `ganache`, identity/exam/analytics/online-exam/api-gateway đều **healthy**; gateway được restart một lần để đăng ký lại với Eureka sau khi stack cũ có instance stale |
+| verify-fixes (E2E 18 ca) | `bash Code-spark/scripts/verify-fixes.sh` | **18 PASS / 0 FAIL** — ca B6 kỳ vọng đúng bản chất: `copyright :3333/health` trả **503 DEGRADED** nhưng phản hồi trong 1.191 ms (< 5 s) nên PASS |
+| smoke-regression (E2E 26 ca) | `bash Code-spark/scripts/smoke-regression.sh` (chạy sau verify-fixes để có token) | **26 PASS / 0 FAIL** ở lượt chạy cuối 11:11:40+07:00 |
+| demo readiness | `bash scripts/demo_ready.sh` | 4/4 tài khoản mẫu đăng nhập OK qua gateway |
+| Dọn dữ liệu test | `python3 Code-spark/scripts/cleanup_expired_media.py --dry-run` (DB qua `Code-spark/.env`, cổng 5433) | `DRY-RUN:RETENTION_DAYS=30:...:ROWS=0` — không còn bản ghi `media_captures` quá 30 ngày, không có rác tích tụ phải xoá |
+
+Ghi chú trung thực: hai lượt smoke đầu cho 24/26 rồi 25/26 vì Eureka còn instance `localhost` cũ của proctoring-service (đăng ký khi service chạy như tiến trình host ở chế độ development) khiến gateway Docker thỉnh thoảng trỏ nhầm — sau khi restart `eureka-server` (xoá instance stale; proctoring đăng ký lại bằng IP LAN) và restart gateway, lượt chạy tuần tự cuối đạt 26/26 và sáu lần gọi thử liên tiếp tới `/api/proctoring/sessions` đều 200. Đây là lỗi trạng thái discovery của môi trường chạy lẫn host/Docker, không phải regression của bản vá; không sửa logic ứng dụng trong đợt này. Tổng ca tự động lượt cuối: 148 + 96 + 4 + 1 + 18 + 26 = **293 PASS / 0 FAIL**.
