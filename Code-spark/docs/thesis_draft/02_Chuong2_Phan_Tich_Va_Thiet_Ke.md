@@ -111,6 +111,20 @@ Câu hỏi đặt ra là vì sao không dùng chỉ audit log có chữ ký số
 
 Giới hạn hiện tại cần được nêu rõ: hợp đồng chỉ chạy trên Ganache cục bộ, nơi một thực thể duy nhất vận hành các node và khóa thử nghiệm. Do đó tính độc lập của nhiều bên chưa được thiết lập trong thực nghiệm, không có đối chiếu giữa các node độc lập và không đo chi phí gas trên mạng thật. Kết quả hiện tại chứng minh luồng ghi/đối soát hoạt động, chưa chứng minh mức tin cậy của triển khai liên tổ chức.
 
+Không chỉ dựa vào blockchain, IOES áp dụng phòng thủ theo chiều sâu (Defense in Depth) gồm năm tầng độc lập, sao cho một tầng bị vượt qua vẫn còn các tầng khác chặn lại (Bảng 2.3b).
+
+**Bảng 2.3b. Phòng thủ theo chiều sâu (Defense in Depth) của IOES**
+
+| Tầng | Cơ chế | Bằng chứng/kiểm thử |
+|---|---|---|
+| 1. Mạng/Gateway (`:8080`) | JWT xác thực tập trung tại gateway, kiểm tra chữ ký và từ chối `alg=none`; CORS và điều hướng tập trung qua cổng 8080 | Ca J1–J4, J6 biến thể JWT trả 401 (mục 3.3.2) |
+| 2. Nghiệp vụ/API | Ma trận RBAC 4×14 (56 ô); `RoleGate` ở giao diện và kiểm tra quyền ở controller/server; validate định dạng UUID tránh lỗi 500/SQLi | J5a/J5b trả 403, J7 đối chứng 200; 134 ca API/RBAC Phase 6 |
+| 3. Dữ liệu & cấu hình | Cấu hình/secret tách qua biến môi trường (`.env`, không commit Git); tính SHA-256 ngoài chuỗi (`result_hash`); API không lộ stack trace, chỉ trả thông điệp lỗi đã chuẩn hoá | Gitleaks 25/12/2026: finding chỉ ở `.env` cục bộ không tracked (mục 3.3.2) |
+| 4. Quyền riêng tư | Checkbox đồng ý (Consent) bắt buộc tại `/exam/:examId/pre-check` trước khi thi; lưu ảnh tối đa `RETENTION_DAYS=30`, xoá quá hạn bằng `cleanup_expired_media.py` (mặc định `--dry-run`) | Q19/Q22 trong `DEFENSE_GUIDE.md`; chỉ neo hash, không đưa ảnh gốc lên chuỗi |
+| 5. Chuỗi khối | Neo `keccak256` qua `ExamRecord.sol`; đối soát 3 lớp: TxHash đã xác nhận + hash on-chain + SHA-256 off-chain | Tamper-proof 60→100→60 cho `verified=true→false→true` |
+
+Năm tầng này không thay thế nhau: JWT hỏng vẫn còn RBAC phía server; RBAC bị bypass ở giao diện vẫn còn kiểm tra quyền ở API; DBA sửa điểm trong DB vẫn bị đối soát ở tầng 5 phát hiện; ảnh giám sát bị giữ quá hạn vẫn bị tầng 4 ràng buộc. Giới hạn còn lại (quét chuỗi cung ứng cục bộ, chưa có CI/CD DevSecOps tự động đầy đủ và KMS/HSM cho khoá ví) được nêu ở mục 3.3.2 và Chương 4.
+
 ### 2.3.3. Thiết kế luồng nghiệp vụ trọng tâm
 
 **Luồng nộp bài và đối soát blockchain.** Sau khi Thí sinh nộp bài, dịch vụ lưu `answers` và cập nhật `quiz_submissions.score`. `BlockchainService` tính SHA-256 ngoài chuỗi từ bảy trường dữ liệu, gọi lần lượt `startExamSession`, `recordCheatingViolation` và `completeExamSession`, rồi lưu TxHash cùng hai giá trị hash vào `exam_blockchain_records`. Khi đối soát, hệ thống kiểm tra giao dịch đã xác nhận, hash on-chain khớp hash tính lại và hash off-chain khớp bản ghi; cả ba lớp đạt thì `verified=true`.

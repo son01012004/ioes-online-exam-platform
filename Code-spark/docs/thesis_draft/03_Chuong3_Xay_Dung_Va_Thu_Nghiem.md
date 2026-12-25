@@ -106,6 +106,18 @@ Bộ tám ca JWT gốc đều PASS. Các ca J1–J4 chứng minh hệ thống tr
 
 Kịch bản tamper-proof chuẩn dùng điểm gốc 60, sửa thành 100 rồi khôi phục 60. Ở ba trạng thái, API đối soát trả `verified=true → false → true`: trạng thái giả mạo làm lệch hash keccak on-chain và SHA-256 off-chain. Artifact J6 thực thi chiều ngược 100 → 60 → 100 do submission có sẵn điểm 100; cơ chế phát hiện là như nhau. Thiết kế này bảo đảm thay đổi trực tiếp vào `quiz_submissions.score` không làm bằng chứng blockchain trở nên hợp lệ.
 
+**Quét DevSecOps cục bộ (Gitleaks & Trivy, 25/12/2026).** Ngoài kiểm thử hành vi ở trên, hệ thống được quét tĩnh ở mức chuỗi cung ứng và cấu hình (chi tiết trong `05_STD_Testing/DEVSECOPS_SCAN_SUMMARY.md`):
+
+**Bảng 3.3b. Kết quả quét bảo mật chuỗi cung ứng (25/12/2026)**
+
+| Công cụ/phạm vi | CRITICAL | HIGH | Ghi chú |
+|---|---|---|---|
+| Gitleaks trên `Code-spark/` (~61 MB) | — | 30 finding/16 file (`generic-api-key` 28, `gcp-api-key` 2) | 29/30 ở file `.env` cục bộ (không được Git theo dõi, đã chặn `.gitignore`) — key thử nghiệm cục bộ; 1 finding còn lại là ví dụ placeholder trong `online_exam_service/README.md`. **0 secret thật trong mã nguồn đã commit.** |
+| Trivy `code-spark/eureka-server:local` | 16 | 56 | OS 6 HIGH; Java jar 16 CRITICAL + 45 HIGH (đều có bản vá); pebble 5 HIGH |
+| Trivy `node:22-alpine` | 1 | 39 | 3 HIGH OS (`busybox`→r12); `brace-expansion`/`cross-spawn` có bản vá |
+
+Quét `trivy fs` trên POM Java chưa hoàn tất do Maven Central trả 429 khi suy luận dependency, nên số liệu trên lấy từ image đã build — là ảnh chụp tại thời điểm chạy DB Trivy 25/12/2026. Đây là bước quét bảo mật chuỗi cung ứng và cấu hình ở mức cục bộ; việc tích hợp DevSecOps CI/CD tự động đầy đủ (SAST/DAST trên pipeline và quản lý khóa ví bằng KMS/HSM) nằm trong Hướng phát triển.
+
 ### 3.3.3. Kiểm thử chịu tải Step, Spike, Soak và RCA analytics-service
 
 Ba kịch bản chạy tuần tự Step → nghỉ 15 giây → Spike → nghỉ 15 giây → Soak 5 phút, không chạy đồng thời cùng Playwright hoặc huấn luyện. Tổng mẫu ghi nhận là 73.188 cho Step, 3.490 cho Spike và 1.770 cho Soak.
