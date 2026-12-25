@@ -38,6 +38,8 @@ Về triển khai, cả profile `infra` và `core` đã được kiểm chứng 
 
 Về quyền riêng tư, hệ thống đã bổ sung checkbox đồng ý bắt buộc tại bước pre-check `/exam/:examId/pre-check` (giao diện `/pre-check`) trước khi Thí sinh chuyển sang `/exam/:examId/take` để bắt đầu thi, kèm cấu hình `RETENTION_DAYS=30` và script dọn dẹp `cleanup_expired_media.py` để xóa bản ghi cùng tệp ảnh trong `media_captures` quá 30 ngày (mặc định chạy `--dry-run`). Thiết kế này cũng chỉ neo hash lên chuỗi, không lưu ảnh gốc trên blockchain. Tuy nhiên, trước khi triển khai thực tế quy mô lớn vẫn cần hoàn thiện quy trình pháp lý bảo vệ dữ liệu cá nhân hiện hành, bao gồm căn cứ xử lý, thông báo cho Thí sinh, quyền truy cập/chỉnh sửa/xóa và lưu trữ nhật ký đồng ý.
 
+Quét bảo mật mới ở mức cục bộ: image `eureka-server` sau vá còn 4 CRITICAL/12 HIGH chỉ có bản vá ở Spring Boot 3.5/4.0 (hoặc chưa có `FixedVersion` / thuộc toolchain base image), và chưa có pipeline CI/CD DevSecOps tự động; đây là hướng phát triển tiếp theo cùng với quản lý khóa ví bằng KMS/HSM.
+
 ## 4.4. Hướng phát triển trong tương lai
 
 Trước hết, cần mở rộng và cân bằng dữ liệu hình ảnh. Việc thu thập thêm ảnh có nhãn cho `looking around` và `sharing answers`, kèm kiểm soát trùng MD5 ngay từ khâu thu thập, sẽ cho phép huấn luyện lại YOLOv8n với tập lớn hơn và đánh giá lại mAP@50. Các biến thể về ánh sáng, thiết bị và góc camera cần được đưa vào tập kiểm tra để tránh đánh giá lạc quan.
