@@ -102,7 +102,7 @@ Cuối cùng, cần bổ sung cơ chế giải thích và khiếu nại cho Thí
 
 [23] A. Nigam, R. Pasricha, T. Singh, and P. Churi, “A systematic review on AI-based proctoring systems: Past, present and future,” *Education and Information Technologies*, vol. 26, no. 5, pp. 6421–6445, 2021, doi: 10.1007/s10639-021-10597-x.
 
-[24] N. Dilini, A. Senaratne, T. Yasarathna, N. Warnajith, and L. Seneviratne, “Cheating detection in browser-based online exams through eye gaze tracking,” in *Proc. 6th International Conference on Information Technology Research (ICITR)*, 2021, pp. 1–8, doi: 10.1109/ICITR54349.2021.9657277.
+[24] N. Dilini, A. Senaratne, T. Yasarathna, N. Warnajith, and L. Seneviratne, “Cheating detection in browser-based online exams through eye gaze tracking,” in *Proc. 6th International Conference on Information Technology Research (ICITR)*, 2021, doi: 10.1109/ICITR54349.2021.9657277.
 ## 4.6. Kết luận chương 4
 
 Chương 4 khép lại bản thảo bằng cách tổng hợp kết quả đã kiểm chứng ở Chương 3 thành năm nhóm đóng góp và các hạn chế có số liệu. Các hướng phát triển được suy ra trực tiếp từ giới hạn đã đo: mở rộng dữ liệu cho YOLO, hiệu chuẩn head pose và gaze, thu thập dữ liệu collusion ngoài bộ cấy sẵn, mở rộng cache analytics sang cấu hình phân tán, đồng thời đo gas và thiết lập các bên đối soát độc lập trên chuỗi thật. Những nhiệm vụ này tạo thành chương trình nghị sự cụ thể cho giai đoạn tiếp theo của IOES.
